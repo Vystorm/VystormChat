@@ -77,6 +77,10 @@ Use `/vchat keywords test TEXT` to privately preview the first matching phrase w
 - A message that cannot be processed is never sent to anyone else: the sender gets it back with an error note (a staff or party message can never leak into global chat).
 - Only the channels in `relay.only-channels` (default: global) stay in the server chat, where DiscordSRV, chat bridges and loggers see them. Staff, party, faction, local and all other channels are taken out of the server chat and delivered by Vystorm Chat itself, so no other plugin relays them; our own chat log, console log, mentions and client tabs work the same. This stays as it is with the built-in Discord bridge, which has its own channel list (`discord.channels`); a channel in both lists would reach Discord twice when DiscordSRV is installed too, so the console warns once.
 
+## Area flags
+
+With Vystorm Core 0.74.0 or newer and Vystorm Protect, the Plugins section of each area's flag menu includes **Speech bubbles** (`speech-bubbles`). Deny it to suppress bubbles above writers in that area. Their chat messages still reach the usual recipients.
+
 ## Commands
 
 | Command | |
@@ -199,7 +203,7 @@ Data files in `plugins/VystormChat/`: `players/<uuid>.yml` (focus channel, hidde
 
 ## Building
 
-Build with JDK 25; plugin and test bytecode targets Java 21. The supplied Core jar must be version 0.65.0 or newer.
+Build with JDK 25 and a Core jar providing the 0.74.0 area-flags API. Plugin and test bytecode targets Java 21. The minimum Core version for running the plugin is 0.65.0.
 
 `check` includes `compat1206` (all main sources compiled against Paper 1.20.6) and `test1206` (compatibility tests using the old runtime API). Supply the local server libraries with `-Ppaper1206Libraries=/path/to/smoke-1206/libraries`; the default is `<home>/source/tools/smoke-1206/libraries`. These checks work offline with cached build dependencies and do not start a server. Newer API adapters are supplied by Core, so this plugin needs no additional source set.
 

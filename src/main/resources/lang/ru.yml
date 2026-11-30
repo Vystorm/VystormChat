@@ -1,4 +1,8 @@
 # Русский — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
+area-flag:
+  speech-bubbles: "Облачка с текстом"
+  speech-bubbles-desc: "При запрете над игроками, которые пишут в этой области, не появляются облачка с текстом."
+
 vmenu-chat: Чат
 vmenu-chat-desc: Каналы, личные сообщения, игнорируйте список и настройки чата
 no-permission: <red>Ты можешь этого не делать.

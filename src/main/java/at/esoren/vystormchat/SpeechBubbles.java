@@ -48,8 +48,9 @@ final class SpeechBubbles implements Listener {
         Bukkit.getScheduler().runTask(plugin, () -> show(sender, text, reach));
     }
 
-    private void show(Player sender, String text, Set<UUID> reach) {
+    void show(Player sender, String text, Set<UUID> reach) {
         if (sender == null || !sender.isOnline() || sender.isDead() || text == null || text.isBlank()) return;
+        if (!enabled() || !plugin.flags().allowsSpeechBubbles(sender)) return;
         remove(sender.getUniqueId());
         int seconds = Math.clamp(plugin.getConfig().getInt("bubbles.seconds", 5), 1, 30);
         double radius = Math.clamp(plugin.getConfig().getDouble("bubbles.radius", 24), 4, 128);

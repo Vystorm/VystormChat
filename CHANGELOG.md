@@ -1,3 +1,7 @@
+## 1.21.0 (2026-11-29)
+
+- With Vystorm Core 0.74.0 or newer and Vystorm Protect, open the Plugins section of an area's flags and deny Speech bubbles to hide bubbles for messages written there. Players still receive the messages. Without this integration, bubbles work as before.
+
 ## 1.20.0 — 2026-11-27
 
 - New: a Keywords page in the chat menu. Players open `/vchat menu` (or the chat menu from `/vmenu`) and press "Keywords". The page lists their saved phrases with a Remove button each, has a text field to add a phrase, a switch to pause or resume the alerts and a test field that shows privately whether a text would match. Until now this was only possible with `/vchat keywords add|remove|pause|resume|test`.

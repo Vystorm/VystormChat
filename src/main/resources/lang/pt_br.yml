@@ -1,4 +1,8 @@
 # Português (Brasil) — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
+area-flag:
+  speech-bubbles: "Balões de fala"
+  speech-bubbles-desc: "Se esta opção for negada, os balões de fala não aparecerão acima dos jogadores que escreverem nesta área."
+
 vmenu-chat: Conversa
 vmenu-chat-desc: Canais, mensagens privadas, ignorar listas e configurações de bate-papo
 no-permission: <red>Você não pode fazer isso.

@@ -1,5 +1,9 @@
 # Vystorm Chat - 简体中文。MiniMessage 格式，占位符写在 {花括号} 中。
 
+area-flag:
+  speech-bubbles: "聊天气泡"
+  speech-bubbles-desc: "禁用此选项后，在此区域发言的玩家头顶不会显示聊天气泡。"
+
 vmenu-chat: "聊天"
 vmenu-chat-desc: "频道、私信、屏蔽列表和聊天设置"
 

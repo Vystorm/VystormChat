@@ -39,6 +39,9 @@ public final class ChatPlugin extends JavaPlugin {
     /** The Core hub; set first thing in onEnable. */
     private API core;
     private Lang lang;
+    private ChatFlags flags = ChatFlags.NONE;
+
+    ChatFlags flags() { return flags; }
     private TaskGroup tasks;
     private Hooks hooks;
     private States states;
@@ -193,6 +196,7 @@ public final class ChatPlugin extends JavaPlugin {
         if (!readConfig() && configLoaded) return; // a broken config.yml on reload: keep the last good settings
         configLoaded = true;
         if (lang != null) lang.reload();
+        flags = ChatFlags.register(this);
         Settings settings = new Settings(getConfig(), getLogger());
         settings.dropMissingForwards(command -> core.compat().platform().getCommandMap().getCommand(command) != null, getLogger());
         hooks.refresh();

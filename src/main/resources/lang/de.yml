@@ -1,5 +1,9 @@
 # Vystorm Chat - Deutsch. MiniMessage-Formatierung, Platzhalter in {geschweiften Klammern}.
 
+area-flag:
+  speech-bubbles: "Sprechblasen"
+  speech-bubbles-desc: "Bei einem Verbot erscheinen über Spielern, die in diesem Gebiet schreiben, keine Sprechblasen."
+
 vmenu-chat: "Chat"
 vmenu-chat-desc: "Kanäle, private Nachrichten, Ignorierliste und Chat-Einstellungen"
 

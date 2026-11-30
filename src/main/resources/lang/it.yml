@@ -1,4 +1,8 @@
 # Italiano — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
+area-flag:
+  speech-bubbles: "Fumetti"
+  speech-bubbles-desc: "Se questa opzione è negata, i fumetti non appaiono sopra i giocatori che scrivono in questa zona."
+
 vmenu-chat: Chat
 vmenu-chat-desc: Canali, messaggi privati, ignorare l'elenco e le impostazioni di chat
 no-permission: <red>Non puoi farlo.

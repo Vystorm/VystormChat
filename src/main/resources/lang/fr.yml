@@ -1,4 +1,8 @@
 # Français — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
+area-flag:
+  speech-bubbles: "Bulles de dialogue"
+  speech-bubbles-desc: "Si cette option est refusée, aucune bulle ne s’affiche au-dessus des joueurs qui écrivent dans cette zone."
+
 vmenu-chat: Chat
 vmenu-chat-desc: Chaînes, messages privés, ignorez la liste et les paramètres de chat
 no-permission: <red>Vous ne pouvez pas faire ça.

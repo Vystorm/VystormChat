@@ -1,5 +1,9 @@
 # Vystorm Chat - English. MiniMessage formatting, placeholders in {curly braces}.
 
+area-flag:
+  speech-bubbles: "Speech bubbles"
+  speech-bubbles-desc: "Deny this flag to hide speech bubbles above players who write in this area."
+
 vmenu-chat: "Chat"
 vmenu-chat-desc: "Channels, private messages, ignore list and chat settings"
 
