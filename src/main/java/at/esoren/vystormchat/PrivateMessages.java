@@ -15,7 +15,7 @@ import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /msg}, {@code /r} and social spy. Private messages pass the same mute, spam, word and link checks as chat,
+ * {@code /vchat msg}, {@code /r} and social spy. Private messages pass the same mute, spam, word and link checks as chat,
  * respect ignore lists and the "allow private messages" setting, and hidden (vanished) players count as offline.
  * Server thread.
  */
@@ -28,9 +28,28 @@ final class PrivateMessages {
 
     PrivateMessages(ChatPlugin plugin) { this.plugin = plugin; }
 
-    void forget(UUID player) { replies.forget(player); }
+    private final java.util.Map<UUID, java.util.Map<UUID, Long>> conversations = new java.util.HashMap<>();
+    private final java.util.Map<UUID, Integer> privacy = new java.util.HashMap<>();
+
+    void forget(UUID player) {
+        replies.forget(player);
+        conversations.remove(player);
+        conversations.values().forEach(peers -> peers.remove(player));
+        privacy.remove(player);
+    }
+
+    private void privacyNotice(CommandSender sender, Settings settings) {
+        if (!(sender instanceof Player p)) return;
+        int flags = (settings.active(Settings.Feature.PM_LOG) ? 1 : 0) | (settings.enabled(Settings.Feature.SOCIAL_SPY) ? 2 : 0);
+        Integer previous = privacy.put(p.getUniqueId(), flags);
+        if (previous != null && previous == flags) return;
+        if ((flags & 1) != 0) plugin.lang().send(p, "pm-recorded");
+        if ((flags & 2) != 0) plugin.lang().send(p, "pm-staff");
+    }
 
     UUID partner(UUID player) { return replies.partner(player); }
+
+    boolean locked(UUID id) { return replies.locked(id); }
 
     void toggleReplyLock(Player player) {
         if (plugin.refuse(player, Settings.Feature.PRIVATE_MESSAGES)) return;
@@ -70,9 +89,12 @@ final class PrivateMessages {
     }
 
     void reply(Player from, String text) {
+        reply(from, replies.partner(from.getUniqueId()), text);
+    }
+
+    void reply(Player from, UUID partner, String text) {
         if (plugin.refuse(from, Settings.Feature.PRIVATE_MESSAGES)) return;
         Lang lang = plugin.lang();
-        UUID partner = replies.partner(from.getUniqueId());
         if (partner == null) { lang.send(from, "reply-nobody"); return; }
         if (partner.equals(CONSOLE)) { send(from, Bukkit.getConsoleSender(), text); return; }
         Player target = Bukkit.getPlayer(partner);
@@ -95,8 +117,9 @@ final class PrivateMessages {
         Set<PlayerText.Style> styles = EnumSet.noneOf(PlayerText.Style.class);
         boolean linksAllowed = true;
         if (from instanceof Player sender) {
+            privacyNotice(sender, s);
             long now = System.currentTimeMillis();
-            MuteStore.Mute mute = plugin.mutes().active(sender.getUniqueId(), now);
+            MuteStore.Mute mute = plugin.mutes().active(sender, now);
             if (mute != null && !(to instanceof ConsoleCommandSender)) {
                 ChatService.Denied denied = plugin.service().muted(mute, now);
                 lang.send(sender, denied.key(), denied.placeholders());
@@ -108,7 +131,7 @@ final class PrivateMessages {
                 if (ignoreLists && own != null && own.ignores(target.getUniqueId())) { lang.send(sender, "msg-you-ignore", "player", target.getName()); return; }
                 Profile theirs = plugin.profiles().cached(target.getUniqueId());
                 boolean bypass = sender.hasPermission("vystormchat.msg.bypass");
-                if (!bypass && theirs != null && (!theirs.allowMessages() || ignoreLists && theirs.ignores(sender.getUniqueId()) && !sender.hasPermission("vystormchat.ignore.exempt"))) {
+                if (theirs != null && (theirs.recovery || !bypass && (!theirs.allowMessages() || ignoreLists && theirs.ignores(sender.getUniqueId()) && !sender.hasPermission("vystormchat.ignore.exempt")))) {
                     lang.send(sender, "msg-not-accepted", "player", target.getName());
                     return;
                 }
@@ -122,11 +145,15 @@ final class PrivateMessages {
         }
         String plain = PlayerText.plain(text, styles);
         Component body = body(text, styles, linksAllowed, s);
-        plugin.core().compat().platform().sendMessage(from, Formats.render(s.pmTo, null, Placeholder.component("name", name(from, to, to)), Placeholder.component("message", body)));
-        plugin.core().compat().platform().sendMessage(to, Formats.render(s.pmFrom, null, Placeholder.component("name", name(to, from, from)), Placeholder.component("message", body)));
+        showPrivateLine(from, to, s.pmTo, body, s, plain);
+        showPrivateLine(to, from, s.pmFrom, body, s, plain);
+        plugin.recordPrivate(from, to, plain);
         UUID fromId = id(from), toId = id(to);
+        if (from instanceof Player sender) plugin.service().accepted(sender, fromId + ":msg:" + to.getName(), "msg", ChatService.clean(input));
         replies.delivered(fromId, toId);
-        if (to instanceof Player target) {
+        privacyNotice(to, s);
+        boolean newConversation = beginConversation(fromId, toId, System.currentTimeMillis());
+        if (to instanceof Player target && newConversation) {
             Profile profile = plugin.profiles().cached(target.getUniqueId());
             if (profile == null || profile.messageSound()) ChatService.play(plugin.core().compat().platform(), target, s.pmSound, s.pmVolume, s.pmPitch);
         }
@@ -137,17 +164,51 @@ final class PrivateMessages {
             Profile profile = plugin.profiles().cached(staff.getUniqueId());
             if (profile != null && profile.spy()) plugin.core().compat().platform().sendMessage(staff, spy);
         }
-        plugin.chatLog().log("msg", from.getName() + " -> " + to.getName() + ": " + plain);
+        if (s.active(Settings.Feature.PM_LOG)) plugin.chatLog().log("msg", from.getName() + " -> " + to.getName() + ": " + plain);
+    }
+
+    boolean beginConversation(UUID from, UUID to, long now) {
+        Long previous = conversations.computeIfAbsent(to, id -> new java.util.HashMap<>()).put(from, now);
+        conversations.computeIfAbsent(from, id -> new java.util.HashMap<>()).put(to, now);
+        return previous == null || now - previous >= 60_000;
+    }
+
+    private void showPrivateLine(CommandSender viewer, CommandSender other, String format, Component body, Settings s, String plain) {
+        String me = java.util.Objects.requireNonNullElse(plugin.lang().plain(viewer, "pm-me"), "me");
+        ChatTabs tabs = plugin.tabs();
+        boolean decorate = tabs != null && tabs.decorates() && viewer instanceof Player;
+        Component message = localizedBody(body, viewer, s);
+        if (decorate) message = tabs.copyable(plugin.lang().language(viewer), message, plain);
+        Component line = Formats.render(localizeMe(format), null, Placeholder.unparsed("pm_me", me),
+                Placeholder.component("name", name(viewer, other, other)), Placeholder.component("message", message));
+        if (decorate && tabs.lineIcons) line = Component.text().append(Component.text(tabs.pmIcon() + " ", net.kyori.adventure.text.format.TextColor.color(0xFF77CC))
+                .clickEvent(ChatTabs.writeTo(other.getName()))
+                .hoverEvent(HoverEvent.showText(plugin.lang().component(viewer, "tabs.hover-private", "player", other.getName())))).append(line).build();
+        plugin.core().compat().platform().sendMessage(viewer, line);
+    }
+
+    private Component localizedBody(Component body, CommandSender to, Settings s) {
+        return s.linkReplacement.equals("[link removed]") ? body.replaceText(b -> b.matchLiteral("[link removed]").replacement(plugin.lang().component(to, "link-removed"))) : body;
+    }
+
+    private static String localizeMe(String format) {
+        if (format.equals("<gray>[<white>me</white> <dark_gray>→</dark_gray> <name>]</gray> <white><message>")
+                || format.equals("<gray>[<name> <dark_gray>→</dark_gray> <white>me</white>]</gray> <white><message>"))
+            return format.replace(">me<", "><pm_me><");
+        return format;
     }
 
     private static UUID id(CommandSender sender) { return sender instanceof Player player ? player.getUniqueId() : CONSOLE; }
 
-    /** The other side's name: hover "click to reply", click puts /msg NAME into the chat field. */
+    /** The other side's name: hover "click to reply", click puts /vchat msg NAME into the chat field. */
     private Component name(CommandSender viewer, CommandSender other, CommandSender named) {
         Component name = Component.text(named.getName());
         if (!(named instanceof Player)) return name;
-        return name.hoverEvent(HoverEvent.showText(plugin.lang().component(viewer, "msg-name-hover", "player", named.getName())))
-                .clickEvent(ClickEvent.suggestCommand("/msg " + named.getName() + " "));
+        ChatTabs tabs = plugin.tabs();
+        // chat tabs: the click selects the private tab of that player, so the next chat message is the answer
+        ClickEvent click = tabs != null && tabs.decorates() && tabs.lineActions ? ChatTabs.writeTo(named.getName())
+                : ClickEvent.suggestCommand("/vchat msg " + named.getName() + " ");
+        return name.hoverEvent(HoverEvent.showText(plugin.lang().component(viewer, "msg-name-hover", "player", named.getName()))).clickEvent(click);
     }
 
     private Component body(String text, Set<PlayerText.Style> styles, boolean linksAllowed, Settings s) {

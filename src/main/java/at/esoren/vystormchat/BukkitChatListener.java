@@ -2,7 +2,6 @@ package at.esoren.vystormchat;
 
 import java.util.ArrayList;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 import net.kyori.adventure.text.Component;
@@ -21,8 +20,9 @@ final class BukkitChatListener implements Listener {
 
     @EventHandler(priority = EventPriority.LOWEST)
     public void muted(AsyncPlayerChatEvent event) {
+        if (plugin.recoveryRequired()) { event.setCancelled(true); plugin.lang().send(event.getPlayer(), "chat-failed"); return; }
         long now = System.currentTimeMillis();
-        MuteStore.Mute mute = plugin.mutes().active(event.getPlayer().getUniqueId(), now);
+        MuteStore.Mute mute = plugin.mutes().active(event.getPlayer(), now);
         if (mute == null) return;
         event.setCancelled(true);
         ChatService.Denied denied = plugin.service().muted(mute, now);
@@ -36,40 +36,47 @@ final class BukkitChatListener implements Listener {
             String raw = event.getMessage();
             Player player = event.getPlayer();
             Settings settings = plugin.service().settings();
-            Channel.Prefixed prefixed = settings.enabled(Settings.Feature.QUICK_PREFIXES) ? Channel.quickPrefix(settings.channels.values(), raw) : null;
-            Channel channel = prefixed != null && prefixed.channel().writable(player::hasPermission) ? prefixed.channel() : plugin.focus(player);
-            String text = prefixed != null && prefixed.channel() == channel ? prefixed.text() : raw;
+            ChatTabs tabs = plugin.tabs();
+            if (tabs != null && tabs.routePrivate(player, raw)) { event.setCancelled(true); return; } // a private tab is selected
+            Channel.Prefixed route = Channel.route(settings, raw, () -> plugin.focus(player));
+            Channel channel = route.channel();
+            String text = route.text();
             ChatService.Outcome outcome = plugin.service().prepare(player, channel, text, ChatService.Source.CHAT, new ArrayList<>(event.getRecipients()));
             switch (outcome) {
                 case ChatService.Denied denied -> {
                     event.setCancelled(true);
                     plugin.lang().send(player, denied.key(), denied.placeholders());
+                    if (channel == null || !channel.writable(player::hasPermission))
+                        plugin.core().compat().platform().sendMessage(player, net.kyori.adventure.text.Component.text(raw)
+                            .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand(raw)));
                 }
                 case ChatService.Ignored ignored -> event.setCancelled(true);
                 case ChatService.Forward forward -> {
                     event.setCancelled(true);
-                    plugin.tasks().now(() -> { if (player.isOnline()) player.performCommand(forward.command() + " " + forward.text()); });
+                    plugin.tasks().now(() -> plugin.service().forwarded(player, forward));
                 }
                 case ChatService.Deliver deliver -> {
                     Delivery delivery = deliver.delivery();
+                    pending.put(event, delivery);
                     if (!settings.relayed(delivery.channel)) {
                         event.setCancelled(true);
                         event.getRecipients().clear();
                         plugin.tasks().now(() -> plugin.service().deliver(delivery));
+                        pending.remove(event);
                     } else {
                         // Keep public events available to configured chat relays. Bukkit cannot render
                         // per viewer, so real player delivery is performed once after final cancellation checks.
-                        event.getRecipients().removeIf(viewer -> !delivery.reach.containsKey(viewer.getUniqueId()));
+                        event.getRecipients().removeIf(viewer -> !delivery.reach.containsKey(viewer.getUniqueId()) || delivery.tabHidden.contains(viewer.getUniqueId()));
                         event.setMessage(delivery.plain);
                         event.setFormat(settings.consoleLog ? plugin.core().compat().platform().legacy(delivery.render(Bukkit.getConsoleSender())).replace("%", "%%") : "");
-                        pending.put(event, delivery);
                     }
                 }
             }
         } catch (RuntimeException | LinkageError failure) {
             event.setCancelled(true);
             event.getRecipients().clear();
-            pending.remove(event);
+            Delivery failed = pending.remove(event);
+            if (failed != null) failed.failed.run();
             plugin.getLogger().log(Level.WARNING, "Bukkit chat pipeline failed; message was not delivered", failure);
             plugin.core().compat().platform().sendMessage(event.getPlayer(), Component.text(event.getMessage()));
             plugin.lang().send(event.getPlayer(), "chat-failed");
@@ -79,21 +86,18 @@ final class BukkitChatListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void finished(AsyncPlayerChatEvent event) {
         Delivery delivery = pending.remove(event);
-        if (delivery == null || event.isCancelled()) return;
+        if (delivery == null) return;
+        if (event.isCancelled()) { delivery.failed.run(); return; }
         Delivery accepted = takeRecipients(event, delivery);
         plugin.tasks().now(() -> {
             // A later MONITOR listener can still cancel before this main-thread task runs.
-            if (event.isCancelled()) return;
-            for (UUID id : accepted.reach.keySet()) {
-                Player viewer = Bukkit.getPlayer(id);
-                if (viewer != null) plugin.core().compat().platform().sendMessage(viewer, accepted.render(viewer));
-            }
-            plugin.service().after(accepted);
+            if (event.isCancelled()) { accepted.failed.run(); return; }
+            plugin.service().deliver(accepted, false);
         });
     }
 
     static Delivery takeRecipients(AsyncPlayerChatEvent event, Delivery delivery) {
-        var recipients = new java.util.HashSet<UUID>();
+        var recipients = new java.util.HashSet<java.util.UUID>();
         for (Player viewer : event.getRecipients()) recipients.add(viewer.getUniqueId());
         // Suppress native string delivery after all ordinary recipient filters have run.
         event.getRecipients().clear();

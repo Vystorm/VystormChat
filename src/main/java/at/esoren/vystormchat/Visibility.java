@@ -39,7 +39,7 @@ final class Visibility {
     static boolean inScope(Channel channel, PlayerState sender, PlayerState viewer) {
         if (!channel.inWorld(viewer.worldName())) return false;
         return switch (channel.scope()) {
-            case GLOBAL -> true;
+            case GLOBAL, NETWORK -> true;
             case WORLD -> sender.world() != null && sender.world().equals(viewer.world());
             case LOCAL -> {
                 if (sender.world() == null || !sender.world().equals(viewer.world())) yield false;

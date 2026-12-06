@@ -12,6 +12,8 @@ interface Money {
 
     boolean withdraw(OfflinePlayer player, double amount);
 
+    boolean refund(OfflinePlayer player, double amount);
+
     String format(double amount);
 
     /** Vault economy if one is registered, else null. */
@@ -35,6 +37,8 @@ interface Money {
         @Override public boolean has(OfflinePlayer player, double amount) { return economy.has(player, amount); }
 
         @Override public boolean withdraw(OfflinePlayer player, double amount) { return economy.withdrawPlayer(player, amount).transactionSuccess(); }
+
+        @Override public boolean refund(OfflinePlayer player, double amount) { return economy.depositPlayer(player, amount).transactionSuccess(); }
 
         @Override public String format(double amount) { return economy.format(amount); }
     }

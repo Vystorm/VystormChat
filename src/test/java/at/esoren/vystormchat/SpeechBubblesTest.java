@@ -37,7 +37,7 @@ class SpeechBubblesTest {
         String label = "area-flag.speech-bubbles";
         when(plugin.lang().ref(label)).thenReturn("label");
         when(plugin.lang().ref(label + "-desc")).thenReturn("description");
-        var flag = plugin.core().area().flags().register(plugin, "speech-bubbles", AreaFlag.Kind.PLAYER,
+        var flag = plugin.core().area().flags().register(plugin.owner(), "speech-bubbles", AreaFlag.Kind.PLAYER,
                 "label", "description");
         when(flag.allowed(writer, at)).thenReturn(false);
         ChatFlags flags = ChatFlags.register(plugin);

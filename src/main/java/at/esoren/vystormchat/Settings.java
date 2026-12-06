@@ -25,6 +25,7 @@ final class Settings {
         CHAT("chat.enabled"),
         QUICK_PREFIXES("quick-prefixes.enabled"),
         PAID_CHANNELS("paid-channels.enabled"),
+        FREE_FALLBACK("paid-channels.free-without-economy"),
         CHANNEL_CHOICE("channel-choice.enabled"),
         NOBODY_HEARD("notify-nobody-heard"),
         FAMILY_LINKS("family-links.enabled"),
@@ -37,7 +38,7 @@ final class Settings {
         EMOJIS("emojis.enabled"),
         LINKS("links.enabled"),
         MENTIONS("mentions.enabled"),
-        PLAIN_NAMES("mentions.plain-names"),
+        PLAIN_NAMES("mentions.plain-names", false),
         MENTION_ACTION_BAR("mentions.action-bar"),
         PLAYER_FORMATTING("player-formatting.enabled"),
         KEYWORDS("keyword-alerts.enabled"),
@@ -52,6 +53,7 @@ final class Settings {
         SLOW_MODE("slow-mode.enabled"),
         REPORTS("reports.enabled"),
         LOG("log.enabled"),
+        PM_LOG("log.private-messages", false, LOG),
         CONSOLE_LOG("console-log"),
         ANNOUNCEMENTS("announcements.enabled"),
         BUBBLES("bubbles.enabled"),
@@ -59,8 +61,25 @@ final class Settings {
         RELAY("relay.enabled"),
         /** The ranking chat:messages in Core's placeholders (1.19.0; needs Core 0.67.0). Off: nothing is counted or offered. */
         RANKINGS("rankings.enabled"),
-        /** Read once when the plugin starts. */
         TUTORIAL("tutorial.enabled"),
+        // Chat HUD and history screen (1.24.0): off until the admin switches them on; a missing key counts as off
+        /** The newest chat lines and channel tabs with unread counts in Core's HUD corner window. */
+        CHAT_HUD("chat-hud.enabled", false),
+        /** The history screen with every channel's last lines, unread counts and a private messages tab (/vchat ui). */
+        CHAT_HISTORY("chat-history.enabled", false),
+        // Chat tabs and network chat (1.25.0): off until the admin switches them on; a missing key counts as off
+        /** Clickable channel tabs in the chat (All, channels, Discord, private conversations) that choose where you write. */
+        CHAT_TABS("chat-tabs.enabled", false),
+        /** Channels with scope network are relayed to the other servers through Vystorm Core's network hub. */
+        NETWORK_CHAT("network-chat.enabled", false),
+        // Tab list (1.23.0): off until the admin switches it on; a missing key counts as off for the module and its network part
+        /** The player list: header and footer, names with prefix and suffix, order and sections. */
+        TABLIST("tablist.enabled", false),
+        TABLIST_HEADER("tablist.header.enabled", true, TABLIST),
+        TABLIST_NAMES("tablist.names.enabled", true, TABLIST),
+        /** Players of the other servers of the network as entries in the player list (needs Vystorm Core 0.53.0 and a proxy hub). */
+        TABLIST_NETWORK("tablist.network.enabled", false, TABLIST),
+        TABLIST_SECTIONS("tablist.sections.enabled", true, TABLIST),
         // Discord bridge (1.18.0): off by default, a missing key counts as off
         /** Level 1: chat channels with a webhook post to Discord. Every other Discord switch needs this one. */
         DISCORD("discord.enabled", false),
@@ -164,6 +183,12 @@ final class Settings {
                     "<channel> <name> <dark_gray>»</dark_gray> <message>", "", List.of(), "", "", 0, 0, true, true, false,
                     Set.of(), 100, Set.of(), "global", "", "OAK_SIGN", false));
         }
+        // network chat on but no channel with scope network: a built-in "network" channel (1.25.0), so one switch is enough
+        if (!off.contains(Feature.NETWORK_CHAT) && channels.values().stream().noneMatch(c -> c.scope() == Channel.Scope.NETWORK)
+                && !channels.containsKey("network"))
+            channels.put("network", new Channel("network", "Network", "<dark_aqua>[<channel_name>]</dark_aqua>", "#d8f4ff", Channel.Scope.NETWORK,
+                    "<channel> <name><dark_gray>:</dark_gray> <message>", "", List.of(), "", "", 0, 0, true, true, false,
+                    Set.of(), 100, Set.of(), "global", "", "ENDER_EYE", false));
         String wanted = config.getString("default-channel", "global").toLowerCase(Locale.ROOT);
         if (!channels.containsKey(wanted)) {
             String first = channels.keySet().iterator().next();
@@ -223,7 +248,10 @@ final class Settings {
                 "block".equalsIgnoreCase(spamSection.getString("caps-action", "lowercase")),
                 Math.max(0, spamSection.getInt("max-repeated-characters", 4)));
         boolean filterOn = enabled(Feature.FILTER);
-        filter = filterOn ? WordFilter.of(config.getStringList("moderation.filter.words"), config.getStringList("moderation.filter.regex"),
+        var words = new java.util.ArrayList<>(config.getStringList("moderation.filter.words"));
+        for (String code : config.getStringList("moderation.filter.languages"))
+            if (code.matches("[a-z_]+")) words.addAll(config.getStringList("moderation.filter.lists." + code));
+        filter = filterOn ? WordFilter.of(words, config.getStringList("moderation.filter.regex"),
                 config.getString("moderation.filter.replacement", "*"), log) : WordFilter.NONE;
         filterAction = action(config.getString("moderation.filter.action", "censor"));
         notifyStaffOnBlock = enabled(Feature.NOTIFY_STAFF);

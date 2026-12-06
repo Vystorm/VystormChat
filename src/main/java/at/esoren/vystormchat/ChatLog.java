@@ -12,8 +12,6 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -46,6 +44,23 @@ final class ChatLog {
     private LocalDate day;
     private int part;
     private long written;
+    private static final class Failures {
+        private long count, last;
+        synchronized void failed(Logger log, String message, IOException cause) {
+            long now = System.currentTimeMillis();
+            if (++count == 1 || now - last >= 60_000) {
+                if (count == 1 && cause != null) log.log(Level.WARNING, message, cause);
+                else log.warning(message + " (" + count + ")");
+                last = now;
+            }
+        }
+        synchronized void recovered(Logger log, String operation) {
+            if (count == 0) return;
+            log.info(operation + " recovered after " + count + " failures.");
+            count = 0;
+        }
+    }
+    private final Failures queueFailures = new Failures(), writeFailures = new Failures();
 
     ChatLog(Path folder, Logger log, ZoneId zone) {
         this.folder = folder;
@@ -73,7 +88,8 @@ final class ChatLog {
     void log(String type, String line) {
         if (!enabled) return;
         if (!queue.offer(new String[] {String.valueOf(System.currentTimeMillis()), type, line.replace('\n', ' ').replace('\r', ' ')}))
-            log.warning("Chat log queue is full, a line was not written");
+            queueFailures.failed(log, "Chat log queue is full", null);
+        else queueFailures.recovered(log, "Chat log queue");
     }
 
     private void run() {
@@ -83,17 +99,19 @@ final class ChatLog {
                 String[] entry = queue.poll(1, TimeUnit.SECONDS);
                 if (entry != null) {
                     write(entry);
-                    List<String[]> more = new ArrayList<>();
-                    queue.drainTo(more, 500);
-                    for (String[] next : more) write(next);
+                    for (int i = 0; i < 500; i++) {
+                        String[] next = queue.poll();
+                        if (next == null) break;
+                        write(next);
+                    }
                 }
-                if (writer != null) writer.flush();
+                if (writer != null) { writer.flush(); writeFailures.recovered(log, "Chat log writer"); }
                 long now = System.currentTimeMillis();
                 if (now - lastCleanup > 3_600_000L) { lastCleanup = now; cleanup(LocalDate.now(zone)); }
             } catch (InterruptedException interrupted) {
                 if (!running) break;
             } catch (IOException failed) {
-                log.log(Level.WARNING, "Could not write the chat log", failed);
+                writeFailures.failed(log, "Could not write the chat log", failed);
                 closeWriter();
             }
         }
@@ -102,7 +120,7 @@ final class ChatLog {
             String[] entry;
             while ((entry = queue.poll()) != null) write(entry);
         } catch (IOException failed) {
-            log.log(Level.WARNING, "Could not write the chat log", failed);
+            writeFailures.failed(log, "Could not write the chat log", failed);
         }
         closeWriter();
     }

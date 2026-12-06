@@ -71,8 +71,25 @@ class ModerationTest {
     }
 
     @Test
+    void failedSendsDoNotReserveDuplicatesAndFloodIsSharedAcrossChannels() {
+        SpamGuard guard = guard(false);
+        String id = A.toString();
+        assertFalse(guard.inspect(id, "local", "hello", 0).blocked());
+        assertFalse(guard.inspect(id, "local", "hello", 1).blocked());
+        guard.accepted(id, "local", "hello", 1);
+        assertEquals(29_999, guard.inspect(id, "local", "Hello!", 2).waitMillis());
+        assertFalse(guard.inspect(id, "global", "hello", 2).blocked());
+        assertFalse(guard.inspect(id, "trade", "one", 3).blocked());
+        assertEquals(SpamGuard.Verdict.FLOOD, guard.inspect(id, "staff", "two", 4).verdict());
+    }
+
+    @Test
     void helpers() {
         assertEquals("helloworld", SpamGuard.normalize("Hello, World!"));
+        assertEquals("myMixedCaseName", SpamGuard.lowerShouting("myMixedCaseName"));
+        assertEquals("100000", SpamGuard.collapse("100000", 3));
+        assertEquals("https://example.com/AAAAAA", SpamGuard.collapse("https://example.com/AAAAAA", 3));
+        assertEquals("Stop https://example.com/ABC Player_ABC", SpamGuard.lowerShouting("STOP https://example.com/ABC Player_ABC"));
         assertEquals("aaa", SpamGuard.collapse("aaaaaa", 3));
         assertTrue(SpamGuard.shouting("ABCDEFGH", 8, 70));
         assertFalse(SpamGuard.shouting("ABCDEFG", 8, 70));

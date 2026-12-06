@@ -150,14 +150,16 @@ class DiscordBridgeTest {
         when(sender.getUniqueId()).thenReturn(ALEX);
         when(sender.getName()).thenReturn("Alex");
         when(sender.hasPermission(anyString())).thenAnswer(call -> !call.<String>getArgument(0).startsWith("vystormchat.bypass"));
+        when(plugin.profiles().cached(ALEX)).thenReturn(new Profile(ALEX));
         when(states.get(ALEX)).thenReturn(PlayerState.basic(ALEX, "Alex", UUID.randomUUID(), "world", 0, 0, 0));
-        when(mutes.active(any(UUID.class), any(Long.class))).thenReturn(new MuteStore.Mute(ALEX, "Alex", 0, 0, "", "Mod"));
+        when(mutes.active(any(Player.class), any(Long.class))).thenReturn(new MuteStore.Mute(ALEX, "Alex", 0, 0, "", "Mod"));
 
         ChatService.Outcome muted = service.prepare(sender, s.channel("global"), "I am muted", ChatService.Source.CHAT, List.of());
         assertInstanceOf(ChatService.Denied.class, muted);
         assertEquals(0, server.requests.size(), "a muted player has no delivery, so nothing reaches Discord");
 
-        when(mutes.active(any(UUID.class), any(Long.class))).thenReturn(null);
+        when(mutes.active(any(Player.class), any(Long.class))).thenReturn(null);
+        assertEquals("discord-outbound", ((ChatService.Denied) service.prepare(sender, s.channel("global"), "hello", ChatService.Source.CHAT, List.of())).key());
         ChatService.Outcome outcome = service.prepare(sender, s.channel("global"), "what the shit", ChatService.Source.CHAT, List.of());
         service.after(((ChatService.Deliver) outcome).delivery());
         assertEquals(1, server.requests.size());

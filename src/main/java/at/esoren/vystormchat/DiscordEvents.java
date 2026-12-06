@@ -32,8 +32,8 @@ final class DiscordEvents implements Listener, DiscordBridge.Host {
     DiscordEvents(ChatPlugin plugin) { this.plugin = plugin; }
 
     void register() {
-        plugin.getServer().getPluginManager().registerEvents(this, plugin);
-        plugin.core().priority().stages().handle(plugin, PlayerDeathEvent.class, EventStage.OBSERVE, this::death);
+        plugin.getServer().getPluginManager().registerEvents(this, plugin.owner());
+        plugin.core().priority().stages().handle(plugin.owner(), PlayerDeathEvent.class, EventStage.OBSERVE, this::death);
     }
 
     private DiscordBridge bridge() { return plugin.discord(); }
@@ -157,13 +157,33 @@ final class DiscordEvents implements Listener, DiscordBridge.Host {
         return channel.readable(permission) && channel.inWorld(world) && ChatService.listens(s, profile, channel);
     }
 
-    @Override public void show(Channel channel, Component line, String logLine) {
+    @Override public void show(DiscordBridge.Line source, Component line, String logLine) {
+        Channel channel = source.channel();
         Settings s = plugin.service().settings();
         Component tagged = plugin.service().clientTab(channel, line);
         var platform = plugin.core().compat().platform();
-        for (Player player : Bukkit.getOnlinePlayers())
-            if (receives(s, channel, player::hasPermission, player.getWorld().getName(), plugin.profiles().cached(player.getUniqueId())))
-                platform.sendMessage(player, tagged);
+        ChatTabs tabs = plugin.tabs();
+        // chat tabs (1.25.0): Discord lines belong to the Discord tab and to their channel's tab
+        java.util.Set<String> keys = new java.util.LinkedHashSet<>(tabs == null ? java.util.Set.of() : tabs.keys(channel));
+        if (tabs != null && tabs.discordChannel() != null) keys.add(TabBook.DISCORD);
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            Profile profile = plugin.profiles().cached(player.getUniqueId());
+            if (profile == null || profile.recovery || (s.ignoreEnabled && profile.ignoredDiscord.contains(source.authorId()))
+                    || !receives(s, channel, player::hasPermission, player.getWorld().getName(), profile)) continue;
+            plugin.recordLine(player.getUniqueId(), channel.id(), source.name(), source.text());
+            Component shown = tagged;
+            if (tabs != null && tabs.active()) {
+                boolean hidden = tabs.hides(player.getUniqueId(), keys, false, false);
+                tabs.arrived(player.getUniqueId(), keys, false, false, false);
+                plugin.tabsChanged(player);
+                if (hidden) continue;
+                if (tabs.decorates()) shown = tabs.decorateChannelLine(player, channel, tagged);
+            }
+            platform.sendMessage(player, s.ignoreEnabled && player.hasPermission("vystormchat.ignore")
+                    ? shown.hoverEvent(Component.text("/ignore discord:" + source.authorId()))
+                            .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand("/ignore discord:" + source.authorId())) : shown);
+            plugin.service().keywordAlerts.notify(plugin, player, profile, source.text(), source.name(), channel);
+        }
         if (s.consoleLog) platform.sendMessage(Bukkit.getConsoleSender(), line);
         plugin.chatLog().log(channel.id(), logLine);
     }

@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
@@ -22,13 +23,14 @@ import static at.esoren.vystormchat.ChatPanel.*;
 
 /** Loaded only after the Core capability guard. Snapshots and actions reuse the existing chat services. */
 final class ChatPanels {
-    static final List<String> NAMES = List.of("chat", "ignored", "moderation", "mutes", "reports", "report", "showcase", "keywords");
+    static final List<String> NAMES = List.of("chat", "ignored", "moderation", "mutes", "reports", "report", "showcase", "keywords", "history");
     private final ChatPlugin plugin;
     private final Panels panels;
     private final Map<String, ChatPanel> screens = new HashMap<>();
     private final Map<UUID, Map<String, String>> arguments = new HashMap<>();
+    private final Map<UUID, String> historyChannel = new HashMap<>();
 
-    ChatPanels(ChatPlugin plugin) { this(plugin, plugin.core().gui().panels().of(plugin)); }
+    ChatPanels(ChatPlugin plugin) { this(plugin, plugin.core().gui().panels().of(plugin.owner())); }
     ChatPanels(ChatPlugin plugin, Panels panels) {
         this.plugin = plugin;
         this.panels = panels;
@@ -40,6 +42,7 @@ final class ChatPanels {
         try {
             for (String name : NAMES) {
                 PanelSpec.Builder spec = PanelSpec.builder(plugin.lang().ref(titleKey(name)))
+                        .dialogFallback(true)
                         .access(p -> allowed(p, name))
                         .render(ctx -> screens.get(name).render(ctx, data(ctx.player(), name, ctx.arg()), actions(name)))
                         .fallback(p -> fallback(p, name));
@@ -72,10 +75,10 @@ final class ChatPanels {
         }
     }
 
-    void forget(UUID player) { arguments.remove(player); screens.values().forEach(screen -> screen.forget(player)); }
+    void forget(UUID player) { historyChannel.remove(player); arguments.remove(player); screens.values().forEach(screen -> screen.forget(player)); }
     void close() {
         arguments.clear();
-        try { plugin.core().gui().panels().release(plugin); } catch (RuntimeException failure) {
+        try { plugin.core().gui().panels().release(plugin.owner()); } catch (RuntimeException failure) {
             plugin.getLogger().log(Level.FINE, "Could not release chat panels", failure);
         }
     }
@@ -102,11 +105,12 @@ final class ChatPanels {
             case "chat" -> plugin.menu().openChest(p);
             case "ignored" -> plugin.menu().ignoredChest(p);
             case "moderation" -> plugin.menu().moderationChest(p);
-            case "mutes" -> plugin.menu().mutesChest(p);
+            case "mutes" -> plugin.menu().mutesChest(p, "moderation".equals(arg), 0);
             case "reports" -> plugin.reports().listChest(p, page(arg));
             case "report" -> { if (caseId(arg) != null) plugin.reports().detailChest(p, caseId(arg), casePage(arg)); }
             case "showcase" -> { if (uuid(arg) != null) plugin.showcase().openChest(p, uuid(arg)); }
             case "keywords" -> plugin.menu().keywordsChest(p);
+            case "history" -> { /* nothing extra without the screen: the normal chat stays */ }
             default -> { }
         }
     }
@@ -114,7 +118,8 @@ final class ChatPanels {
     Actions actions(String screen) {
         return new Actions() {
             public boolean allowed(Player p) { return ChatPanels.this.allowed(p, screen); }
-            public Result run(Player p, String action, String target, Object value) {
+            public Result run(Player p, String rawAction, String target, Object value) {
+                String action = rawAction.startsWith("history-channel") ? "history-channel" : rawAction;
                 if (!allowed(p)) return error(p, "no-permission");
                 if (off(feature(screen)) || off(actionFeature(action))) return error(p, "feature-off");
                 return act(p, action, target, value);
@@ -131,6 +136,7 @@ final class ChatPanels {
             case "chat", "moderation" -> Settings.Feature.CHAT_MENU;
             case "showcase" -> Settings.Feature.SHOWCASE;
             case "keywords" -> Settings.Feature.KEYWORDS;
+            case "history" -> Settings.Feature.CHAT_HISTORY;
             default -> null;
         };
     }
@@ -138,7 +144,8 @@ final class ChatPanels {
     /** The feature switch one action belongs to, or null. */
     private static Settings.Feature actionFeature(String action) {
         return switch (action) {
-            case "message", "reply" -> Settings.Feature.PRIVATE_MESSAGES;
+            case "announcements" -> Settings.Feature.ANNOUNCEMENTS;
+            case "message", "reply", "replylock" -> Settings.Feature.PRIVATE_MESSAGES;
             case "ignored", "unignore", "add-ignore" -> Settings.Feature.IGNORE;
             case "mutes", "unmute", "mute-player", "case-mute", "case-unmute" -> Settings.Feature.MUTES;
             case "reports", "submit", "case", "note", "status" -> Settings.Feature.REPORTS;
@@ -148,6 +155,7 @@ final class ChatPanels {
             case "slow" -> Settings.Feature.SLOW_MODE;
             case "settings" -> Settings.Feature.CHAT_MENU;
             case "keywords", "keyword-add", "keyword-remove", "keyword-alerts", "keyword-test" -> Settings.Feature.KEYWORDS;
+            case "history", "history-channel", "history-write" -> Settings.Feature.CHAT_HISTORY;
             default -> null;
         };
     }
@@ -159,10 +167,13 @@ final class ChatPanels {
 
     private Result act(Player p, String action, String target, Object value) {
         switch (action) {
-            case "focus", "listen" -> {
+            case "focus", "listen", "send-once" -> {
                 Channel channel = plugin.service().settings().channel(target);
                 if (channel == null || !visible(p, channel)) return error(p, "panel.stale");
-                if (action.equals("focus")) {
+                if (action.equals("send-once")) {
+                    if (!channel.writable(p::hasPermission)) return error(p, "no-permission");
+                    plugin.menu().sendOnce(p, channel);
+                } else if (action.equals("focus")) {
                     if (!channel.writable(p::hasPermission)) return error(p, "no-permission");
                     plugin.focus(p, channel);
                 } else {
@@ -178,7 +189,7 @@ final class ChatPanels {
                 if (!permission(p, "ignore")) return error(p, "no-permission");
                 UUID id = uuid(target);
                 if (id == null || !plugin.profiles().get(p.getUniqueId()).ignores(id)) return error(p, "panel.stale");
-                plugin.toggleIgnore(p, Bukkit.getOfflinePlayer(id));
+                plugin.setIgnore(p, Bukkit.getOfflinePlayer(id), false);
             }
             case "clear" -> {
                 if (!permission(p, "moderate") || !permission(p, "clearchat")) return error(p, "no-permission");
@@ -197,15 +208,43 @@ final class ChatPanels {
                 plugin.unmute(p, Bukkit.getOfflinePlayer(id));
                 if (plugin.mutes().active(id, System.currentTimeMillis()) != null) return error(p, "reports.result-unavailable");
             }
-            case "message", "reply" -> {
+            case "message" -> {
                 if (!permission(p, "msg")) return error(p, "no-permission");
-                String partner = "";
-                if (action.equals("reply")) {
-                    UUID id = plugin.messages().partner(p.getUniqueId());
-                    if (id == null) return error(p, "panel.stale");
-                    partner = id.equals(PrivateMessages.CONSOLE) ? "Console" : ChatMenu.name(id);
+                plugin.menu().messageDialog(p, "");
+            }
+            case "reply", "replylock" -> {
+                if (!permission(p, "msg")) return error(p, "no-permission");
+                UUID shown = uuid(target);
+                if (shown == null) return error(p, "panel.stale");
+                if (action.equals("reply")) plugin.menu().replyDialog(p, shown);
+                else if (value instanceof Boolean lock) plugin.menu().lockReply(p, shown, lock);
+                else return error(p, "panel.stale");
+            }
+            case "history" -> {
+                if (!plugin.openPanel(p, "history", "")) return error(p, "history.unavailable");
+            }
+            case "history-channel" -> {
+                if (!historyChoices(p).contains(target)) return error(p, "panel.stale");
+                historyChannel.put(p.getUniqueId(), target);
+                screens.get("history").forget(p.getUniqueId());
+            }
+            case "history-write" -> {
+                if (!permission(p, "use") || !historyChoices(p).contains(target)) return error(p, "panel.stale");
+                if (ChatHistory.PM.equals(target)) {
+                    UUID partner = plugin.messages().partner(p.getUniqueId());
+                    if (partner != null && !off(Settings.Feature.PRIVATE_MESSAGES)) plugin.menu().replyDialog(p, partner);
+                    else plugin.menu().messageDialog(p, "");
+                } else {
+                    Channel channel = plugin.service().settings().channel(target);
+                    if (channel == null || !channel.writable(p::hasPermission)) return error(p, "no-permission");
+                    plugin.menu().sendOnce(p, channel, () -> plugin.openPanel(p, "history", ""));
                 }
-                plugin.menu().messageDialog(p, partner);
+            }
+            case "hub" -> p.performCommand("vmenu");
+            case "close" -> p.closeInventory();
+            case "announcements" -> {
+                if (!permission(p, "announce")) return error(p, "no-permission");
+                plugin.announcements().open(p);
             }
             case "add-ignore" -> {
                 if (!permission(p, "ignore")) return error(p, "no-permission");
@@ -232,6 +271,7 @@ final class ChatPanels {
                     }
                     case "case-unmute" -> {
                         if (!permission(p, "mute")) return error(p, "no-permission");
+                        if (plugin.mutes().active(plugin.reports().store().get(id).target(), System.currentTimeMillis()) == null) return error(p, "panel.stale");
                         plugin.reports().confirmAction(p, id, 0, true);
                     }
                     default -> { }
@@ -265,7 +305,7 @@ final class ChatPanels {
                     case "chat" -> plugin.menu().open(p);
                     case "ignored" -> plugin.menu().ignored(p);
                     case "moderation" -> plugin.menu().moderation(p);
-                    case "mutes" -> plugin.menu().mutes(p);
+                    case "mutes" -> plugin.menu().mutes(p, true);
                     case "reports" -> plugin.reports().list(p, 0);
                     case "keywords" -> plugin.menu().keywords(p);
                     default -> { }
@@ -283,11 +323,12 @@ final class ChatPanels {
             case "chat" -> chat(p);
             case "ignored" -> ignored(p);
             case "moderation" -> moderation(p);
-            case "mutes" -> mutes(p);
+            case "mutes" -> mutes(p, "moderation".equals(arg));
             case "reports" -> reports(p);
             case "report" -> report(p, caseId(arg));
             case "showcase" -> showcase(p, uuid(arg));
             case "keywords" -> keywords(p);
+            case "history" -> history(p);
             default -> empty(p, name, "panel.stale");
         };
     }
@@ -297,34 +338,108 @@ final class ChatPanels {
         List<Row> rows = new ArrayList<>();
         for (Channel c : plugin.service().settings().channels.values()) {
             if (!visible(p, c)) continue;
-            boolean focused = plugin.focus(p).id().equals(c.id());
+            boolean focused = c.equals(plugin.focus(p));
             String state = focused ? "focus" : !c.readable(p::hasPermission) ? "write-only" : profile.listening(c) ? "listening" : c.autoJoin() ? "hidden" : "not-joined";
             List<Field> fields = new ArrayList<>();
             fields.add(new Field(text(p, "panel.audience"), text(p, "menu.scope-" + c.scope().name().toLowerCase(Locale.ROOT), "radius", c.radius())));
             if (!c.quickPrefix().isEmpty()) fields.add(new Field(text(p, "panel.shortcut"), c.quickPrefix()));
-            if (!c.aliases().isEmpty()) fields.add(new Field(text(p, "panel.command"), "/" + c.aliases().getFirst()));
-            if (c.cost() > 0 && plugin.hooks().money() != null) fields.add(new Field(text(p, "panel.cost"), plugin.hooks().money().format(c.cost())));
+            fields.add(new Field(text(p, "panel.command"), plugin.shortcut(c)));
+            if (plugin.discord() != null && plugin.discord().outbound(c)) fields.add(new Field("Discord", "→ Discord"));
+            Money economy = plugin.hooks().money();
+            double price = plugin.service().cost(c, p, economy);
+            if (price > 0) fields.add(new Field(text(p, "panel.cost"), economy.format(price)));
             int slow = plugin.service().slowMode(c.id());
             if (slow > 0) fields.add(new Field(text(p, "panel.slow"), Durations.format(slow * 1000L)));
             List<Control> controls = new ArrayList<>();
+            if (c.writable(p::hasPermission)) controls.add(button(p, "send-once", "send-once", Material.WRITABLE_BOOK, c.id(), true));
             if (!focused && c.writable(p::hasPermission)) controls.add(button(p, "focus", "panel.focus", Material.FEATHER, c.id(), false));
             if (c.readable(p::hasPermission) && c.leavable() && !off(Settings.Feature.CHANNEL_CHOICE)) controls.add(new Control("listen", text(p, "panel.listen"), Material.OAK_SIGN, c.id(), Kind.TOGGLE, profile.listening(c), false, null));
             Material icon = Material.matchMaterial(c.icon());
-            rows.add(new Row(c.id(), c.displayName(), text(p, "menu.state-" + state), Ui.item(icon == null ? Material.OAK_SIGN : icon), fields, controls));
+            rows.add(new Row(c.id(), c.label(plugin.lang(), plugin.lang().language(p)), text(p, "menu.state-" + state), Ui.item(icon == null ? Material.OAK_SIGN : icon), fields, controls));
         }
         List<Control> controls = new ArrayList<>(), footer = new ArrayList<>();
         if (permission(p, "msg") && !off(Settings.Feature.PRIVATE_MESSAGES)) {
             controls.add(button(p, "message", "menu.message", Material.WRITABLE_BOOK, "", true));
             UUID partner = plugin.messages().partner(p.getUniqueId());
-            if (partner != null) controls.add(new Control("reply", text(p, "menu.reply", "player", partner.equals(PrivateMessages.CONSOLE) ? text(p, "panel.console") : ChatMenu.name(partner)), Material.FEATHER, "", Kind.BUTTON, null, true, null));
+            if (partner != null) {
+                String name = partner.equals(PrivateMessages.CONSOLE) ? text(p, "panel.console") : ChatMenu.name(partner);
+                controls.add(new Control("reply", text(p, "menu.reply", "player", name), Material.FEATHER, partner.toString(), Kind.BUTTON, null, true, null));
+                boolean locked = plugin.messages().locked(p.getUniqueId());
+                controls.add(new Control("replylock", text(p, locked ? "reply-locked" : "reply-unlocked", "player", name),
+                        Material.TRIPWIRE_HOOK, partner.toString(), Kind.TOGGLE, locked, false, null));
+            }
         }
+        if (permission(p, "announce") && !off(Settings.Feature.ANNOUNCEMENTS)) controls.add(button(p, "announcements", "announce.title", Material.BELL, "", true));
         if (permission(p, "spy") && !off(Settings.Feature.SOCIAL_SPY)) controls.add(new Control("spy", text(p, "settings.spy"), Material.ENDER_EYE, "", Kind.TOGGLE, profile.spy(), false, null));
         controls.add(button(p, "settings", "menu.settings", Material.COMPARATOR, "", true));
         if (!off(Settings.Feature.REPORTS)) controls.add(button(p, "submit", "reports.submit", Material.WRITABLE_BOOK, "", true));
+        if (!off(Settings.Feature.CHAT_HISTORY)) footer.add(button(p, "history", "history.open", Material.BOOKSHELF, "", true));
         if (permission(p, "ignore") && !off(Settings.Feature.IGNORE)) footer.add(button(p, "ignored", "menu.ignored-title", Material.STRUCTURE_VOID, "", true));
         if (permission(p, "keywords") && !off(Settings.Feature.KEYWORDS)) footer.add(button(p, "keywords", "panel.keywords", Material.NAME_TAG, "", true));
         if (permission(p, "moderate")) footer.add(button(p, "moderation", "menu.moderation-title", Material.IRON_BARS, "", true));
         return new Data(text(p, "menu.title"), text(p, "vmenu-chat-desc"), Material.WRITABLE_BOOK, true, rows, List.of(), controls, footer, true);
+    }
+
+    /** Ids the history screen can show for this player: readable channels, and the private tab when messages are on. */
+    private List<String> historyChoices(Player p) {
+        List<String> ids = new ArrayList<>();
+        for (Channel channel : ChatHud.channels(plugin, p)) ids.add(channel.id());
+        if (permission(p, "msg") && !off(Settings.Feature.PRIVATE_MESSAGES)) ids.add(ChatHistory.PM);
+        return ids;
+    }
+
+    private Data history(Player p) {
+        UUID id = p.getUniqueId();
+        ChatHistory store = plugin.history();
+        List<String> choices = historyChoices(p);
+        if (store == null || choices.isEmpty()) return empty(p, "history", "panel.empty");
+        String language = plugin.lang().language(p);
+        String chosen = historyChannel.get(id);
+        if (chosen == null || !choices.contains(chosen)) {
+            Channel focus = plugin.focus(p);
+            chosen = focus != null && choices.contains(focus.id()) ? focus.id() : choices.getFirst();
+            historyChannel.put(id, chosen);
+        }
+        store.markRead(id, chosen);
+        List<Row> rows = new ArrayList<>();
+        java.util.Set<String> keys = new java.util.HashSet<>();
+        String chosenLabel = label(p, chosen, language);
+        java.time.format.DateTimeFormatter clock = java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT).withZone(java.time.ZoneId.systemDefault());
+        for (ChatHistory.Entry entry : store.channel(id, chosen, store.size())) {
+            // keys come from time and text, never the position: new lines must not move the selection
+            String key = "m" + Long.toHexString(entry.time()) + Integer.toHexString((entry.name() + entry.text()).hashCode());
+            while (!keys.add(key)) key += "x";
+            String at = clock.format(Instant.ofEpochMilli(entry.time()));
+            String who = entry.pm() && entry.own() ? "→ " + entry.name() : entry.name();
+            String title = (entry.mention() ? "@ " : "") + who + ": " + entry.text();
+            Material icon = entry.mention() ? Material.BELL : entry.own() ? Material.FEATHER : Material.PAPER;
+            rows.add(new Row(key, title.length() > 80 ? title.substring(0, 79) + "…" : title, at, Ui.item(icon),
+                    List.of(new Field(text(p, "history.channel"), chosenLabel), new Field(text(p, "history.from"), who),
+                            new Field(text(p, "history.time"), at), new Field(text(p, "history.message"), entry.text())), List.of()));
+        }
+        List<Control> controls = new ArrayList<>(), tabsBar = new ArrayList<>();
+        for (String choice : choices) {
+            int unread = store.unread(id, choice);
+            String label = (choice.equals(chosen) ? "» " : "") + label(p, choice, language) + (unread > 0 ? " (" + unread + ")" : "");
+            Channel channel = plugin.service().settings().channel(choice);
+            Material icon = ChatHistory.PM.equals(choice) ? Material.WRITABLE_BOOK : channel == null ? Material.OAK_SIGN
+                    : Objects.requireNonNullElse(Material.matchMaterial(channel.icon()), Material.OAK_SIGN);
+            tabsBar.add(new Control(ChatHistory.PM.equals(choice) ? "history-channel-pm" : "history-channel-c-" + choice,
+                    label.startsWith("» ") ? label.substring(2) : label, icon, choice, Kind.BUTTON, null, false, null));
+        }
+        boolean writable = ChatHistory.PM.equals(chosen) || plugin.service().settings().channel(chosen) != null
+                && plugin.service().settings().channel(chosen).writable(p::hasPermission);
+        List<Control> footer = new ArrayList<>();
+        if (writable) footer.add(new Control("history-write", text(p, "history.write"), Material.FEATHER, chosen, Kind.BUTTON, null, true, null));
+        footer.add(back(p, "chat"));
+        return new Data(text(p, "history.title"), text(p, "history.subtitle", "channel", chosenLabel), Material.BOOKSHELF, true, rows, List.of(),
+                controls, footer, false, tabsBar, chosen);
+    }
+
+    private String label(Player p, String id, String language) {
+        if (ChatHistory.PM.equals(id)) return text(p, "history.private");
+        Channel channel = plugin.service().settings().channel(id);
+        return channel == null ? id : channel.label(plugin.lang(), language);
     }
 
     private boolean visible(Player p, Channel c) {
@@ -356,14 +471,14 @@ final class ChatPanels {
         return new Data(text(p, "menu.moderation-title"), text(p, "panel.moderation"), Material.IRON_BARS, false, List.of(), List.of(), controls, footer, false);
     }
 
-    private Data mutes(Player p) {
+    private Data mutes(Player p, boolean fromModeration) {
         long now = System.currentTimeMillis();
         List<Row> rows = plugin.mutes().list(now).stream().map(m -> new Row(m.player().toString(), m.name(),
                 m.permanent() ? text(p, "permanent") : Durations.format(m.remaining(now)), Ui.item(Material.PLAYER_HEAD),
                 List.of(new Field(text(p, "dialog.mute-reason"), m.reason().isBlank() ? text(p, "reports.none") : m.reason()), new Field(text(p, "panel.by"), m.by())),
                 List.of(new Control("unmute", text(p, "dialog.unmute-title"), Material.SHEARS, m.player().toString(), Kind.BUTTON, null, false, text(p, "dialog.unmute-question"))))).toList();
         return new Data(text(p, "menu.mutes-title"), text(p, "panel.select"), Material.PAPER, true, rows, List.of(),
-                List.of(button(p, "mute-player", "menu.mute-player", Material.LEAD, "", true)), List.of(back(p, "moderation")), false);
+                List.of(button(p, "mute-player", "menu.mute-player", Material.LEAD, "", true)), List.of(fromModeration ? back(p, "moderation") : button(p, "close", "chat-close", Material.BARRIER, "", true)), false);
     }
 
     private Data keywords(Player p) {
@@ -386,6 +501,8 @@ final class ChatPanels {
     }
 
     private String status(Player p, ReportStore.Report r) {
+        if (r.open(System.currentTimeMillis()) && r.lastActivity() + ReportStore.RETENTION - System.currentTimeMillis() < 7L * 24 * 3600_000)
+            return text(p, "report-expiry", "time", Durations.format(r.lastActivity() + ReportStore.RETENTION - System.currentTimeMillis()));
         return text(p, "reports." + (r.open(System.currentTimeMillis()) ? "open" : r.closed() ? "closed" : "expired"));
     }
 
@@ -396,6 +513,7 @@ final class ChatPanels {
     }
 
     private Data reports(Player p) {
+        if (plugin.reports().store().unavailable()) return empty(p, "reports", "reports.result-unavailable");
         List<Row> rows = plugin.reports().store().list(System.currentTimeMillis()).stream().map(r -> new Row(r.id().toString(), r.targetName(), status(p, r),
                 Ui.item(Material.WRITABLE_BOOK), reportFields(p, r), List.of(button(p, "case", "panel.open-case", Material.BOOK, r.id().toString(), true)))).toList();
         return new Data(text(p, "reports.title"), text(p, "panel.select"), Material.WRITABLE_BOOK, true, rows, List.of(), List.of(), List.of(back(p, "moderation")), false);
@@ -409,17 +527,18 @@ final class ChatPanels {
         MuteStore.Mute mute = plugin.mutes().active(r.target(), System.currentTimeMillis());
         fields.add(new Field(text(p, "reports.current-mute"), mute == null ? text(p, "reports.none") : mute.permanent() ? text(p, "permanent") : Durations.format(mute.remaining(System.currentTimeMillis()))));
         List<Row> rows = new ArrayList<>();
-        for (int i = r.history().size() - 1; i >= 0; i--) {
-            ReportStore.Entry e = r.history().get(i);
+        var timeline = plugin.mutes().timeline(r);
+        for (int i = timeline.size() - 1; i >= 0; i--) {
+            ReportStore.Entry e = timeline.get(i);
             rows.add(new Row("event-" + i, text(p, "reports.event-" + e.kind()), Instant.ofEpochMilli(e.at()).toString(), Ui.item(Material.BOOK),
                     List.of(new Field(text(p, "panel.by"), ChatMenu.name(e.actor())), new Field(text(p, "panel.note"), e.text())), List.of()));
         }
         List<Control> controls = new ArrayList<>();
         controls.add(button(p, "note", "reports.note", Material.FEATHER, id.toString(), true));
-        controls.add(button(p, "status", r.closed() ? "reports.reopen" : "reports.resolve", Material.EMERALD, id.toString(), true));
+        controls.add(button(p, "status", !r.open(System.currentTimeMillis()) ? "reports.reopen" : "reports.resolve", Material.EMERALD, id.toString(), true));
         if (permission(p, "mute") && !off(Settings.Feature.MUTES)) {
             controls.add(button(p, "case-mute", "reports.mute", Material.LEAD, id.toString(), true));
-            controls.add(new Control("case-unmute", text(p, "reports.unmute"), Material.SHEARS, id.toString(), Kind.BUTTON, null, true, text(p, "reports.action-confirm")));
+            if (mute != null) controls.add(button(p, "case-unmute", "reports.unmute", Material.SHEARS, id.toString(), true));
         }
         return new Data(text(p, "reports.case", "player", r.targetName()), text(p, "panel.history"), Material.BOOK, true, rows, fields, controls, List.of(back(p, "reports")), false);
     }
@@ -462,6 +581,7 @@ final class ChatPanels {
             case "reports", "report" -> "reports.title";
             case "showcase" -> "panel.inventory";
             case "keywords" -> "menu.keywords-title";
+            case "history" -> "history.title";
             default -> "menu.title";
         };
     }

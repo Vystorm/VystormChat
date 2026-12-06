@@ -72,6 +72,38 @@ class ReplyLockTest {
         }
     }
 
+    @Test void conversationSoundRearmsAfterSilenceInBothDirections() {
+        var alice = UUID.randomUUID();
+        var bob = UUID.randomUUID();
+        assertTrue(messages.beginConversation(alice, bob, 0));
+        assertFalse(messages.beginConversation(bob, alice, 30_000));
+        assertFalse(messages.beginConversation(alice, bob, 60_000));
+        assertTrue(messages.beginConversation(alice, bob, 120_000));
+        assertTrue(messages.beginConversation(alice, UUID.randomUUID(), 120_001));
+    }
+
+    @Test void boundReplyNeverFollowsANewerConversationOrNamePrefix() throws Exception {
+        setup();
+        Player alice = player("Alice"), bob = player("Bob"), bobby = player("Bobby");
+        try (var bukkit = mockStatic(Bukkit.class)) {
+            bukkit.when(Bukkit::getOnlinePlayers).thenReturn(List.of());
+            bukkit.when(() -> Bukkit.getPlayer(bob.getUniqueId())).thenReturn(bob);
+            messages.send(bob, alice, "first");
+            UUID shown = messages.partner(alice.getUniqueId());
+            messages.send(bobby, alice, "second");
+            clearInvocations(bob, bobby);
+            messages.reply(alice, shown, "for Bob");
+            verify(bob).sendMessage(any(Component.class));
+            verify(bobby, never()).sendMessage(any(Component.class));
+            bukkit.when(() -> Bukkit.getPlayer(shown)).thenReturn(null);
+            clearInvocations(bob, bobby);
+            messages.reply(alice, shown, "offline");
+            verify(bob, never()).sendMessage(any(Component.class));
+            verify(bobby, never()).sendMessage(any(Component.class));
+            bukkit.verify(() -> Bukkit.getPlayer("Bob"), never());
+        }
+    }
+
     @Test
     void vanishedLockedPartnerNeverReceivesReplyAndCanStillBeUnlocked() throws Exception {
         setup();

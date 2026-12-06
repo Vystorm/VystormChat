@@ -1,13 +1,12 @@
 name: VystormChat
 version: '${version}'
-main: at.esoren.vystormchat.ChatPlugin
+main: at.esoren.vystormchat.ChatBootstrap
 api-version: '1.20.6'
 author: Esoren
-depend: [vystorm_core]
-softdepend: [Vault, VaultUnlocked, PlaceholderAPI, VystormCityClaim, Vystorm-Factions, DiscordSRV]
+softdepend: [vystorm_core, Vault, VaultUnlocked, PlaceholderAPI, VystormCityClaim, Vystorm-Factions, DiscordSRV]
 # Enabled before Vystorm Parties so mutes are checked before the party chat toggle sees a message.
 loadbefore: [VystormParties]
-website: https://vystorm.net
+website: https://www.spigotmc.org/resources/vystorm-core.139848/
 description: Chat channels, private messages, hover cards, item showcase, mentions and moderation - with menus.
 permissions:
   vystormchat.use:

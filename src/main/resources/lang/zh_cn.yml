@@ -23,10 +23,10 @@ emojis-list: "<gold>表情 <gray>– 在聊天或私信中输入代码：<white>
 emojis-off: "<gray>表情代码已关闭。"
 feature-off: "<red>此功能已在本服务器上关闭。"
 
-usage-msg: "<gray>用法：<yellow>/msg PLAYER MESSAGE</yellow>"
+usage-msg: "<gray>用法：<yellow>/vchat msg PLAYER MESSAGE</yellow>"
 usage-reply: "<gray>用法：<yellow>/r MESSAGE</yellow>"
 usage-unmute: "<gray>用法：<yellow>/unmute PLAYER</yellow>"
-usage-mute: "<gray>用法：<yellow>/mute PLAYER [TIME] [REASON]</yellow> <gray>时长示例：30m、2h、7d 或 <yellow>perm</yellow>"
+usage-mute: "<gray>用法：<yellow>/mute PLAYER TIME [REASON]</yellow> <gray>时长示例：30m、2h、7d 或 <yellow>perm</yellow>"
 usage-slowmode: "<gray>用法：<yellow>/slowmode SECONDS [CHANNEL]</yellow> <gray>或</gray> <yellow>/slowmode off [CHANNEL]</yellow>"
 
 # ---------------------------------------------------------------- channels
@@ -42,7 +42,7 @@ channel-no-party: "<red>你不在任何队伍中。"
 channel-no-city: "<red>你不是任何城市的成员。"
 channel-no-faction: "<red>你不属于任何阵营。"
 channel-no-region: "<red>你不在拥有独立聊天的区域内。"
-nobody-heard: "<gray>{channel} 中没有人听到你。"
+nobody-heard: "{channel} 中没有其他频道成员收到这条消息。"
 channel-list-header: "<gold>频道 <gray>（点击即可在该频道发言）"
 channel-list-entry: "<gray>- <white>{channel}</white> {state} <dark_gray>前缀 {prefix}"
 channel-list-focus: "<green>（正在此发言）"
@@ -54,7 +54,7 @@ channel-list-hover: "<gray>点击在 {channel} 中发言"
 too-long: "<red>你的消息过长（最多 {max} 个字符）。"
 cooldown: "<red>请等待 {time} 后再在此发言。"
 slow-mode-wait: "<red>慢速模式已开启：你可以在 {time} 后再次发言。"
-spam-repeat: "<red>你刚刚发送过这条消息，请不要重复。"
+spam-repeat: "你已在此处发送过这条消息。请在 {time} 后重试。"
 spam-flood: "<red>请慢一点，你发言太快了。"
 spam-caps: "<red>请不要大喊（大写字母过多）。"
 filter-blocked: "<red>你的消息包含此处不允许使用的词语。"
@@ -79,13 +79,13 @@ hover-card:
 
 showcase-empty-hand: "<gray>[空手]"
 showcase-inventory: "<aqua>[{player} 的物品栏]"
-showcase-inventory-hover: "<gray>点击查看 {player} 的物品栏"
+showcase-inventory-hover: "可在 {time} 前查看 {player} 的背包。"
 showcase-inventory-title: "{player} 的物品栏"
-showcase-expired: "<gray>此物品栏视图已过期。"
+showcase-expired: "背包快照已过期，请让玩家重新分享。"
 
 # ---------------------------------------------------------------- private messages
 msg-self: "<red>你不能给自己发私信。"
-msg-you-ignore: "<red>你屏蔽了 {player}。请先用 /ignore {player} 取消屏蔽。"
+msg-you-ignore: "<red>你屏蔽了 {player}。请先用 /unignore {player} 取消屏蔽。"
 msg-not-accepted: "<red>{player} 不接受你的私信。"
 msg-name-hover: "<gray>点击回复 {player}"
 reply-nobody: "<red>还没有人给你发过消息。"
@@ -223,13 +223,13 @@ dialog:
   message-player: "玩家"
   message-text: "消息"
   ignore-title: "屏蔽玩家"
-  ignore-question: "你想屏蔽（或取消屏蔽）谁？"
+  ignore-question: "你要屏蔽谁？"
   clear-title: "清空聊天"
   clear-question: "要为所有玩家清空聊天吗？"
   unmute-title: "解除禁言"
   unmute-question: "允许此玩家再次发言吗？"
   mute-title: "禁言玩家"
-  mute-help: "时长如 30m、2h 或 7d。留空则禁言直至手动解除。"
+  mute-help: "请输入时长（例如 30m），或输入 perm 永久禁言。"
   mute-player: "玩家"
   mute-time: "时长"
   mute-reason: "原因"
@@ -249,6 +249,12 @@ player-menu:
 
 # ---------------------------------------------------------------- /vsettings
 settings:
+  chat-hud: "角落聊天 HUD"
+  chat-hud-desc: "在屏幕角落显示最新聊天消息和有未读消息的频道"
+  mention-bar-desc: "在动作栏中显示提及"
+  mention-bar: "在动作栏中显示提及"
+  keyword-sound-desc: "关键词提示音"
+  keyword-sound: "关键词提示音"
   bubbles: "聊天气泡"
   bubbles-desc: "在附近玩家头顶显示聊天消息"
   title: "聊天"
@@ -300,6 +306,18 @@ commands:
             description: "向频道的 Discord 端发送一条测试消息"
             args:
               channel: "频道"
+      inventory:
+        name: 背包
+        aliases: []
+        description: "打开分享的背包"
+        args:
+          id: "编号"
+      incident:
+        name: 拦截记录
+        aliases: []
+        description: "查看被拦截的消息"
+        args:
+          id: "编号"
       report:
         name: report
         aliases: []
@@ -311,6 +329,10 @@ commands:
         name: reports
         aliases: []
         description: "玩家举报"
+      ui:
+        name: ui
+        aliases: []
+        description: "打开聊天历史"
       menu:
         name: 菜单
         aliases: []
@@ -362,6 +384,12 @@ commands:
             name: 恢复
             aliases: []
             description: "恢复关键词提醒"
+      msg:
+        name: 私聊
+        description: "发送私聊消息"
+        args:
+          player: 玩家
+          message: 消息
       replylock:
         name: 锁定回复
         aliases: []
@@ -405,7 +433,7 @@ commands:
     args:
       message: 消息
   ignore:
-    description: "屏蔽或取消屏蔽一名玩家；不填名字则打开屏蔽列表"
+    description: "屏蔽玩家"
     aliases: [屏蔽]
     args:
       player: 玩家
@@ -414,6 +442,10 @@ commands:
         name: 列表
         aliases: []
         description: "你屏蔽的玩家"
+  unignore:
+    description: "取消屏蔽玩家"
+    args:
+      player: 玩家
   socialspy:
     description: "查看其他玩家的私聊和监听频道"
     aliases: [监听]
@@ -431,6 +463,10 @@ commands:
   clearchat:
     description: "为所有人清空聊天（管理人员不受影响）"
     aliases: [清屏]
+    sub:
+      confirm:
+        name: 确认
+        description: "确认清屏"
   slowmode:
     description: "为所有频道或某个频道开启慢速模式"
     aliases: [慢速]
@@ -456,6 +492,11 @@ keyword-test-miss: "<gray>预览：未匹配当前启用的已保存关键词。
 
 # Free feature release: reports
 reports:
+  result-full: "举报存储已满，请联系管理员。"
+  result-personal_limit: "你已有十份待处理的举报。"
+  result-cooldown: "请在 {time} 后再次提交。"
+  event-outcome: "处理结果"
+  event-evidence: "举报人补充的证据"
   previous: "上一页"
   next: "下一页"
   mute-reason: "举报{id}：{reason}"
@@ -530,6 +571,8 @@ panel:
   keyword-test: "测试"
   keyword-sample: "示例消息"
 switches:
+  free-fallback: "经济服务不可用时允许免费发送"
+  pm-log: "记录私信"
   discord: "discord.channels 下设置了 Webhook 的聊天频道会把消息连同玩家名字和头像发送到 Discord。其他所有 Discord 开关都需要它。"
   discord-user-mentions: "玩家可以通过用户 ID 提及 Discord 用户。@everyone、@here 和身份组永远不会通知。"
   discord-join: "玩家加入时向 Discord 发送一行消息。"
@@ -562,7 +605,7 @@ switches:
   mention-action-bar: "被提及者的动作栏提示"
   player-formatting: "玩家按权限格式化自己的消息"
   keywords: "个人关键词提醒"
-  private-messages: "用 /msg 和 /r 发私信"
+  private-messages: "用 /vchat msg 和 /r 发私信"
   ignore: "屏蔽列表"
   social-spy: "管理员监听"
   spam: "防刷屏"
@@ -579,7 +622,16 @@ switches:
   chat-menu: "聊天菜单、管理菜单和设置页"
   relay: "列出的频道留在服务器聊天中供其他插件使用"
   rankings: "用于展板和占位符的排名 chat:messages：统计公共频道消息（需要 Vystorm Core 0.67.0）"
-  tutorial: "主菜单中的教程（需要重启）"
+  tutorial: "主菜单中的教程"
+  chat-hud: "聊天 HUD：在 Core 的 HUD 角落显示最新消息和带未读数的频道标签（需要 Vystorm Core 资源包）"
+  chat-history: "包含所有频道和私信的聊天历史界面 (/vchat ui)"
+  chat-tabs: "聊天中可点击的频道标签（全部、频道、Discord、私聊）决定你在哪里发言；有未读消息的标签会闪烁"
+  network-chat: "范围为 network 的频道可到达 Vystorm Core 网络中的所有服务器"
+  tablist: "玩家列表：页眉、页脚、带前缀和后缀的名称、排序和分区"
+  tablist-header: "玩家列表的页眉和页脚"
+  tablist-names: "玩家列表名称中的前缀、后缀和分组颜色"
+  tablist-network: "在玩家列表中显示网络内其他服务器的玩家（需要 Vystorm Core 和代理中枢）"
+  tablist-sections: "玩家列表中按服务器和世界划分的分区行"
 placeholder:
   channel: "玩家发言所在频道的 id"
   channel_name: "该频道的名称"
@@ -595,6 +647,8 @@ placeholder:
   spy: "true 或 false：监听已开启"
   reply_partner: "最近的私信对象"
 switch-names:
+  free-fallback: "经济服务不可用时允许免费发送"
+  pm-log: "记录私信"
   discord: "Discord 桥接（Webhook）"
   discord-user-mentions: "Discord 用户提及"
   discord-join: "Discord：加入消息"
@@ -645,6 +699,15 @@ switch-names:
   relay: "转发控制"
   rankings: "排名"
   tutorial: "教程"
+  chat-hud: "聊天 HUD"
+  chat-history: "聊天历史界面"
+  chat-tabs: "聊天标签"
+  network-chat: "网络聊天"
+  tablist: "玩家列表"
+  tablist-header: "玩家列表：页眉和页脚"
+  tablist-names: "玩家列表：名称"
+  tablist-network: "玩家列表：其他服务器"
+  tablist-sections: "玩家列表：分区"
 feature-needs: "<red>这需要 “{name}”（{switch}），但它已在本服务器上关闭。"
 config-broken: "<red>{file} 未重新加载：YAML 错误位于 {problem}。文件保持不变，继续使用上次有效的设置。"
 
@@ -698,3 +761,101 @@ rankings:
   messages:
     label: "最活跃的聊天者"
     description: "玩家在公共频道发送的消息数（不含私信、团体频道和管理频道）"
+
+ignore-already-on: "你已经屏蔽了 {player}。"
+ignore-already-off: "你没有屏蔽 {player}。"
+clear-confirm: "输入 /clearchat confirm 确认清屏。"
+send-once: "发送一次"
+send-once-click: "按住 Shift 并左击发送一次"
+send-once-title: "向 {channel} 发送一次"
+reply-locked: "回复对象已锁定为 {player}"
+reply-unlocked: "将回复对象锁定为 {player}"
+chat-hub: "主菜单"
+chat-close: "关闭"
+announce-delete-preview: "删除这条公告吗？{text}"
+
+choose-focus: "<red>发言前请使用 /channel [名称] 选择频道。"
+
+channel-unavailable: "<red>此处无法使用该频道。"
+
+slow-invalid: "<red>请输入 off 或 1s 到 1h 之间的时长，例如 30s 或 5m。"
+
+mute-storage-error: "请修复 mutes.yml，然后执行 /vchat reload。"
+
+mute-time-required: "请输入时长（例如 30m），或输入 perm 永久禁言。"
+
+pm-recorded: "此服务器会记录私信。"
+
+pm-staff: "获授权的管理员可以阅读私信。"
+
+profile-storage-error: "聊天资料无法读取，已暂停接收消息。请联系管理员恢复资料后重新登录。"
+
+discord-outbound: "此频道会向 Discord 发送消息、名称和头像。再次发送即可发布。"
+
+reports-new: "有 {count} 条举报更新，点击打开列表。"
+
+filter-summary: "已拦截 {player} 的 {count} 条消息。使用 {command} 查看最近一条。"
+
+report-expiry: "将在 {time} 后到期"
+
+pm-me: "我"
+
+link-removed: "[链接已移除]"
+
+channel-label-global: "全服"
+
+channel-label-local: "附近"
+
+channel-label-world: "世界"
+
+channel-label-trade: "交易"
+
+channel-label-staff: "管理"
+
+channel-label-party: "队伍"
+
+channel-label-city: "城市"
+
+channel-label-faction: "阵营"
+
+announce-worlds: "所有世界"
+
+report-capacity: "举报存储已满，请结案以便接受新举报。"
+
+# ---------------------------------------------------------------- Tab list (1.23.0)
+tablist:
+  header: "<gold><bold>VYSTORM</bold></gold>\n<gray>{server} <dark_gray>·</dark_gray> <white>{network_online}</white><gray> 在线"
+  footer: "<gray>世界 <white>{world}</white> <dark_gray>·</dark_gray> <gray>TPS {tps} <dark_gray>·</dark_gray> <gray>Ping {ping}<gray> ms"
+  network-line: "<dark_gray>[{server}]</dark_gray> <gray>{count} 在线: <white>{players}"
+
+# ---------------------------------------------------------------- Chat HUD and history screen (1.24.0)
+hud:
+  pm: "私信"
+  tab: "聊天"
+  open-history: "打开历史"
+history:
+  title: "聊天历史"
+  subtitle: "正在阅读：{channel}"
+  channel: "频道"
+  from: "发送者"
+  time: "时间"
+  message: "消息"
+  write: "在此书写"
+  private: "私信"
+  open: "聊天历史"
+  unavailable: "<red>无法打开聊天历史。"
+tabs:
+  all: "全部"
+  discord: "Discord"
+  hover-all: "点击：显示所有频道 · 你在 {channel} 中发言"
+  hover-channel: "点击：在 {tab} 中阅读和发言"
+  hover-read-only: "点击：阅读 {tab}（你不能在那里发言）"
+  hover-unread: "<gold>{count} 条未读</gold>"
+  hover-private: "点击：私聊 {player}"
+  hover-close: "关闭此对话"
+  header: "<dark_gray>━━ </dark_gray><white>{tab}</white><dark_gray> ━━</dark_gray>"
+  empty: "<gray>这里还没有消息。</gray>"
+  unknown: "<red>此标签已不可用。</red>"
+  private-offline: "<red>{player} 不在线。</red>"
+  line-switch: "点击：切换到 {tab}"
+  line-copy: "点击：复制文本 · 点击名字：私聊"

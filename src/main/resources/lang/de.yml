@@ -23,10 +23,10 @@ emojis-list: "<gold>Emojis <gray>– schreib den Code in den Chat oder eine Priv
 emojis-off: "<gray>Emoji-Codes sind ausgeschaltet."
 feature-off: "<red>Dieses Feature ist auf diesem Server ausgeschaltet."
 
-usage-msg: "<gray>So geht's: <yellow>/msg SPIELER NACHRICHT</yellow>"
+usage-msg: "<gray>So geht's: <yellow>/vchat msg SPIELER NACHRICHT</yellow>"
 usage-reply: "<gray>So geht's: <yellow>/r NACHRICHT</yellow>"
 usage-unmute: "<gray>So geht's: <yellow>/unmute SPIELER</yellow>"
-usage-mute: "<gray>So geht's: <yellow>/mute SPIELER [ZEIT] [GRUND]</yellow> <gray>mit einer Zeit wie 30m, 2h, 7d oder <yellow>perm</yellow>"
+usage-mute: "<gray>So geht's: <yellow>/mute SPIELER ZEIT [GRUND]</yellow> <gray>mit einer Zeit wie 30m, 2h, 7d oder <yellow>perm</yellow>"
 usage-slowmode: "<gray>So geht's: <yellow>/slowmode SEKUNDEN [KANAL]</yellow> <gray>oder</gray> <yellow>/slowmode off [KANAL]</yellow>"
 
 # ---------------------------------------------------------------- Kanäle
@@ -42,7 +42,7 @@ channel-no-party: "<red>Du bist in keiner Party."
 channel-no-city: "<red>Du bist in keiner Stadt."
 channel-no-faction: "<red>Du gehörst zu keiner Fraktion."
 channel-no-region: "<red>Du bist in keinem Gebiet mit eigenem Chat."
-nobody-heard: "<gray>In {channel} hat dich niemand gehört."
+nobody-heard: "Keine anderen Kanalmitglieder haben dies in {channel} erhalten."
 channel-list-header: "<gold>Kanäle <gray>(anklicken, um dort zu schreiben)"
 channel-list-entry: "<gray>- <white>{channel}</white> {state} <dark_gray>Kürzel {prefix}"
 channel-list-focus: "<green>(du schreibst hier)"
@@ -54,7 +54,7 @@ channel-list-hover: "<gray>Klicken, um in {channel} zu schreiben"
 too-long: "<red>Deine Nachricht ist zu lang (höchstens {max} Zeichen)."
 cooldown: "<red>Warte bitte noch {time}, bevor du hier wieder schreibst."
 slow-mode-wait: "<red>Der langsame Modus ist an: du kannst in {time} wieder schreiben."
-spam-repeat: "<red>Das hast du gerade schon geschrieben. Bitte nicht wiederholen."
+spam-repeat: "Hier bereits gesendet. Versuche es in {time} erneut."
 spam-flood: "<red>Etwas langsamer bitte, du schreibst zu schnell."
 spam-caps: "<red>Bitte nicht schreien (zu viele Großbuchstaben)."
 filter-blocked: "<red>Deine Nachricht enthält ein Wort, das hier nicht erlaubt ist."
@@ -79,13 +79,13 @@ hover-card:
 
 showcase-empty-hand: "<gray>[leere Hand]"
 showcase-inventory: "<aqua>[Inventar von {player}]"
-showcase-inventory-hover: "<gray>Klicken, um das Inventar von {player} anzusehen"
+showcase-inventory-hover: "Inventar von {player} bis {time} ansehen."
 showcase-inventory-title: "Inventar von {player}"
-showcase-expired: "<gray>Diese Inventar-Ansicht ist abgelaufen."
+showcase-expired: "Inventar abgelaufen. Bitte den Spieler, es erneut zu teilen."
 
 # ---------------------------------------------------------------- private Nachrichten
 msg-self: "<red>Du kannst dir nicht selbst schreiben."
-msg-you-ignore: "<red>Du ignorierst {player}. Hebe das zuerst mit /ignore {player} auf."
+msg-you-ignore: "<red>Du ignorierst {player}. Hebe das zuerst mit /unignore {player} auf."
 msg-not-accepted: "<red>{player} nimmt keine privaten Nachrichten von dir an."
 msg-name-hover: "<gray>Klicken, um {player} zu antworten"
 reply-nobody: "<red>Dir hat noch niemand geschrieben."
@@ -223,13 +223,13 @@ dialog:
   message-player: "Spieler"
   message-text: "Nachricht"
   ignore-title: "Spieler ignorieren"
-  ignore-question: "Wen möchtest du ignorieren (oder nicht mehr ignorieren)?"
+  ignore-question: "Wen möchtest du ignorieren?"
   clear-title: "Chat leeren"
   clear-question: "Den Chat für alle Spieler leeren?"
   unmute-title: "Stummschaltung aufheben"
   unmute-question: "Darf dieser Spieler wieder schreiben?"
   mute-title: "Spieler stummschalten"
-  mute-help: "Dauer wie 30m, 2h oder 7d. Leer lassen = bis zur Aufhebung."
+  mute-help: "Dauer wie 30m oder perm für dauerhaft eingeben."
   mute-player: "Spieler"
   mute-time: "Dauer"
   mute-reason: "Grund"
@@ -249,6 +249,12 @@ player-menu:
 
 # ---------------------------------------------------------------- /vsettings
 settings:
+  chat-hud: "Chat-HUD in der Ecke"
+  chat-hud-desc: "Zeigt die neuesten Chatzeilen und Kanäle mit ungelesenen Nachrichten in der Bildschirmecke"
+  mention-bar-desc: "Erwähnungen in der Aktionsleiste anzeigen"
+  mention-bar: "Erwähnungen in der Aktionsleiste anzeigen"
+  keyword-sound-desc: "Ton bei Schlüsselwörtern"
+  keyword-sound: "Ton bei Schlüsselwörtern"
   bubbles: "Sprechblasen"
   bubbles-desc: "Chatnachrichten über den Köpfen von Spielern in der Nähe zeigen"
   title: "Chat"
@@ -300,6 +306,18 @@ commands:
             description: "Eine Testzeile an die Discord-Seite eines Kanals schicken"
             args:
               channel: "KANAL"
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Geteiltes Inventar ansehen"
+        args:
+          id: "ID"
+      incident:
+        name: incident
+        aliases: []
+        description: "Blockierte Nachricht ansehen"
+        args:
+          id: "ID"
       report:
         name: report
         aliases: []
@@ -311,6 +329,10 @@ commands:
         name: reports
         aliases: []
         description: "Spielermeldungen"
+      ui:
+        name: ui
+        aliases: []
+        description: "Chat-Verlauf öffnen"
       menu:
         name: menü
         aliases: [menue]
@@ -362,6 +384,12 @@ commands:
             name: fortsetzen
             aliases: []
             description: "Stichwort-Hinweise fortsetzen"
+      msg:
+        name: nachricht
+        description: "Eine private Nachricht schicken"
+        args:
+          player: SPIELER
+          message: NACHRICHT
       replylock:
         name: antwortsperre
         aliases: []
@@ -405,7 +433,7 @@ commands:
     args:
       message: NACHRICHT
   ignore:
-    description: "Einen Spieler ignorieren oder nicht mehr ignorieren; ohne Namen öffnet sich die Ignorierliste"
+    description: "Einen Spieler ignorieren"
     aliases: [ignorieren]
     args:
       player: SPIELER
@@ -414,6 +442,10 @@ commands:
         name: liste
         aliases: []
         description: "Spieler, die du ignorierst"
+  unignore:
+    description: "Einen Spieler nicht mehr ignorieren"
+    args:
+      player: SPIELER
   socialspy:
     description: "Private Nachrichten und Spionage-Kanäle anderer Spieler mitlesen"
     aliases: []
@@ -431,6 +463,10 @@ commands:
   clearchat:
     description: "Den Chat für alle leeren (Teammitglieder ausgenommen)"
     aliases: [chatleeren]
+    sub:
+      confirm:
+        name: bestätigen
+        description: "Leeren des Chats bestätigen"
   slowmode:
     description: "Langsam-Modus für alle Kanäle oder einen Kanal"
     aliases: [langsam]
@@ -456,6 +492,11 @@ keyword-test-miss: "<gray>Vorschau: kein Treffer unter deinen aktiven gespeicher
 
 # Free feature release: reports
 reports:
+  result-full: "Meldungsspeicher voll. Bitte das Team kontaktieren."
+  result-personal_limit: "Du hast zehn offene Meldungen."
+  result-cooldown: "In {time} erneut melden."
+  event-outcome: "Moderationsergebnis"
+  event-evidence: "Ergänzung des Melders"
   previous: "Vorherige Seite"
   next: "Nächste Seite"
   mute-reason: "Meldung {id}: {reason}"
@@ -530,6 +571,8 @@ panel:
   keyword-test: "Testen"
   keyword-sample: "Beispieltext"
 switches:
+  free-fallback: "Kostenlose Nachrichten ohne Wirtschaftssystem"
+  pm-log: "Private Nachrichten protokollieren"
   discord: "Chatkanäle mit einem Webhook unter discord.channels schicken ihre Nachrichten mit Name und Kopf des Spielers zu Discord. Alle anderen Discord-Schalter brauchen diesen."
   discord-user-mentions: "Spieler dürfen Discord-Nutzer über deren Nutzer-ID-Erwähnung anpingen. @everyone, @here und Rollen pingen nie."
   discord-join: "Schickt eine Zeile zu Discord, wenn ein Spieler den Server betritt."
@@ -562,7 +605,7 @@ switches:
   mention-action-bar: "Hinweis in der Aktionsleiste für Erwähnte"
   player-formatting: "Spieler formatieren eigene Nachrichten per Recht"
   keywords: "Persönliche Stichwort-Hinweise"
-  private-messages: "Private Nachrichten mit /msg und /r"
+  private-messages: "Private Nachrichten mit /vchat msg und /r"
   ignore: "Ignorierlisten"
   social-spy: "Mitlesen für das Team"
   spam: "Spam-Schutz"
@@ -579,7 +622,16 @@ switches:
   chat-menu: "Chatmenü, Moderationsmenü und die Einstellungsseite"
   relay: "Gelistete Kanäle bleiben für andere Plugins im Server-Chat"
   rankings: "Rangliste chat:messages für Tafeln und Platzhalter: zählt Nachrichten in öffentlichen Kanälen (braucht Vystorm Core 0.67.0)"
-  tutorial: "Tutorial im Hauptmenü (braucht einen Neustart)"
+  tutorial: "Tutorial im Hauptmenü"
+  chat-hud: "Chat-HUD: neueste Zeilen und Kanal-Reiter mit ungelesenen Nachrichten in Cores HUD-Ecke (braucht das Vystorm-Core-Ressourcenpaket)"
+  chat-history: "Chat-Verlauf mit allen Kanälen und privaten Nachrichten (/vchat ui)"
+  chat-tabs: "Anklickbare Kanal-Tabs im Chat (Alle, Kanäle, Discord, private Gespräche) wählen, wohin du schreibst; Tabs mit Ungelesenem blinken"
+  network-chat: "Kanäle mit Bereich network erreichen jeden Server des Vystorm-Core-Netzwerks"
+  tablist: "Tab-Liste: Kopf- und Fußzeile, Namen mit Präfix und Suffix, Reihenfolge und Abschnitte"
+  tablist-header: "Kopf- und Fußzeile der Tab-Liste"
+  tablist-names: "Präfix, Suffix und Gruppenfarbe in den Namen der Tab-Liste"
+  tablist-network: "Spieler der anderen Netzwerk-Server in der Tab-Liste (braucht Vystorm Core und einen Proxy-Hub)"
+  tablist-sections: "Abschnittszeilen pro Server und Welt in der Tab-Liste"
 placeholder:
   channel: "Id des Kanals, in dem der Spieler schreibt"
   channel_name: "Name dieses Kanals"
@@ -595,6 +647,8 @@ placeholder:
   spy: "true oder false: Mitlesen ist an"
   reply_partner: "Letzter Partner privater Nachrichten"
 switch-names:
+  free-fallback: "Kostenlose Nachrichten ohne Wirtschaftssystem"
+  pm-log: "Private Nachrichten protokollieren"
   discord: "Discord-Brücke (Webhooks)"
   discord-user-mentions: "Discord-Nutzer anpingen"
   discord-join: "Discord: Beitrittszeile"
@@ -645,6 +699,15 @@ switch-names:
   relay: "Weiterleitung an andere Plugins"
   rankings: "Ranglisten"
   tutorial: "Tutorial"
+  chat-hud: "Chat-HUD"
+  chat-history: "Chat-Verlauf"
+  chat-tabs: "Chat-Tabs"
+  network-chat: "Netzwerk-Chat"
+  tablist: "Tab-Liste"
+  tablist-header: "Tab-Liste: Kopf- und Fußzeile"
+  tablist-names: "Tab-Liste: Namen"
+  tablist-network: "Tab-Liste: andere Server"
+  tablist-sections: "Tab-Liste: Abschnitte"
 feature-needs: "<red>Dafür braucht es „{name}“ ({switch}), das auf diesem Server ausgeschaltet ist."
 config-broken: "<red>{file} wurde nicht neu geladen: YAML-Fehler bei {problem}. Die Datei bleibt unverändert; die letzten funktionierenden Einstellungen bleiben aktiv."
 
@@ -698,3 +761,101 @@ rankings:
   messages:
     label: "Fleißigste Schreiber"
     description: "Nachrichten eines Spielers in öffentlichen Kanälen (keine Privatnachrichten, Gruppen- oder Team-Kanäle)"
+
+ignore-already-on: "Du ignorierst {player} bereits."
+ignore-already-off: "Du ignorierst {player} nicht."
+clear-confirm: "Gib /clearchat confirm ein, um den Chat zu leeren."
+send-once: "Einmal senden"
+send-once-click: "Umschalt-Linksklick zum einmaligen Senden"
+send-once-title: "Einmal an {channel} senden"
+reply-locked: "Antwortpartner auf {player} festgelegt"
+reply-unlocked: "Antwortpartner auf {player} festlegen"
+chat-hub: "Hauptmenü"
+chat-close: "Schließen"
+announce-delete-preview: "Diese Ankündigung löschen? {text}"
+
+choose-focus: "<red>Wähle vor dem Schreiben einen Kanal mit /channel [Name]."
+
+channel-unavailable: "<red>Dieser Kanal ist hier nicht verfügbar."
+
+slow-invalid: "<red>Nutze off oder 1s bis 1h, etwa 30s oder 5m."
+
+mute-storage-error: "mutes.yml reparieren und /vchat reload ausführen."
+
+mute-time-required: "Dauer wie 30m oder perm für dauerhaft eingeben."
+
+pm-recorded: "Dieser Server speichert private Nachrichten."
+
+pm-staff: "Berechtigte Teammitglieder können private Nachrichten lesen."
+
+profile-storage-error: "Dein Chatprofil ist beschädigt. Private Nachrichten und Kanalempfang pausieren. Bitte das Team um Wiederherstellung und melde dich erneut an."
+
+discord-outbound: "Nachrichten gehen mit Name und Avatar an Discord. Zum Senden erneut schreiben."
+
+reports-new: "{count} neue Meldungen. Fallliste öffnen."
+
+filter-summary: "{count} Nachrichten von {player} blockiert. Letzte ansehen: {command}."
+
+report-expiry: "Läuft in {time} ab"
+
+pm-me: "ich"
+
+link-removed: "[Link entfernt]"
+
+channel-label-global: "Global"
+
+channel-label-local: "Lokal"
+
+channel-label-world: "Welt"
+
+channel-label-trade: "Handel"
+
+channel-label-staff: "Team"
+
+channel-label-party: "Gruppe"
+
+channel-label-city: "Stadt"
+
+channel-label-faction: "Fraktion"
+
+announce-worlds: "Alle Welten"
+
+report-capacity: "Meldungsspeicher voll. Schließe einen Fall, um neue Meldungen zuzulassen."
+
+# ---------------------------------------------------------------- Tab list (1.23.0)
+tablist:
+  header: "<gold><bold>VYSTORM</bold></gold>\n<gray>{server} <dark_gray>·</dark_gray> <white>{network_online}</white><gray> online"
+  footer: "<gray>Welt <white>{world}</white> <dark_gray>·</dark_gray> <gray>TPS {tps} <dark_gray>·</dark_gray> <gray>Ping {ping}<gray> ms"
+  network-line: "<dark_gray>[{server}]</dark_gray> <gray>{count} online: <white>{players}"
+
+# ---------------------------------------------------------------- Chat HUD and history screen (1.24.0)
+hud:
+  pm: "PN"
+  tab: "Chat"
+  open-history: "Verlauf öffnen"
+history:
+  title: "Chat-Verlauf"
+  subtitle: "Du liest: {channel}"
+  channel: "Kanal"
+  from: "Von"
+  time: "Zeit"
+  message: "Nachricht"
+  write: "Hier schreiben"
+  private: "Privat"
+  open: "Chat-Verlauf"
+  unavailable: "<red>Der Chat-Verlauf konnte nicht geöffnet werden."
+tabs:
+  all: "Alle"
+  discord: "Discord"
+  hover-all: "Klick: alle Kanäle zeigen · Du schreibst in {channel}"
+  hover-channel: "Klick: in {tab} lesen und schreiben"
+  hover-read-only: "Klick: {tab} lesen (schreiben kannst du dort nicht)"
+  hover-unread: "<gold>{count} ungelesen</gold>"
+  hover-private: "Klick: privat an {player} schreiben"
+  hover-close: "Dieses Gespräch schließen"
+  header: "<dark_gray>━━ </dark_gray><white>{tab}</white><dark_gray> ━━</dark_gray>"
+  empty: "<gray>Hier gibt es noch keine Nachrichten.</gray>"
+  unknown: "<red>Diesen Tab gibt es nicht mehr.</red>"
+  private-offline: "<red>{player} ist nicht online.</red>"
+  line-switch: "Klick: zu {tab} wechseln"
+  line-copy: "Klick: Text kopieren · Klick auf den Namen: privat schreiben"

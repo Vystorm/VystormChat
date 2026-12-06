@@ -1,3 +1,45 @@
+## 1.25.0 — 2026-12-06
+
+- New chat tabs, switched off until you set `chat-tabs.enabled: true`: a clickable tab line in the normal chat, like in Warframe. Tabs: All, every channel you can read (Party and City only while you are a member, Vystorm Parties and VystormCityClaim are used when installed), Discord (when a channel is bridged) and one tab for each private conversation, which opens by itself when someone writes to you. Click a tab and your next message goes there; a private tab writes to that player, a channel prefix like `!` still picks a channel. With `chat-tabs.filter` another tab than All shows only its own lines (plus your own, private messages and mentions); switching replays the tab's last lines (`chat-tabs.replay-lines`).
+- Tabs with unread lines blink, mentions and private messages faster and in red. The blinking needs the Vystorm Core resource pack with the chat blink shader; without it unread tabs stay gold or orange. The chat HUD tile of the HUD dock shows the same tabs, blinking, and stays while something is unread.
+- The tab line comes on join, on every tab change and when a new private tab opens; after that only when it scrolled away and something changed, or when a tab starts blinking, at most every `chat-tabs.refresh-min-seconds`. `/vchat tabs` shows it any time.
+- Chat lines get the channel icon (click: switch to that channel), clicking the text copies it, clicking a name opens the private tab of that player. Icons per channel under `chat-tabs.icons`; switch the extras off with `line-icons` / `line-actions`.
+- New network chat, switched off until you set `network-chat.enabled: true`: channels with the new `scope: network` reach every server of a Vystorm Core network (Core on the Velocity, BungeeCord or Waterfall proxy). Without such a channel a built-in Network channel is added. Lines from other servers show the server name (`network-chat.format`) and pass the receiving server's word filter, ignore lists and channel choices.
+- Both switches have readable names in `/vadmin features`; existing configs keep everything as it was. All seven languages.
+
+## 1.24.0 (unreleased)
+
+- New chat HUD, switched off until you set `chat-hud.enabled: true`. Vystorm Core's HUD corner window (top right, drawn by Core's resource pack) shows the channel tabs with unread counts and the newest one or two chat lines, with a mention marker and a gold glow when you are mentioned. It redraws in place without flicker and fades a few seconds after the last message (`chat-hud.fade-seconds`, `chat-hud.lines`, `chat-hud.tabs`). Each player can switch it off in `/vsettings`. The normal chat is unchanged: a server cannot hide its lines, and the T key still opens the vanilla chat. Without the pack nothing extra is shown.
+- New chat history screen, switched off until you set `chat-history.enabled: true`: `/vchat ui` or the History button in the chat menu. It lists the last lines of every channel you can read (page by page), a private messages tab, unread counts per channel, and a Write here button that opens the text input for the chosen channel. History is kept in memory only (`chat-history.size`).
+- Both parts have their own switch with a readable name in `/vadmin features`; existing configs gain the new keys switched off. All seven languages.
+
+## 1.23.0 (unreleased)
+
+- New tab list module, switched off until you set `tablist.enabled: true`. It draws a header and footer with `<server>`, `<online>`, `<network_online>`, `<world>`, `<tps>`, `<ping>` and PlaceholderAPI tokens (translated defaults in all seven languages), names with prefix, suffix and a colour per group, and an order by rank. Players can be grouped into sections per server and per world; section rows and the rank order need Minecraft 1.21.2 or newer.
+- With `tablist.network.enabled` and a Vystorm Core network hub (Velocity or BungeeCord), players on the other servers appear in the list, marked with their server, updated within a second and removed when they leave, when their server stops or goes silent. Server ids get readable names under `tablist.network.server-names`. Where the server cannot add list entries, the other servers are listed in the footer instead. Vanished players are never shared.
+- Every part has its own switch with a readable name in `/vadmin features`: tab list, header and footer, names, other servers, sections. Existing configs gain the new keys with the module off.
+
+## 1.22.1 (unreleased)
+
+- Chat now holds messages when a selected channel disappears, is hidden or loses write access. One-off sends keep your subscriptions. On new installations, Trade uses a dollar sign followed by a space. Put a backslash before a shortcut to type it literally.
+- Relay notifications use the accepted audience. Paid sends refund failed deliveries, and staff can suspend paid channels if the economy is unavailable. Duplicate checks remember successful messages separately for each channel.
+- Private-message logging is a separate setup choice, off by default. Players can adjust mention and keyword notifications independently, and private conversations ping again after a minute of silence.
+- Moderator cases accept follow-up evidence, show action outcomes and expire after inactivity. Completed cases and full histories can be archived. A mute requires a duration or an explicit permanent choice.
+- Chat can recover its last working configuration, and staff can reload repaired report and mute files. Players with damaged profiles receive a private notice.
+- Slow mode survives restarts. Announcement timers retain their schedule and the planner checks for conflicting edits before saving or broadcasting.
+- Discord routes discard stale queued posts and report stopped destinations. Bridged channels disclose outgoing posts. Discord authors can be ignored individually and incoming messages can trigger keyword alerts.
+- Shared inventory links show their expiry. Channel prices, private-message shortcuts, translated labels and slow-mode guidance now reflect what the viewer can use.
+
+## 1.22.0 (2026-12-03)
+
+- Use `/vchat msg PLAYER MESSAGE` for private messages. Chat shortcuts use this command even when another plugin owns `/msg`. Reply addresses the player shown on the button, and you can lock that conversation from Chat.
+- Send one message to another channel without switching focus. Channel menus show working shortcuts, link back to the hub and let staff open the announcement planner. Deleting a broadcast asks for confirmation with its text.
+- The chest menus page through every channel, ignored player and active mute. Opening Active Mutes directly offers Close, while opening it from Moderation offers Back.
+- Repeating `/ignore` or `/unignore` keeps the requested state. Channel join and leave completion shows eligible channels, and unmute completion includes active offline mutes.
+- Clearing chat asks players to confirm. From the console, use `/clearchat confirm`.
+
+- If Vystorm Core is missing, disabled or older than 0.65.0, players can still use global chat and prefix a message with `#` for staff chat. Staff chat keeps its usual permission. Lite mode uses fixed settings. Install or update Core and restart to restore your configured channels, moderation, menus and other features.
+
 ## 1.21.0 (2026-11-29)
 
 - With Vystorm Core 0.74.0 or newer and Vystorm Protect, open the Plugins section of an area's flags and deny Speech bubbles to hide bubbles for messages written there. Players still receive the messages. Without this integration, bubbles work as before.

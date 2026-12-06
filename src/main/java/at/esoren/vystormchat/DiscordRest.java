@@ -65,6 +65,7 @@ final class DiscordRest {
     private final Supplier<String> token;
     private final ArrayDeque<Job> queue = new ArrayDeque<>();
     private final Map<String, Long> blockedUntil = new HashMap<>();
+    private final Set<String> recoveringRoutes = new HashSet<>();
     private final Set<String> deadRoutes = new HashSet<>();
     private final ArrayDeque<Long> invalid = new ArrayDeque<>();
     private final AtomicBoolean draining = new AtomicBoolean();
@@ -87,13 +88,26 @@ final class DiscordRest {
     void cap(int cap) { this.cap = Math.max(1, cap); }
 
     /** Forgets stopped routes (after a reload the admin may have fixed the webhook or the token). */
-    synchronized void reset() { deadRoutes.clear(); }
+    private java.util.function.Predicate<Job> allowed = job -> true;
+    synchronized void routes(java.util.function.Predicate<Job> allowed) {
+        this.allowed = allowed;
+        int previous = queue.size();
+        queue.removeIf(job -> !allowed.test(job));
+        int discarded = previous - queue.size();
+        droppedTotal += discarded;
+        if (discarded > 0) log.warning("Discord configuration changed; discarded " + discarded + " queued messages.");
+    }
+
+    synchronized String stoppedRoutes() { return String.join(", ", deadLabels.values()); }
+    private final Map<String, String> deadLabels = new HashMap<>();
+
+    synchronized void reset() { recoveringRoutes.addAll(deadRoutes); deadRoutes.clear(); deadLabels.clear(); }
 
     /** Queues a request; false (and counted as dropped) when the queue is full or closed. */
     boolean submit(Job job) {
         synchronized (this) {
-            if (closed) return false;
-            if (deadRoutes.contains(job.route())) return false;
+            if (closed || !allowed.test(job)) { droppedTotal++; return false; }
+            if (deadRoutes.contains(job.route())) { droppedTotal++; return false; }
             if (queue.size() >= cap) {
                 droppedTotal++;
                 droppedSinceLog++;
@@ -179,8 +193,13 @@ final class DiscordRest {
         int status = response.status();
         String warning = null;
         synchronized (this) {
+            if (!allowed.test(job)) { if (status >= 200 && status < 300) sent++; else droppedTotal++; return; }
             bucket(job.route(), response.headers(), now);
-            if (status >= 200 && status < 300) { sent++; return; }
+            if (status >= 200 && status < 300) {
+                sent++;
+                if (recoveringRoutes.remove(job.route())) { log.info("Discord route recovered: " + job.label()); lastError = ""; }
+                return;
+            }
             if (status == -2) { lastError = job.label() + ": no bot token"; return; }
             if (status == 429) {
                 countInvalid(now);
@@ -195,7 +214,10 @@ final class DiscordRest {
             } else if (status == 401 || status == 403 || status == 404) {
                 countInvalid(now);
                 deadRoutes.add(job.route());
+                deadLabels.put(job.route(), job.label());
+                int waitingBefore = queue.size();
                 queue.removeIf(waiting -> waiting.route().equals(job.route()));
+                droppedTotal += 1 + waitingBefore - queue.size();
                 lastError = job.label() + ": Discord answered " + status + (status == 404 ? " (deleted or wrong id)" : " (no access)");
                 warning = "Discord: the " + job.label() + " answered " + status + "; no more messages go there until /vchat reload. "
                         + (job.bot() ? "Check the bot token, the channel id and the bot's rights in that channel." : "Check the webhook URL in config.yml.");

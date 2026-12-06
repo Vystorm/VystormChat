@@ -22,9 +22,9 @@ class ReportStoreTest {
     }
     @Test void cooldownAndDuplicateLimitsPersist(){
         ReportStore s=store();s.submit(reporter,"Reporter",target,"Target","reason",100_000);
-        assertEquals(ReportStore.Result.LIMITED,store().submit(reporter,"Reporter",UUID.randomUUID(),"Other","reason",110_000));
-        assertEquals(ReportStore.Result.LIMITED,store().submit(reporter,"Reporter",target,"Target","reason",170_000));
-        assertEquals(ReportStore.Result.SAVED,store().submit(reporter,"Reporter",UUID.randomUUID(),"Other","reason",170_000));
+        assertEquals(ReportStore.Result.COOLDOWN,store().submit(reporter,"Reporter",UUID.randomUUID(),"Other","reason",110_000));
+        assertEquals(ReportStore.Result.SAVED,store().submit(reporter,"Reporter",target,"Target","reason",170_000));
+        assertEquals(ReportStore.Result.SAVED,store().submit(reporter,"Reporter",UUID.randomUUID(),"Other","reason",240_000));
     }
     @Test void invalidAndSelfReportsDoNotPersist(){
         ReportStore s=store();assertEquals(ReportStore.Result.INVALID,s.submit(reporter,"Reporter",reporter,"Reporter","reason",1));
@@ -34,8 +34,8 @@ class ReportStoreTest {
     @Test void expirationStopsReopenAndOldCasesArePrunedOnlyDuringNewSubmission(){
         ReportStore s=store();s.submit(reporter,"Reporter",target,"Target","reason",100_000);var r=s.list(100_000).getFirst();
         long later=100_000+ReportStore.RETENTION;assertFalse(r.open(later));
-        assertEquals(ReportStore.Result.INVALID,s.update(r.id(),staff,"reopen","Too late",later));
-        s.submit(reporter,"Reporter",target,"Target","new incident",later+ReportStore.RETENTION+1);
+        assertEquals(ReportStore.Result.SAVED,s.update(r.id(),staff,"reopen","New incident",later));
+        s.submit(reporter,"Reporter",target,"Target","new incident",later+ReportStore.RETENTION*2+1);
         assertNull(s.get(r.id()));assertEquals(1,store().list(later).size());
     }
     @Test void failedWriteCannotCreateOrChangeCase() throws Exception {
@@ -48,10 +48,34 @@ class ReportStoreTest {
         ReportStore s=store();assertEquals(ReportStore.Result.UNAVAILABLE,s.submit(reporter,"Reporter",target,"Target","reason",100_000));
         assertEquals(bad,Files.readString(dir.resolve("reports.yml")));
     }
+    @Test void repairedReportsAreLoadedWithoutRestart() throws Exception {
+        var path = dir.resolve("reports.yml");
+        Files.writeString(path, "[broken");
+        var store = store();
+        assertTrue(store.unavailable());
+        Files.writeString(path, "schema: 1\nreports: {}");
+        store.reloadIfRepaired();
+        assertFalse(store.unavailable());
+        assertEquals(ReportStore.Result.SAVED, store.submit(reporter, "Reporter", target, "Target", "message", 100_000));
+    }
+
+    @Test void activityRenewsCaseAndEvidenceCooldownSurvivesRestart() {
+        var store = store();
+        store.submit(reporter, "Reporter", target, "Target", "first", 100_000);
+        long later = 100_000 + ReportStore.RETENTION - 1;
+        assertEquals(ReportStore.Result.SAVED, store.submit(reporter, "Reporter", target, "Target", "new evidence", later));
+        var reloaded = store();
+        var report = reloaded.list(later).getFirst();
+        assertTrue(report.open(later + 60_000));
+        assertEquals("evidence", report.history().getFirst().kind());
+        assertEquals(50_000, reloaded.reporterWait(reporter, later + 10_000));
+    }
+
     @Test void historyCannotGrowWithoutLimit(){
         ReportStore s=store();s.submit(reporter,"Reporter",target,"Target","reason",100_000);var r=s.list(100_000).getFirst();
         for(int i=0;i<100;i++)assertEquals(ReportStore.Result.SAVED,s.update(r.id(),staff,"note","Note "+i,110_000+i));
-        assertEquals(ReportStore.Result.LIMITED,s.update(r.id(),staff,"note","Overflow",120_000));assertEquals(100,store().get(r.id()).history().size());
+        assertEquals(ReportStore.Result.SAVED,s.update(r.id(),staff,"resolve","Handled",120_000));assertEquals(1,store().get(r.id()).history().size());
+        assertTrue(Files.isDirectory(dir.resolve("report-archive").resolve(r.id().toString())));
     }
     @Test void requestsNeverClaimCompletedPunishment(){
         ReportStore s=store();s.submit(reporter,"Reporter",target,"Target","reason",100_000);var r=s.list(100_000).getFirst();

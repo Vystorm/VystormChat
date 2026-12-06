@@ -69,7 +69,7 @@ class SwitchesTest {
 
     @Test void givenAConfigFrom1_16_whenRead_thenEveryFeatureStaysOn() {
         Settings old = new Settings(YamlConfiguration.loadConfiguration(new File("src/test/resources/config-1.16.yml")), Logger.getLogger("test"));
-        for (Settings.Feature feature : Settings.Feature.values()) assertEquals(feature.defaultOn, old.enabled(feature), feature.name() + ": a missing key counts as its default");
+        for (Settings.Feature feature : Settings.Feature.values()) assertEquals(feature == Settings.Feature.PLAIN_NAMES || feature.defaultOn, old.enabled(feature), feature.name() + ": a missing key counts as its default");
     }
 
     @Test void givenAConfigFrom1_16_whenCoreMergesDefaults_thenEveryNewSwitchIsAddedAndOldValuesStay() throws Exception {
@@ -88,7 +88,7 @@ class SwitchesTest {
         for (Settings.Feature feature : Settings.Feature.values()) assertTrue(merged.isBoolean(feature.path), feature.path);
         Settings settings = new Settings(merged, Logger.getLogger("test"));
         Set<Settings.Feature> expected = EnumSet.of(Settings.Feature.CONSOLE_LOG);
-        for (Settings.Feature feature : Settings.Feature.values()) if (!feature.defaultOn) expected.add(feature);
+        for (Settings.Feature feature : Settings.Feature.values()) if (!feature.defaultOn && feature != Settings.Feature.PLAIN_NAMES) expected.add(feature);
         assertEquals(expected, settings.off, "an existing value is never changed; new switches arrive with their default");
         assertEquals(8, settings.channels.size());
         assertTrue(Files.readString(data.resolve("config.yml")).contains("The whole plugin"), "comments come along");
@@ -124,6 +124,137 @@ class SwitchesTest {
         return (Lang) field.get(plugin);
     }
 
+    @Test void aCancelledPaidSendRefundsExactlyOnceAndCanBeRetried() throws Exception {
+        var settings = settings();
+        ChatPlugin plugin = mock(ChatPlugin.class, RETURNS_DEEP_STUBS);
+        var service = new ChatService(plugin);
+        service.configure(settings);
+        var sender = mock(Player.class);
+        UUID id = UUID.randomUUID();
+        when(sender.getUniqueId()).thenReturn(id);
+        when(sender.getName()).thenReturn("Alex");
+        when(plugin.states().get(id)).thenReturn(PlayerState.basic(id, "Alex", UUID.randomUUID(), "world", 0, 0, 0));
+        when(plugin.mutes().active(eq(sender), anyLong())).thenReturn(null);
+        when(plugin.discord()).thenReturn(null);
+        Money money = mock(Money.class);
+        when(plugin.hooks().money()).thenReturn(money);
+        when(money.has(sender, 3)).thenReturn(true);
+        when(money.withdraw(sender, 3)).thenReturn(true);
+        when(money.refund(sender, 3)).thenReturn(true);
+        doAnswer(call -> call.<java.util.function.Supplier<?>>getArgument(0).get()).when(plugin).onMain(any(), isNull());
+        var tasks = plugin.tasks();
+        doAnswer(call -> { call.<Runnable>getArgument(0).run(); return null; }).when(tasks).now(any());
+        var channel = TestChannels.one("scope: global\ncost: 3");
+        var first = assertInstanceOf(ChatService.Deliver.class, service.prepare(sender, channel, "hello", ChatService.Source.CHAT, List.of())).delivery();
+        first.failed.run();
+        first.failed.run();
+        verify(money).refund(sender, 3);
+        var retry = assertInstanceOf(ChatService.Deliver.class, service.prepare(sender, channel, "hello", ChatService.Source.CHAT, List.of())).delivery();
+        retry.accepted.run();
+        service.refundPending();
+        verify(money, times(2)).withdraw(sender, 3);
+        verify(money, times(1)).refund(sender, 3);
+    }
+
+    @Test void slowModeSettingsSurviveRestartAndReportTheInheritedLimit() throws Exception {
+        var config = plugin(settings());
+        var core = TestCore.api();
+        field(config, "core", core);
+        doReturn(dir.toFile()).when(config).getDataFolder();
+        var server = mock(org.bukkit.Server.class);
+        doReturn(server).when(config).getServer();
+        field(config, "chatLog", mock(ChatLog.class));
+        var moderator = mock(org.bukkit.command.ConsoleCommandSender.class);
+        when(moderator.hasPermission("vystormchat.slowmode")).thenReturn(true);
+        var local = config.service().settings().channel("local");
+        config.slowMode(moderator, null, 5);
+        config.slowMode(moderator, local, 12);
+        var restarted = plugin(settings());
+        doReturn(dir.toFile()).when(restarted).getDataFolder();
+        restarted.restoreSlowMode();
+        assertEquals(12, restarted.service().slowMode("local"));
+        assertEquals(5, restarted.service().slowMode("global"));
+        config.slowMode(moderator, local, 0);
+        verify(lang(config)).send(moderator, "slow-mode-on", "time", "5s", "channel", local.displayName());
+    }
+
+    @Test void aTimedOutSchedulerRequestCannotRunItsWorkLater() throws Exception {
+        ChatPlugin plugin = mock(ChatPlugin.class, CALLS_REAL_METHODS);
+        var server = mock(org.bukkit.Server.class);
+        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
+        doReturn(server).when(plugin).getServer();
+        when(server.getScheduler()).thenReturn(scheduler);
+        field(plugin, "enabled", true);
+        var queued = new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.Callable<Boolean>>();
+        java.util.concurrent.Future<Boolean> future = mock(java.util.concurrent.Future.class);
+        when(future.get(3, java.util.concurrent.TimeUnit.SECONDS)).thenThrow(new java.util.concurrent.TimeoutException());
+        when(scheduler.<Boolean>callSyncMethod(any(), any())).thenAnswer(call -> {
+            queued.set(call.getArgument(1)); return future;
+        });
+        var debit = new java.util.concurrent.atomic.AtomicBoolean();
+        try (var ignored = mockStatic(org.bukkit.Bukkit.class)) {
+            assertFalse(plugin.onMain(() -> { debit.set(true); return true; }, false));
+            assertFalse(queued.get().call());
+            assertFalse(debit.get());
+            verify(future).cancel(false);
+        }
+    }
+
+    @Test void selectingAChannelChecksTheSameRulesAsSending() throws Exception {
+        ChatService service = plugin(settings(Settings.Feature.CHANNEL_CHOICE)).service();
+        UUID id = UUID.randomUUID();
+        PlayerState state = PlayerState.basic(id, "Alex", UUID.randomUUID(), "world", 0, 0, 0);
+        Player sender = mock(Player.class);
+        assertEquals("channel-unavailable", service.writeProblem(TestChannels.one("scope: global\nauto-join: false"), state, sender));
+        assertEquals("channel-no-city", service.writeProblem(TestChannels.one("scope: city"), state, sender));
+        assertEquals("channel-wrong-world", service.writeProblem(TestChannels.one("worlds: [nether]"), state, sender));
+        assertEquals("channel-no-write", service.writeProblem(TestChannels.one("write-permission: staff"), state, sender));
+    }
+
+    @Test void unavailableOrHiddenFocusNeverFallsBackToGlobal() throws Exception {
+        var settings = settings();
+        ChatPlugin plugin = plugin(settings);
+        ProfileStore profiles = mock(ProfileStore.class);
+        field(plugin, "profiles", profiles);
+        Player player = mock(Player.class);
+        UUID id = UUID.randomUUID();
+        when(player.getUniqueId()).thenReturn(id);
+        Profile profile = new Profile(id);
+        when(profiles.cached(id)).thenReturn(profile);
+        assertEquals(settings.defaultChannel(), plugin.focus(player));
+        profile.focus("removed");
+        assertNull(plugin.focus(player));
+        profile.focus("staff");
+        assertNull(plugin.focus(player));
+        profile.focus("local");
+        profile.listen(settings.channel("local"), false);
+        assertNull(plugin.focus(player));
+    }
+
+    @Test void unheardHintRearmsWhenAudienceReturnsOrIntervalPasses() {
+        var service = new ChatService(mock(ChatPlugin.class));
+        UUID sender = UUID.randomUUID();
+        assertTrue(service.unheardHint(sender, "local", true, 0));
+        assertFalse(service.unheardHint(sender, "local", true, 1));
+        assertTrue(service.unheardHint(sender, "party", true, 2));
+        assertFalse(service.unheardHint(sender, "local", false, 3));
+        assertTrue(service.unheardHint(sender, "local", true, 4));
+        assertTrue(service.unheardHint(sender, "local", true, 60_004));
+    }
+
+    @Test void priceRespectsEnabledProviderAndViewerBypass() throws Exception {
+        var channel = TestChannels.one("cost: 5");
+        var viewer = mock(Player.class);
+        Money provider = mock(Money.class);
+        ChatService service = plugin(settings()).service();
+        assertEquals(5.0, service.cost(channel, viewer, provider));
+        assertEquals(0.0, service.cost(channel, viewer, null));
+        when(viewer.hasPermission("vystormchat.bypass.cost")).thenReturn(true);
+        assertEquals(0.0, service.cost(channel, viewer, provider));
+        when(viewer.hasPermission("vystormchat.bypass.cost")).thenReturn(false);
+        assertEquals(0.0, plugin(settings(Settings.Feature.PAID_CHANNELS)).service().cost(channel, viewer, provider));
+    }
+
     @Test void givenChatOff_whenAMessageIsPrepared_thenItIsRefusedBeforeAnythingElse() throws Exception {
         ChatPlugin plugin = plugin(settings(Settings.Feature.CHAT));
         Player sender = mock(Player.class);
@@ -147,7 +278,7 @@ class SwitchesTest {
                 "hello", ChatService.Source.CHAT, List.of());
         ChatService.Denied denied = (ChatService.Denied) outcome;
         assertEquals("feature-needs", denied.key());
-        assertArrayEquals(new Object[]{"switch", "family-links.enabled", "name", "Party, city and region chats"}, denied.placeholders());
+        assertArrayEquals(new Object[]{"switch", Settings.Feature.FAMILY_LINKS.path, "name", "Party, city and region chats"}, denied.placeholders());
     }
 
     @Test void givenEveryLanguage_whenRead_thenTheNeedsMessageNamesTheSwitch() {
@@ -219,9 +350,9 @@ class SwitchesTest {
         for (Settings.Feature off : List.of(Settings.Feature.HOVER_CARDS, Settings.Feature.NAME_FORMATS)) {
             ChatService service = mock(ChatService.class);
             when(service.settings()).thenReturn(settings(off));
-            when(service.hoverCard(anyString(), any())).thenReturn(Component.text("card"));
+            when(service.hoverCard(anyString(), any(), anyBoolean())).thenReturn(Component.text("card"));
             Delivery delivery = new Delivery(service, sender, state, TestChannels.one("scope: global"), "hi", "hi", Set.of(), false, Showcase.Snapshot.NONE, List.of(), Map.of());
-            Component name = delivery.name("en");
+            Component name = delivery.name("en", false);
             String plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(name);
             if (off == Settings.Feature.HOVER_CARDS) assertNull(name.hoverEvent(), "no hover card");
             else assertEquals("Alex", plain, "plain name without prefix");
@@ -256,7 +387,7 @@ class SwitchesTest {
         actions.put(Settings.Feature.CLEAR_CHAT, ChatPlugin::clearChat);
         actions.put(Settings.Feature.SLOW_MODE, (plugin, player) -> plugin.slowMode(player, null, 10));
         actions.put(Settings.Feature.SOCIAL_SPY, ChatPlugin::toggleSpy);
-        actions.put(Settings.Feature.CHAT_MENU, ChatPlugin::openSettings);
+        actions.put(Settings.Feature.CHAT, ChatPlugin::openSettings);
         actions.put(Settings.Feature.CHANNEL_CHOICE, (plugin, player) -> plugin.listen(player, settings().channel("global"), false));
         for (var entry : actions.entrySet()) {
             ChatPlugin plugin = plugin(settings(entry.getKey()));
@@ -274,7 +405,11 @@ class SwitchesTest {
         // /discord follows discord.invite.enabled, which ships off (1.18.0)
         assertFalse(trees.get("discord").visibleTo(null), "discord.invite.enabled ships off");
         assertTrue(trees.values().stream().allMatch(root -> root.visibleTo(null) || root.name().equals("discord")));
-        assertTrue(trees.get("vchat").children().values().stream().allMatch(sub -> sub.visibleTo(null)));
+        // /vchat ui follows chat-history.enabled, which ships off (1.24.0)
+        assertFalse(trees.get("vchat").children().get("ui").visibleTo(null), "chat-history.enabled ships off");
+        // /vchat tab and /vchat tabs follow chat-tabs.enabled, which ships off (1.25.0)
+        assertFalse(trees.get("vchat").children().get("tab").visibleTo(null), "chat-tabs.enabled ships off");
+        assertTrue(trees.get("vchat").children().values().stream().allMatch(sub -> sub.visibleTo(null) || List.of("ui", "tab", "tabs").contains(sub.name())));
         // the same built trees follow the switches: no second registration needed
         plugin.service().configure(settings(Settings.Feature.PRIVATE_MESSAGES, Settings.Feature.CHANNEL_CHOICE, Settings.Feature.REPORTS));
         assertFalse(trees.get("msg").visibleTo(null) || trees.get("reply").visibleTo(null));
@@ -289,16 +424,61 @@ class SwitchesTest {
         assertTrue(trees.get("channel").children().get("join").visibleTo(null));
     }
 
+    @Test void repeatedIgnoreAndUnignoreKeepTheirRequestedStates() throws Exception {
+        ChatPlugin plugin = plugin(settings());
+        Player viewer = mock(Player.class);
+        OfflinePlayer alex = mock(OfflinePlayer.class);
+        UUID id = UUID.randomUUID(), other = UUID.randomUUID();
+        when(viewer.getUniqueId()).thenReturn(id);
+        when(viewer.hasPermission("vystormchat.ignore")).thenReturn(true);
+        when(alex.getUniqueId()).thenReturn(other);
+        when(alex.getName()).thenReturn("Alex");
+        var profile = new Profile(id);
+        var profiles = mock(ProfileStore.class);
+        field(plugin, "profiles", profiles);
+        when(profiles.get(id)).thenReturn(profile);
+        for (boolean state : List.of(false, true, true, false, false)) {
+            plugin.setIgnore(viewer, alex, state);
+            assertEquals(state, profile.ignores(other));
+        }
+        verify(plugin.lang()).send(viewer, "ignore-already-on", "player", "Alex");
+        verify(plugin.lang(), times(2)).send(viewer, "ignore-already-off", "player", "Alex");
+    }
+
+    @Test void shortcutUsesTheFreeAliasOrFallsBackAfterOwnershipChanges() throws Exception {
+        var config = shippedConfig();
+        config.set("channels.global.aliases", List.of("g", "public"));
+        Settings settings = new Settings(config, Logger.getLogger("test"));
+        ChatPlugin plugin = plugin(settings);
+        var core = mock(API.class, RETURNS_DEEP_STUBS);
+        field(plugin, "core", core);
+        var first = mock(org.bukkit.command.Command.class);
+        var second = mock(org.bukkit.command.Command.class);
+        var foreign = mock(org.bukkit.command.Command.class);
+        field(plugin, "aliasCommands", Map.of("g", first, "public", second));
+        var map = core.compat().platform().getCommandMap();
+        when(map.getCommand("g")).thenReturn(foreign);
+        when(map.getCommand("public")).thenReturn(second);
+        assertEquals("/public", plugin.shortcut(settings.channel("global")));
+        when(map.getCommand("public")).thenReturn(foreign);
+        assertEquals("/channel global", plugin.shortcut(settings.channel("global")));
+    }
+
     @Test void givenASwitchChanged_whenReloaded_thenTheCommandListIsSentAgainAndNothingIsRegistered() throws Exception {
         ChatPlugin plugin = plugin(settings());
         API core = mock(API.class, RETURNS_DEEP_STUBS);
         var commands = mock(Vystorm.vystorm_core._uiMethods.commands.CommandInterface.class);
         when(core.command()).thenReturn(commands);
         field(plugin, "core", core);
-        field(plugin, "aliasCommands", new HashSet<String>());
+        field(plugin, "aliasCommands", new HashMap<>());
         doReturn(Logger.getLogger("test")).when(plugin).getLogger();
-        doReturn("VystormChat").when(plugin).getName();
+        var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        field(plugin, "owner", owner);
+        when(owner.getName()).thenReturn("VystormChat");
         doAnswer(call -> { plugin.service().configure(settings(Settings.Feature.REPORTS, Settings.Feature.CHAT_MENU)); return null; }).when(plugin).load();
+        doReturn(new YamlConfiguration()).when(plugin).getConfig();
+        field(plugin, "reports", mock(Reports.class, RETURNS_DEEP_STUBS));
+        field(plugin, "mutes", mock(MuteStore.class));
         plugin.reload();
         verify(commands).refresh();
         verify(commands, never()).register(any(), any(), any());
@@ -316,13 +496,15 @@ class SwitchesTest {
         for (boolean enabled : List.of(true, false)) {
             ChatPlugin plugin = mock(ChatPlugin.class);
             API core = mock(API.class);
+            var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+            field(plugin, "owner", owner);
             field(plugin, "core", core);
             YamlConfiguration config = new YamlConfiguration();
             config.set("tutorial.enabled", enabled);
             when(plugin.getConfig()).thenReturn(config);
             doCallRealMethod().when(plugin).registerTutorial();
             plugin.registerTutorial();
-            verify(core, times(enabled ? 1 : 0)).registerTutorial(plugin);
+            verify(core, times(enabled ? 1 : 0)).registerTutorial(owner);
         }
     }
 

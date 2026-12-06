@@ -12,6 +12,8 @@ import org.bukkit.inventory.ItemStack;
 final class Reports {
     private final ChatPlugin plugin;
     private final ReportStore store;
+    private int notices;
+    private boolean capacityNoticePending;
     Reports(ChatPlugin plugin, ReportStore store) {
         this.plugin = plugin;
         this.store = store;
@@ -41,13 +43,34 @@ final class Reports {
         }
         String targetName = Objects.toString(target.getName(), name);
         ReportStore.Result outcome = store.submit(p.getUniqueId(), p.getName(), target.getUniqueId(), targetName, reason, System.currentTimeMillis());
-        result(p, outcome);
+        if (outcome == ReportStore.Result.COOLDOWN) plugin.lang().send(p, "reports.result-cooldown", "time",
+                Durations.format(store.reporterWait(p.getUniqueId(), System.currentTimeMillis())));
+        else result(p, outcome);
+        if (outcome == ReportStore.Result.FULL && !capacityNoticePending) {
+            capacityNoticePending = true;
+            plugin.tasks().later(100L, () -> {
+                capacityNoticePending = false;
+                if (!plugin.off(Settings.Feature.REPORTS)) staffNotice("report-capacity");
+            });
+        }
+        if (outcome == ReportStore.Result.SAVED && notices++ == 0) plugin.tasks().later(100L, () -> {
+            int count = notices;
+            notices = 0;
+            if (plugin.off(Settings.Feature.REPORTS)) return;
+            staffNotice("reports-new", "count", count);
+        });
         // discord.reports.enabled: a copy for the staff webhook, only for a report that was really saved
         if (outcome == ReportStore.Result.SAVED && plugin.discord() != null) plugin.discord().report(p.getName(), targetName, reason);
     }
+    private void staffNotice(String key, Object... fields) {
+        for (Player moderator : Bukkit.getOnlinePlayers()) if (staff(moderator))
+            plugin.core().compat().platform().sendMessage(moderator, plugin.lang().component(moderator, key, fields)
+                    .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/vchat reports")));
+    }
+
     private void prompt(Player p, String key, String initial, boolean moderator, Consumer<String> action) {
         p.closeInventory();
-        plugin.core().dialogs().prompt(plugin, p, plugin.lang().ref("reports.title"), plugin.lang().ref("reports." + key), initial,
+        plugin.core().dialogs().prompt(plugin.owner(), p, plugin.lang().ref("reports.title"), plugin.lang().ref("reports." + key), initial,
                 text -> {
                     if ((moderator ? staff(p) : user(p)) && text != null && !off(p)) action.accept(text);
                 }, () -> {}, moderator ? this::staff : this::user);
@@ -61,6 +84,7 @@ final class Reports {
     }
     void listChest(Player p, int page) {
         if (!staff(p) || off(p)) return;
+        if (store.unavailable()) { result(p, ReportStore.Result.UNAVAILABLE); return; }
         var rows = store.list(System.currentTimeMillis());
         int current = Math.clamp(page, 0, Math.max(0, (rows.size() - 1) / 45));
         Menu menu = Menu.create(plugin.lang().component(p, "reports.title"), 6);
@@ -76,6 +100,8 @@ final class Reports {
         menu.open(p);
     }
     private Component state(Player p, ReportStore.Report r) {
+        if (r.open(System.currentTimeMillis()) && r.lastActivity() + ReportStore.RETENTION - System.currentTimeMillis() < 7L * 24 * 3600_000)
+            return plugin.lang().component(p, "report-expiry", "time", Durations.format(r.lastActivity() + ReportStore.RETENTION - System.currentTimeMillis()));
         return plugin.lang().component(p, "reports." + (r.open(System.currentTimeMillis()) ? "open" : r.closed() ? "closed" : "expired"));
     }
     void detail(Player p, UUID id, int page) {
@@ -92,9 +118,10 @@ final class Reports {
         var mute = plugin.mutes().active(r.target(), System.currentTimeMillis());
         menu.set(8, icon(p, Material.CLOCK, plugin.lang().component(p, "reports.current-mute"),
                 Component.text(mute == null ? plugin.lang().plain(p, "reports.none") : mute.permanent() ? plugin.lang().plain(p, "permanent") : Durations.format(mute.remaining(System.currentTimeMillis())))), null);
-        int current = Math.clamp(page, 0, Math.max(0, (r.history().size() - 1) / 27));
-        for (int i = current * 27; i < Math.min(r.history().size(), current * 27 + 27); i++) {
-            var e = r.history().get(r.history().size() - 1 - i);
+        var timeline = plugin.mutes().timeline(r);
+        int current = Math.clamp(page, 0, Math.max(0, (timeline.size() - 1) / 27));
+        for (int i = current * 27; i < Math.min(timeline.size(), current * 27 + 27); i++) {
+            var e = timeline.get(timeline.size() - 1 - i);
             menu.set(9 + i - current * 27, icon(p, Material.BOOK, plugin.lang().component(p, "reports.event-" + e.kind()), Component.text(Instant.ofEpochMilli(e.at()).toString()),
                     Component.text(ChatMenu.name(e.actor())), Component.text(e.text())), null);
         }
@@ -102,10 +129,10 @@ final class Reports {
         menu.set(44, button(p, Material.ARROW, "next"), (who, click) -> detail(who, id, current + 1));
         menu.set(45, button(p, Material.ARROW, "back"), (who, click) -> list(who, 0));
         menu.set(46, button(p, Material.FEATHER, "note"), (who, click) -> edit(who, id, "note", current));
-        menu.set(47, button(p, Material.EMERALD, r.closed() ? "reopen" : "resolve"), (who, click) -> edit(who, id, "status", current));
+        menu.set(47, button(p, Material.EMERALD, !r.open(System.currentTimeMillis()) ? "reopen" : "resolve"), (who, click) -> edit(who, id, "status", current));
         if (p.hasPermission("vystormchat.mute") && !plugin.off(Settings.Feature.MUTES)) {
             menu.set(50, button(p, Material.LEAD, "mute"), (who, click) -> muteDialog(who, id));
-            menu.set(51, button(p, Material.SHEARS, "unmute"), (who, click) -> confirmAction(who, id, 0, true));
+            if (mute != null) menu.set(51, button(p, Material.SHEARS, "unmute"), (who, click) -> confirmAction(who, id, 0, true));
         }
         menu.open(p);
     }
@@ -116,7 +143,7 @@ final class Reports {
         if (!staff(p) || off(p)) return;
         var latest = store.get(id);
         if (latest == null) return;
-        String action = requested.equals("note") ? "note" : latest.closed() ? "reopen" : "resolve";
+        String action = requested.equals("note") ? "note" : !latest.open(System.currentTimeMillis()) ? "reopen" : "resolve";
         prompt(p, "note-prompt", "", true, text -> {
             // A different moderator may have changed the case while this prompt was open.
             var current = store.get(id);
@@ -124,7 +151,7 @@ final class Reports {
                 result(p, ReportStore.Result.MISSING);
                 return;
             }
-            if (!action.equals("note") && current.closed() != latest.closed()) {
+            if (!action.equals("note") && current != latest) {
                 detail(p, id, page);
                 return;
             }
@@ -140,25 +167,43 @@ final class Reports {
                 result(p, ReportStore.Result.INVALID);
                 return;
             }
-            confirmAction(p, id, duration, false);
+            prompt(p, "reason-prompt", "", true, reason -> {
+                if (ReportStore.valid(reason, 120)) confirmAction(p, id, duration, false, reason);
+                else result(p, ReportStore.Result.INVALID);
+            });
         });
     }
     void confirmAction(Player p, UUID id, long duration, boolean unmute) {
+        confirmAction(p, id, duration, unmute, "");
+    }
+
+    private void confirmAction(Player p, UUID id, long duration, boolean unmute, String reason) {
         if (!staff(p) || !p.hasPermission("vystormchat.mute") || off(p) || mutesOff(p)) return;
+        var proposal = store.get(id);
+        if (proposal == null) return;
+        var existing = plugin.mutes().active(proposal.target(), System.currentTimeMillis());
+        if (unmute && existing == null) { plugin.lang().send(p, "not-muted", "player", proposal.targetName()); return; }
+        String change = proposal.targetName() + " — " + (unmute ? plugin.lang().plain(p, "reports.unmute") : Durations.format(duration));
+        if (existing != null) change += " (" + (existing.permanent() ? plugin.lang().plain(p, "permanent")
+                : Durations.format(existing.remaining(System.currentTimeMillis()))) + " " + existing.reason() + ")";
+        if (!unmute) change += " → " + reason;
         p.closeInventory();
-        plugin.core().dialogs().confirm(plugin, p, plugin.lang().ref("reports." + (unmute ? "unmute" : "mute")), plugin.lang().ref("reports.action-confirm"), () -> {
+        plugin.core().dialogs().confirm(plugin.owner(), p, plugin.lang().ref("reports." + (unmute ? "unmute" : "mute")), net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(change), () -> {
             if (!staff(p) || !p.hasPermission("vystormchat.mute") || off(p) || mutesOff(p)) return;
             var r = store.get(id);
-            if (r == null) return;
-            // Record the request first. The current mute shows the outcome; a crash cannot falsely record a completed action.
-            var saved = store.update(id, p.getUniqueId(), unmute ? "unmute-request" : "mute-request", unmute ? id.toString() : Durations.format(duration), System.currentTimeMillis());
+            if (r == null || !Objects.equals(existing, plugin.mutes().active(r.target(), System.currentTimeMillis()))) { detail(p, id, 0); return; }
+            // A durable request precedes the change; the result follows it.
+            var saved = store.update(id, p.getUniqueId(), unmute ? "unmute-request" : "mute-request", unmute ? id.toString() : Durations.format(duration) + " — " + reason, System.currentTimeMillis());
             if (saved != ReportStore.Result.SAVED) {
                 result(p, saved);
                 return;
             }
             OfflinePlayer target = Bukkit.getOfflinePlayer(r.target());
-            if (unmute) plugin.unmute(p, target);
-            else plugin.mute(p, target, duration, plugin.lang().plain(p, "reports.mute-reason", "id", r.id(), "reason", shortText(r.reason(), 120)));
+            boolean success = unmute ? plugin.unmute(p, target) : plugin.applyMute(p, target, duration, reason);
+            var active = plugin.mutes().active(r.target(), System.currentTimeMillis());
+            String outcome = (success ? "OK" : "Failed") + (active == null ? "" : " — " + (active.permanent() ? "permanent" : Instant.ofEpochMilli(active.until())));
+            var recorded = store.update(id, p.getUniqueId(), "outcome", outcome, System.currentTimeMillis());
+            if (recorded != ReportStore.Result.SAVED) result(p, recorded);
             detail(p, id, 0);
         }, () -> detail(p, id, 0), this::staff);
     }

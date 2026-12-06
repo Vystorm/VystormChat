@@ -5,7 +5,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
@@ -52,21 +51,26 @@ final class ProfileStore {
     /** Reads a profile from disk (defaults when there is none or it is broken). Any thread; does not cache. */
     Profile read(UUID id) {
         Path file = file(id);
-        if (!Files.isRegularFile(file)) return new Profile(id);
+        if (Files.notExists(file)) return new Profile(id);
         try {
-            return Profile.fromYaml(id, Files.readString(file, StandardCharsets.UTF_8));
+            Profile profile = Profile.fromYaml(id, Files.readString(file, StandardCharsets.UTF_8));
+            readOnly.remove(id);
+            return profile;
         } catch (Exception broken) {
-            Path backup = folder.resolve(id + ".yml.corrupt-" + System.currentTimeMillis());
-            try { Files.move(file, backup, StandardCopyOption.REPLACE_EXISTING); }
+            Path backup = folder.resolve(id + ".yml.corrupt-backup");
+            try { if (!Files.exists(backup)) Files.copy(file, backup); }
             catch (IOException moveFailed) { readOnly.add(id); backup = file; } // still in place: never save the defaults over it
-            log.log(Level.WARNING, "Chat profile " + file.getFileName() + " could not be read, kept as " + backup.getFileName() + "; the player starts with defaults", broken);
-            return new Profile(id);
+            log.log(Level.WARNING, "Chat profile " + file.getFileName() + " could not be read, kept as " + backup.getFileName() + "; private delivery is held until recovery", broken);
+            Profile safe = new Profile(id);
+            safe.allowMessages(false);
+            safe.recovery = true;
+            return safe;
         }
     }
 
     /** Writes a profile now on the calling thread. */
     void write(Profile profile) {
-        if (readOnly.contains(profile.id)) return;
+        if (profile.recovery || readOnly.contains(profile.id)) return;
         try {
             files.write(file(profile.id), profile.toYaml().getBytes(StandardCharsets.UTF_8));
         } catch (IOException failed) {

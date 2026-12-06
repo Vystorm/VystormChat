@@ -33,9 +33,17 @@ final class ChatListener implements Listener {
         int colon = label.indexOf(':');
         if (colon >= 0) label = label.substring(colon + 1);
         if (!plugin.service().settings().mutedCommands.contains(label) && !plugin.service().settings().mutedCommands.contains(english(label))) return;
+        if (plugin.recoveryRequired()) { event.setCancelled(true); plugin.lang().send(event.getPlayer(), "chat-failed"); return; }
         long now = System.currentTimeMillis();
-        MuteStore.Mute mute = plugin.mutes().active(event.getPlayer().getUniqueId(), now);
+        MuteStore.Mute mute = plugin.mutes().active(event.getPlayer(), now);
         if (mute == null) return;
+        if (PrivateMessages.CONSOLE.equals(plugin.messages().partner(event.getPlayer().getUniqueId()))) {
+            String actual = message.substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
+            var registered = plugin.core().compat().platform().getCommandMap().getCommand(actual);
+            if (registered instanceof org.bukkit.command.PluginIdentifiableCommand owned && owned.getPlugin() == plugin.owner()
+                    && plugin.core().command().find(label).filter(r -> r.plugin() == plugin.owner() && r.label().equals("reply")).isPresent()) return;
+        }
+
         event.setCancelled(true);
         ChatService.Denied denied = plugin.service().muted(mute, now);
         plugin.lang().send(event.getPlayer(), denied.key(), denied.placeholders());
@@ -76,8 +84,8 @@ final class ChatListener implements Listener {
      */
     private boolean ownMsgLabel(String label) {
         return plugin.core().command().find(label)
-                .filter(r -> r.plugin() == plugin && "msg".equals(r.label()))
-                .filter(r -> !label.equals("msg") || r.labelConflict() == null)
+                .filter(r -> r.plugin() == plugin.owner() && "commands.msg".equals(r.spec().langPath()))
+                .filter(r -> !label.equals(r.label()) || r.labelConflict() == null)
                 .isPresent();
     }
 
@@ -108,8 +116,7 @@ final class ChatListener implements Listener {
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        plugin.profiles().get(player.getUniqueId());
-        plugin.states().join(player);
+        plugin.join(player);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -120,5 +127,6 @@ final class ChatListener implements Listener {
         plugin.service().forget(player.getUniqueId());
         plugin.messages().forget(player.getUniqueId());
         plugin.forgetPanels(player.getUniqueId());
+        plugin.forgetHistory(player.getUniqueId());
     }
 }

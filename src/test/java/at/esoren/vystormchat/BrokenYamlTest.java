@@ -61,6 +61,21 @@ class BrokenYamlTest {
         assertArrayEquals(BROKEN.getBytes(), Files.readAllBytes(config));
     }
 
+    @Test void startupUsesTheWorkingSnapshotOrHoldsChatWhenRecoveryRequiresAnAdmin() throws Exception {
+        ChatPlugin plugin = plugin();
+        Path backup = dir.resolve("config.last-good.yml");
+        Files.writeString(backup, "reports:\n  enabled: false\nmoderation:\n  filter:\n    words: [privateword]");
+        Settings restored = new Settings(plugin.recoveryConfig(backup), Logger.getAnonymousLogger());
+        assertFalse(restored.enabled(Settings.Feature.REPORTS));
+        assertTrue(restored.filter.apply("privateword").matched());
+        assertFalse(plugin.recoveryRequired());
+        Files.writeString(backup, "[broken");
+        Settings held = new Settings(plugin.recoveryConfig(backup), Logger.getAnonymousLogger());
+        assertTrue(plugin.recoveryRequired());
+        assertFalse(held.enabled(Settings.Feature.PRIVATE_MESSAGES));
+        assertFalse(held.active(Settings.Feature.DISCORD));
+    }
+
     @Test void givenABrokenConfig_whenReloaded_thenTheFileStaysAndTheProblemNamesLineAndColumn() throws Exception {
         Path config = Files.writeString(dir.resolve("config.yml"), BROKEN);
         ChatPlugin plugin = plugin();

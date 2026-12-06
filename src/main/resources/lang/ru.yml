@@ -20,10 +20,10 @@ reloaded: '<green>Vystorm Перезагрузка чата: {channels} кана
 emojis-list: '<gold>Эмодзи <gray>Введите код в чате или личное сообщение: <white>{list}'
 emojis-off: <gray>Коды эмодзи выключены.
 feature-off: "<red>Эта функция выключена на этом сервере."
-usage-msg: '<gray>Использовать: <yellow>/msg PLAYER MESSAGE</yellow>'
+usage-msg: '<gray>Использовать: <yellow>/vchat msg PLAYER MESSAGE</yellow>'
 usage-reply: '<gray>Использовать: <yellow>/r MESSAGE</yellow>'
 usage-unmute: '<gray>Использовать: <yellow>/unmute PLAYER</yellow>'
-usage-mute: '<gray>Использовать: <yellow>/mute PLAYER [TIME] [REASON]</yellow> <gray>с таким временем, как 30 м, 2 ч, 7 д
+usage-mute: '<gray>Использовать: <yellow>/mute PLAYER TIME [REASON]</yellow> <gray>с таким временем, как 30 м, 2 ч, 7 д
   или <yellow>perm</yellow>'
 usage-slowmode: '<gray>Использовать: <yellow>/slowmode SECONDS [CHANNEL]</yellow> <gray>или</gray> <yellow>/slowmode off [CHANNEL]</yellow>'
 channel-unknown: <red>Нет никакого канала '{channel}'. <gray>/channel list
@@ -38,7 +38,7 @@ channel-no-party: <red>Ты не на группе.
 channel-no-city: <red>Вы не являетесь членом какого-либо города.
 channel-no-faction: <red>Вы не принадлежите к какой-либо фракции.
 channel-no-region: <red>Вы не находитесь в районе с собственным чатом.
-nobody-heard: <gray>Никто не слышал тебя в {channel}.
+nobody-heard: "В канале {channel} больше никто не получил сообщение."
 channel-list-header: <gold>каналы <gray>(нажмите, чтобы написать там)
 channel-list-entry: <gray>- <white>{channel}</white> {state} <dark_gray>префикс {prefix}
 channel-list-focus: <green>(письмо здесь)
@@ -48,7 +48,7 @@ channel-list-hover: <gray>Нажмите, чтобы написать в {channe
 too-long: <red>Ваше сообщение слишком длинное (почти {max} символов).
 cooldown: <red>Пожалуйста, подождите {time}, прежде чем писать здесь снова.
 slow-mode-wait: '<red>Медленный режим включен: вы можете написать снова в {time}.'
-spam-repeat: <red>Ты только что прислал это. Пожалуйста, не повторяйтесь.
+spam-repeat: "Уже отправлено сюда. Повторите через {time}."
 spam-flood: <red>Помедленнее, вы пишете слишком быстро.
 spam-caps: <red>Пожалуйста, не кричи (слишком много заглавных букв).
 filter-blocked: <red>Ваше сообщение содержит слово, которое здесь не допускается.
@@ -73,11 +73,11 @@ hover-card:
   click: <yellow>Нажмите, чтобы отправить сообщение {player}
 showcase-empty-hand: <gray>[empty hand]
 showcase-inventory: <aqua>[Inventory of {player}]
-showcase-inventory-hover: <gray>Нажмите, чтобы посмотреть инвентарь {player}
+showcase-inventory-hover: "Инвентарь {player} доступен до {time}."
 showcase-inventory-title: инвентарь {player}
-showcase-expired: <gray>Этот обзор инвентаря истек.
+showcase-expired: "Срок истёк. Попросите игрока поделиться инвентарём снова."
 msg-self: <red>Вы не можете передать себя.
-msg-you-ignore: <red>Ты игнорируешь {player}. Узнать их первыми /ignore {player}.
+msg-you-ignore: <red>Ты игнорируешь {player}. Узнать их первыми /unignore {player}.
 msg-not-accepted: <red>{player} не принимает ваши личные сообщения.
 msg-name-hover: <gray>Нажмите, чтобы ответить {player}
 reply-nobody: <red>Тебе еще никто не писал.
@@ -222,13 +222,13 @@ dialog:
   message-player: Игрок
   message-text: Послание
   ignore-title: Игнорировать игрока
-  ignore-question: Кого вы хотите игнорировать (или перестать игнорировать)?
+  ignore-question: "Кого вы хотите игнорировать?"
   clear-title: Чистый чат
   clear-question: Очистить чат для каждого игрока?
   unmute-title: Безмятежный
   unmute-question: Позволить этому игроку снова писать?
   mute-title: Мут игрок
-  mute-help: Время 30 м, 2 ч или 7 д. Оставьте его пустым, чтобы приглушить до неизмененного.
+  mute-help: "Введите срок, например 30m, или perm для бессрочного мута."
   mute-player: Игрок
   mute-time: Время
   mute-reason: Причина
@@ -245,6 +245,12 @@ player-menu:
   unmute: <green>Безымянный {player}
   unmute-lore: <gray>Этот игрок сейчас приглушен
 settings:
+  chat-hud: "HUD чата в углу"
+  chat-hud-desc: "Показывает новые строки чата и каналы с непрочитанными сообщениями в углу экрана"
+  mention-bar-desc: "Показывать упоминания над панелью"
+  mention-bar: "Показывать упоминания над панелью"
+  keyword-sound-desc: "Звук ключевых слов"
+  keyword-sound: "Звук ключевых слов"
   bubbles: "Облачка с текстом"
   bubbles-desc: "Показывать сообщения над головами игроков рядом"
   title: Чат
@@ -292,6 +298,18 @@ commands:
             description: "Отправить тестовую строку в Discord-часть канала"
             args:
               channel: "КАНАЛ"
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Открыть инвентарь"
+        args:
+          id: "ID"
+      incident:
+        name: incident
+        aliases: []
+        description: "Посмотреть заблокированное сообщение"
+        args:
+          id: "ID"
       report:
         name: report
         aliases: []
@@ -303,6 +321,10 @@ commands:
         name: reports
         aliases: []
         description: "Жалобы игроков"
+      ui:
+        name: ui
+        aliases: []
+        description: "Открыть историю чата"
       menu:
         name: menu
         aliases: []
@@ -355,6 +377,12 @@ commands:
             name: resume
             aliases: []
             description: Резюме оповещений по ключевым словам
+      msg:
+        name: msg
+        description: Отправить личное сообщение
+        args:
+          player: PLAYER
+          message: MESSAGE
       replylock:
         name: replylock
         aliases: []
@@ -398,7 +426,7 @@ commands:
     args:
       message: MESSAGE
   ignore:
-    description: Игнорировать или неигнорировать игрока; без имени открывается список игнорирования
+    description: "Игнорировать игрока"
     aliases: []
     args:
       player: PLAYER
@@ -407,6 +435,10 @@ commands:
         name: list
         aliases: []
         description: Игроки, которых вы игнорируете
+  unignore:
+    description: "Перестать игнорировать игрока"
+    args:
+      player: PLAYER
   socialspy:
     description: Смотрите личные сообщения и шпионские каналы других игроков
     aliases: []
@@ -425,6 +457,10 @@ commands:
   clearchat:
     description: Очистите чат для всех (сотрудники остаются незатронутыми)
     aliases: []
+    sub:
+      confirm:
+        name: confirm
+        description: "Подтвердить очистку чата"
   slowmode:
     description: Медленный режим для всех каналов или одного канала
     aliases: []
@@ -448,6 +484,11 @@ keyword-test-miss: '<gray>Предварительный просмотр: не�
 
 # Free feature release: reports
 reports:
+  result-full: "Хранилище заполнено. Обратитесь к модератору."
+  result-personal_limit: "У вас десять открытых жалоб."
+  result-cooldown: "Повторите через {time}."
+  event-outcome: "Результат модерации"
+  event-evidence: "Дополнение заявителя"
   previous: "Предыдущая страница"
   next: "Следующая страница"
   mute-reason: "Жалоба {id}: {reason}"
@@ -522,6 +563,8 @@ panel:
   keyword-test: "Проверить"
   keyword-sample: "Пример текста"
 switches:
+  free-fallback: "Разрешить бесплатную отправку без экономики"
+  pm-log: "Запись личных сообщений"
   discord: "Каналы чата с вебхуком в discord.channels отправляют свои сообщения в Discord с именем и головой игрока. Все остальные переключатели Discord требуют этот."
   discord-user-mentions: "Игроки могут упоминать пользователей Discord по их ID. @everyone, @here и роли никогда не уведомляют."
   discord-join: "Отправляет строку в Discord, когда игрок заходит."
@@ -554,7 +597,7 @@ switches:
   mention-action-bar: "Заметка в строке действий для упомянутых"
   player-formatting: "Игроки оформляют свои сообщения по правам"
   keywords: "Личные оповещения по ключевым словам"
-  private-messages: "Личные сообщения через /msg и /r"
+  private-messages: "Личные сообщения через /vchat msg и /r"
   ignore: "Списки игнора"
   social-spy: "Слежка для команды"
   spam: "Антиспам"
@@ -571,7 +614,16 @@ switches:
   chat-menu: "Меню чата, меню модерации и страница настроек"
   relay: "Перечисленные каналы остаются в чате сервера для других плагинов"
   rankings: "Рейтинг chat:messages для табло и плейсхолдеров: считает сообщения в открытых каналах (нужен Vystorm Core 0.67.0)"
-  tutorial: "Обучение в главном меню (нужен перезапуск)"
+  tutorial: "Обучение в главном меню"
+  chat-hud: "HUD чата: новые строки и вкладки каналов с непрочитанными в углу HUD Core (нужен пакет ресурсов Vystorm Core)"
+  chat-history: "Экран истории чата со всеми каналами и личными сообщениями (/vchat ui)"
+  chat-tabs: "Кликабельные вкладки каналов в чате (Все, каналы, Discord, личные беседы) выбирают, куда вы пишете; вкладки с непрочитанным мигают"
+  network-chat: "Каналы с областью network доходят до всех серверов сети Vystorm Core"
+  tablist: "Список игроков: заголовок, нижний колонтитул, имена с префиксом и суффиксом, порядок и разделы"
+  tablist-header: "Заголовок и нижний колонтитул списка игроков"
+  tablist-names: "Префикс, суффикс и цвет группы в именах списка игроков"
+  tablist-network: "Игроки других серверов сети в списке игроков (нужны Vystorm Core и прокси-хаб)"
+  tablist-sections: "Строки разделов по серверам и мирам в списке игроков"
 placeholder:
   channel: "Id канала, в который пишет игрок"
   channel_name: "Название этого канала"
@@ -587,6 +639,8 @@ placeholder:
   spy: "true или false: слежка включена"
   reply_partner: "Последний собеседник в личке"
 switch-names:
+  free-fallback: "Разрешить бесплатную отправку без экономики"
+  pm-log: "Запись личных сообщений"
   discord: "Мост в Discord (вебхуки)"
   discord-user-mentions: "Упоминания пользователей Discord"
   discord-join: "Discord: строка о входе"
@@ -637,6 +691,15 @@ switch-names:
   relay: "Управление передачей"
   rankings: "Рейтинги"
   tutorial: "Обучение"
+  chat-hud: "HUD чата"
+  chat-history: "История чата"
+  chat-tabs: "Вкладки чата"
+  network-chat: "Сетевой чат"
+  tablist: "Список игроков"
+  tablist-header: "Список игроков: заголовок и колонтитул"
+  tablist-names: "Список игроков: имена"
+  tablist-network: "Список игроков: другие серверы"
+  tablist-sections: "Список игроков: разделы"
 feature-needs: "<red>Для этого нужна функция «{name}» ({switch}), а она отключена на этом сервере."
 config-broken: "<red>{file} не перезагружен: ошибка YAML в {problem}. Файл не изменён; действуют последние рабочие настройки."
 
@@ -690,3 +753,101 @@ rankings:
   messages:
     label: "Самые активные в чате"
     description: "Сообщения игрока в открытых каналах (без личных сообщений, групповых каналов и каналов персонала)"
+
+ignore-already-on: "Вы уже игнорируете {player}."
+ignore-already-off: "Вы не игнорируете {player}."
+clear-confirm: "Введите /clearchat confirm для очистки чата."
+send-once: "Отправить один раз"
+send-once-click: "Shift + левая кнопка для разовой отправки"
+send-once-title: "Отправить один раз в {channel}"
+reply-locked: "Собеседник закреплён: {player}"
+reply-unlocked: "Закрепить собеседника {player}"
+chat-hub: "Главное меню"
+chat-close: "Закрыть"
+announce-delete-preview: "Удалить это объявление? {text}"
+
+choose-focus: "<red>Перед отправкой выберите канал командой /channel [имя]."
+
+channel-unavailable: "<red>Этот канал здесь недоступен."
+
+slow-invalid: "<red>Введите off или время от 1s до 1h, например 30s или 5m."
+
+mute-storage-error: "Исправьте mutes.yml и выполните /vchat reload."
+
+mute-time-required: "Введите срок, например 30m, или perm для бессрочного мута."
+
+pm-recorded: "Сервер сохраняет личные сообщения."
+
+pm-staff: "Уполномоченные модераторы могут читать личные сообщения."
+
+profile-storage-error: "Профиль не читается. Приём сообщений приостановлен. Попросите восстановить профиль и войдите снова."
+
+discord-outbound: "Сообщения, имя и аватар передаются в Discord. Повторите для отправки."
+
+reports-new: "Новых обновлений жалоб: {count}. Открыть список."
+
+filter-summary: "Заблокировано сообщений от {player}: {count}. Последнее: {command}."
+
+report-expiry: "Истекает через {time}"
+
+pm-me: "я"
+
+link-removed: "[ссылка удалена]"
+
+channel-label-global: "Общий"
+
+channel-label-local: "Местный"
+
+channel-label-world: "Мир"
+
+channel-label-trade: "Торговля"
+
+channel-label-staff: "Персонал"
+
+channel-label-party: "Группа"
+
+channel-label-city: "Город"
+
+channel-label-faction: "Фракция"
+
+announce-worlds: "Все миры"
+
+report-capacity: "Хранилище заполнено. Закройте дело, чтобы принять новые жалобы."
+
+# ---------------------------------------------------------------- Tab list (1.23.0)
+tablist:
+  header: "<gold><bold>VYSTORM</bold></gold>\n<gray>{server} <dark_gray>·</dark_gray> <white>{network_online}</white><gray> онлайн"
+  footer: "<gray>Мир <white>{world}</white> <dark_gray>·</dark_gray> <gray>TPS {tps} <dark_gray>·</dark_gray> <gray>Ping {ping}<gray> ms"
+  network-line: "<dark_gray>[{server}]</dark_gray> <gray>{count} онлайн: <white>{players}"
+
+# ---------------------------------------------------------------- Chat HUD and history screen (1.24.0)
+hud:
+  pm: "ЛС"
+  tab: "Чат"
+  open-history: "Открыть историю"
+history:
+  title: "История чата"
+  subtitle: "Чтение: {channel}"
+  channel: "Канал"
+  from: "От"
+  time: "Время"
+  message: "Сообщение"
+  write: "Написать здесь"
+  private: "Личные"
+  open: "История"
+  unavailable: "<red>Не удалось открыть историю чата."
+tabs:
+  all: "Все"
+  discord: "Discord"
+  hover-all: "Клик: показать все каналы · Вы пишете в {channel}"
+  hover-channel: "Клик: читать и писать в {tab}"
+  hover-read-only: "Клик: читать {tab} (писать туда нельзя)"
+  hover-unread: "<gold>Непрочитано: {count}</gold>"
+  hover-private: "Клик: написать лично {player}"
+  hover-close: "Закрыть эту беседу"
+  header: "<dark_gray>━━ </dark_gray><white>{tab}</white><dark_gray> ━━</dark_gray>"
+  empty: "<gray>Здесь пока нет сообщений.</gray>"
+  unknown: "<red>Эта вкладка больше недоступна.</red>"
+  private-offline: "<red>{player} не в сети.</red>"
+  line-switch: "Клик: перейти в {tab}"
+  line-copy: "Клик: скопировать текст · Клик по имени: написать лично"

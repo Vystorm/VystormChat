@@ -28,12 +28,12 @@ final class SpeechBubbles implements Listener {
     boolean enabled() { return plugin.getConfig().getBoolean("bubbles.enabled", true) && !plugin.off(Settings.Feature.CHAT); }
 
     boolean wants(Player player) {
-        try { return plugin.core().settings().prefs().bool(plugin, player, PREF, true); }
+        try { return plugin.core().settings().prefs().bool(plugin.owner(), player, PREF, true); }
         catch (RuntimeException none) { return true; }
     }
 
     void setWants(Player player, boolean on) {
-        try { plugin.core().settings().prefs().setBool(plugin, player, PREF, on); }
+        try { plugin.core().settings().prefs().setBool(plugin.owner(), player, PREF, on); }
         catch (RuntimeException none) { }
     }
 
@@ -45,7 +45,7 @@ final class SpeechBubbles implements Listener {
         String text = delivery.plain;
         Set<UUID> reach = new HashSet<>(delivery.reach.keySet());
         Player sender = delivery.sender;
-        Bukkit.getScheduler().runTask(plugin, () -> show(sender, text, reach));
+        Bukkit.getScheduler().runTask(plugin.owner(), () -> show(sender, text, reach));
     }
 
     void show(Player sender, String text, Set<UUID> reach) {
@@ -72,11 +72,11 @@ final class SpeechBubbles implements Listener {
             Player viewer = Bukkit.getPlayer(id);
             if (viewer == null || viewer.equals(sender) || !viewer.getWorld().equals(sender.getWorld())) continue;
             if (viewer.getLocation().distanceSquared(sender.getLocation()) > r2 || !wants(viewer)) continue;
-            viewer.showEntity(plugin, display);
+            viewer.showEntity(plugin.owner(), display);
         }
         bubbles.put(sender.getUniqueId(), display.getUniqueId());
         UUID shown = display.getUniqueId();
-        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> {
             if (shown.equals(bubbles.get(sender.getUniqueId()))) remove(sender.getUniqueId());
         }, seconds * 20L);
     }

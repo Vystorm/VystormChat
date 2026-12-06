@@ -14,6 +14,8 @@ final class ReplyTargets {
 
     boolean lock(UUID player) { return partners.containsKey(player) && locked.add(player); }
 
+    boolean locked(UUID player) { return locked.contains(player); }
+
     boolean unlock(UUID player) { return locked.remove(player); }
 
     void delivered(UUID from, UUID to) {

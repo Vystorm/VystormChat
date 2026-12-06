@@ -23,7 +23,13 @@ final class ChatPanel {
     record Field(String label, Object value) {}
     record Row(String id, String title, String subtitle, Ui.Icon icon, List<Field> fields, List<Control> controls) {}
     record Data(String title, String subtitle, Material icon, boolean collection, List<Row> rows,
-                List<Field> fields, List<Control> controls, List<Control> footer, boolean tabs) {}
+                List<Field> fields, List<Control> controls, List<Control> footer, boolean tabs,
+                List<Control> choices, String chosen) {
+        Data(String title, String subtitle, Material icon, boolean collection, List<Row> rows,
+             List<Field> fields, List<Control> controls, List<Control> footer, boolean tabs) {
+            this(title, subtitle, icon, collection, rows, fields, controls, footer, tabs, List.of(), "");
+        }
+    }
     interface Actions {
         boolean allowed(Player player);
         Result run(Player player, String action, String target, Object value);
@@ -80,14 +86,37 @@ final class ChatPanel {
         if (data.tabs()) {
             panel.child(Ui.tabs("chat-tabs").tab("channels", ctx.text("panel.channels"), content)
                     .tab("personal", ctx.text("menu.settings"), controls)
+                    .lazyTab("hub", ctx.text("chat-hub"))
                     .select(tabs.getOrDefault(player, "channels"))
                     .onTab((a, id) -> {
                         if (!actions.allowed(a.player())) return Result.error(ctx.text("no-permission"));
+                        if ("hub".equals(id)) {
+                            a.closeAndThen(p -> actions.run(p, "hub", "", null));
+                            return Result.ok();
+                        }
                         if (!List.of("channels", "personal").contains(id)) return Result.error(ctx.text("panel.stale"));
                         tabs.put(a.player().getUniqueId(), id);
                         a.refresh();
                         return Result.ok();
                     }));
+        } else if (!data.choices().isEmpty()) {
+            // one real tab per choice (history channels); the open one carries the content, the others are built on demand
+            var bar = Ui.tabs("choice-tabs");
+            String open = "";
+            for (Control choice : data.choices()) {
+                if (choice.target().equals(data.chosen())) {
+                    open = choice.id();
+                    bar.tab(choice.id(), choice.label(), Ui.col().gap(8).children(content, controls));
+                } else bar.lazyTab(choice.id(), choice.label());
+            }
+            panel.child(bar.select(open).onTab((a, id) -> {
+                if (!actions.allowed(a.player())) return Result.error(ctx.text("no-permission"));
+                Control pick = data.choices().stream().filter(c -> c.id().equals(id)).findFirst().orElse(null);
+                if (pick == null) return Result.error(ctx.text("panel.stale"));
+                Result result = actions.run(a.player(), pick.id(), pick.target(), null);
+                a.refresh();
+                return result;
+            }));
         } else panel.children(content, controls);
         List<Ui.Button> footer = new ArrayList<>();
         if (count > 1) {

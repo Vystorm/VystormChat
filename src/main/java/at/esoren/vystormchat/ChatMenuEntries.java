@@ -16,7 +16,7 @@ final class ChatMenuEntries {
     static void register(ChatPlugin plugin) {
         Lang lang = plugin.lang();
         var playerMenu = plugin.core().gui().playerMenu();
-        playerMenu.register(plugin, PlayerMenuEntry.builder("chat-message")
+        playerMenu.register(plugin.owner(), PlayerMenuEntry.builder("chat-message")
                 .priority(20)
                 .visibleWhen((viewer, target) -> viewer.hasPermission("vystormchat.msg") && !plugin.off(Settings.Feature.PRIVATE_MESSAGES))
                 .icon((viewer, target) -> Menu.item(lang, viewer, Material.WRITABLE_BOOK, "player-menu.message", "player-menu.message-lore", "player", target.getName()))
@@ -25,7 +25,7 @@ final class ChatMenuEntries {
                     return PlayerMenu.Result.KEEP;
                 })
                 .build());
-        playerMenu.register(plugin, PlayerMenuEntry.builder("chat-ignore")
+        playerMenu.register(plugin.owner(), PlayerMenuEntry.builder("chat-ignore")
                 .priority(30)
                 .visibleWhen((viewer, target) -> viewer.hasPermission("vystormchat.ignore") && !target.hasPermission("vystormchat.ignore.exempt") && !plugin.off(Settings.Feature.IGNORE))
                 .icon((viewer, target) -> {
@@ -39,7 +39,7 @@ final class ChatMenuEntries {
                     return PlayerMenu.Result.REFRESH;
                 })
                 .build());
-        playerMenu.register(plugin, PlayerMenuEntry.builder("chat-mute")
+        playerMenu.register(plugin.owner(), PlayerMenuEntry.builder("chat-mute")
                 .priority(250)
                 .visibleWhen((viewer, target) -> viewer.hasPermission("vystormchat.mute") && !plugin.off(Settings.Feature.MUTES))
                 .icon((viewer, target) -> {

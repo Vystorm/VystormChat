@@ -53,6 +53,7 @@ class ChatPanelsTest {
         when(plugin.service()).thenReturn(service);
         when(plugin.profiles()).thenReturn(profiles);
         when(plugin.mutes()).thenReturn(mutes);
+        when(mutes.timeline(any())).thenAnswer(call -> call.<ReportStore.Report>getArgument(0).history());
         when(plugin.states()).thenReturn(mock(States.class));
         when(plugin.hooks()).thenReturn(mock(Hooks.class));
         when(plugin.messages()).thenReturn(mock(PrivateMessages.class));
@@ -69,6 +70,7 @@ class ChatPanelsTest {
             settings = new Settings(YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8)), Logger.getLogger("ChatPanelsTest"));
         }
         when(service.settings()).thenReturn(settings);
+        when(plugin.shortcut(any())).thenAnswer(call -> "/channel " + call.<Channel>getArgument(0).id());
         when(plugin.focus(player)).thenReturn(settings.defaultChannel());
         panels = new ChatPanels(plugin, core);
     }
@@ -83,11 +85,74 @@ class ChatPanelsTest {
 
     @Test void givenChatOverview_whenRendered_thenChannelsControlsAndPermittedNavigationExist() {
         JsonObject doc = render("chat", "");
-        assertTrue(PanelTesting.ids(doc).containsAll(List.of("chat-tabs", "entries", "listen", "message", "spy", "settings", "submit", "ignored", "moderation")), doc.toString());
+        assertTrue(PanelTesting.ids(doc).containsAll(List.of("chat-tabs", "entries", "listen", "message", "spy", "settings", "submit", "ignored", "moderation", "send-once", "announcements")), doc.toString());
         assertFalse(doc.toString().contains("Your party"), "group channels require membership");
         deny("msg"); deny("spy"); deny("ignore"); deny("moderate");
         var ids = PanelTesting.ids(render("chat", ""));
         assertFalse(ids.contains("message") || ids.contains("spy") || ids.contains("ignored") || ids.contains("moderation"));
+    }
+
+    @Test void chatButtonsUseTheDisplayedTargetAndExistingActions() {
+        var actions = panels.actions("chat");
+        var messages = plugin.messages();
+        when(messages.partner(playerId)).thenReturn(PrivateMessages.CONSOLE);
+        var reply = panels.data(player, "chat", "").controls().stream().filter(c -> c.id().equals("reply")).findFirst().orElseThrow();
+        when(messages.partner(playerId)).thenReturn(UUID.randomUUID());
+        assertTrue(actions.run(player, "reply", reply.target(), null).success());
+        verify(menu).replyDialog(player, PrivateMessages.CONSOLE);
+        assertTrue(actions.run(player, "replylock", reply.target(), true).success());
+        verify(menu).lockReply(player, PrivateMessages.CONSOLE, true);
+        assertTrue(actions.run(player, "send-once", "local", null).success());
+        verify(menu).sendOnce(player, settings.channel("local"));
+        verify(plugin, never()).focus(eq(player), any());
+        var planner = mock(Announcements.class);
+        when(plugin.announcements()).thenReturn(planner);
+        assertTrue(actions.run(player, "announcements", "", null).success());
+        verify(planner).open(player);
+        deny("announce");
+        assertFalse(actions.run(player, "announcements", "", null).success());
+        assertTrue(actions.run(player, "hub", "", null).success());
+        verify(player).performCommand("vmenu");
+        assertTrue(panels.actions("moderation").run(player, "mutes", "", null).success());
+        verify(menu).mutes(player, true);
+    }
+
+    @Test void sendOnceSubmitsThroughTheChannelServiceWithoutChangingFocus() {
+        var dialogs = mock(Vystorm.vystorm_core._uiMethods.dialog.DialogInterface.class);
+        when(plugin.core().dialogs()).thenReturn(dialogs);
+        var channel = settings.channel("local");
+        var menu = new ChatMenu(plugin);
+        menu.sendOnce(player, channel);
+        org.mockito.ArgumentCaptor<java.util.function.Consumer<String>> submit = org.mockito.ArgumentCaptor.captor();
+        verify(dialogs).prompt(any(), eq(player), contains(channel.displayName()), anyString(), eq(""), submit.capture(), any(), any());
+        when(plugin.openPanel(player, "chat", "")).thenReturn(true);
+        submit.getValue().accept("Hello nearby");
+        verify(plugin).sendTo(player, channel, "Hello nearby", ChatService.Source.COMMAND);
+        verify(plugin, never()).focus(eq(player), any());
+    }
+
+    @Test void clearConfirmationDefersClearingAndCancelReturnsToCaller() {
+        var dialogs = mock(Vystorm.vystorm_core._uiMethods.dialog.DialogInterface.class);
+        when(plugin.core().dialogs()).thenReturn(dialogs);
+        var cancel = mock(Runnable.class);
+        new ChatMenu(plugin).confirmClear(player, cancel);
+        var confirm = org.mockito.ArgumentCaptor.forClass(Runnable.class);
+        verify(dialogs).confirm(any(), eq(player), anyString(), anyString(), confirm.capture(), eq(cancel), any());
+        verify(plugin, never()).clearChat(any());
+        confirm.getValue().run();
+        verify(plugin).clearChat(player);
+    }
+
+    @Test void chestPagesReachEveryEntryAndClampAfterRemoval() {
+        for (int capacity : List.of(27, 45)) {
+            var entries = java.util.stream.IntStream.rangeClosed(0, capacity * 2).boxed().toList();
+            var reached = new java.util.ArrayList<Integer>();
+            for (int page = 0; page <= ChatMenu.clampPage(99, entries.size(), capacity); page++)
+                reached.addAll(ChatMenu.pageEntries(entries, page, capacity));
+            assertEquals(entries, reached);
+            assertEquals(1, ChatMenu.clampPage(2, entries.size() - 1, capacity));
+            assertEquals(0, ChatMenu.clampPage(1, 0, capacity));
+        }
     }
 
     @Test void givenIgnoredList_whenEmpty_thenAddAndBackRemainAvailable() {
@@ -112,6 +177,8 @@ class ChatPanelsTest {
         when(mutes.list(anyLong())).thenReturn(List.of(new MuteStore.Mute(target, "Muted", 0, 0, "Spam", "Moderator")));
         JsonObject doc = render("mutes", "");
         assertTrue(doc.toString().contains("Spam") && doc.toString().contains("Moderator") && doc.toString().contains("until unmuted"));
+        assertNotNull(PanelTesting.find(doc, "close"));
+        assertNotNull(PanelTesting.find(render("mutes", "moderation"), "moderation"));
         assertNotNull(PanelTesting.find(doc, "unmute").get("confirm"));
     }
 
@@ -127,7 +194,8 @@ class ChatPanelsTest {
         UUID id = UUID.randomUUID();
         when(store.get(id)).thenReturn(report(id, true));
         JsonObject doc = render("report", id.toString());
-        assertTrue(PanelTesting.ids(doc).containsAll(List.of("summary", "entries", "note", "status", "case-mute", "case-unmute", "reports")));
+        assertNull(PanelTesting.find(doc, "case-unmute"));
+        assertTrue(PanelTesting.ids(doc).containsAll(List.of("summary", "entries", "note", "status", "case-mute", "reports")));
         assertTrue(doc.toString().contains("Reopen report") && doc.toString().contains("Current chat restriction"));
         deny("mute");
         assertNull(PanelTesting.find(render("report", id.toString()), "case-mute"));
@@ -324,6 +392,85 @@ class ChatPanelsTest {
         deny("mute");
         assertTrue(panels.open(player, "mutes", ""));
         verifyNoInteractions(core);
-        verify(menu, never()).mutesChest(any());
+        verify(menu, never()).mutesChest(any(), anyBoolean(), anyInt());
+    }
+
+    // ---- history screen (1.24.0)
+
+    private void historyOn() {
+        YamlConfiguration on = new YamlConfiguration();
+        on.set("chat-history.enabled", true);
+        try (var in = getClass().getResourceAsStream("/config.yml")) {
+            var yaml = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+            yaml.set("chat-history.enabled", true);
+            settings = new Settings(yaml, Logger.getLogger("ChatPanelsTest"));
+        } catch (java.io.IOException failure) { throw new IllegalStateException(failure); }
+        when(service.settings()).thenReturn(settings);
+        when(plugin.focus(player)).thenReturn(settings.defaultChannel());
+        when(profiles.cached(playerId)).thenReturn(profile);
+        ChatHistory history = new ChatHistory();
+        when(plugin.history()).thenReturn(history);
+    }
+
+    @Test void givenHistoryScreenOff_whenOpenedOrRun_thenItIsRefusedAndTheChatMenuHasNoButton() {
+        when(plugin.off(Settings.Feature.CHAT_HISTORY)).thenReturn(true);
+        assertNull(PanelTesting.find(render("history", ""), "entries"));
+        assertFalse(PanelTesting.ids(render("chat", "")).contains("history"));
+        assertFalse(panels.actions("history").run(player, "history-channel", "global", null).success());
+    }
+
+    @Test void givenHistoryScreenOn_whenRendered_thenLinesChannelButtonsAndTheWriteButtonShow() {
+        historyOn();
+        ChatHistory history = plugin.history();
+        history.add(playerId, new ChatHistory.Entry(1000, "global", "Ann", "hello there", false, false), "trade");
+        history.add(playerId, new ChatHistory.Entry(2000, "global", "Bob", "hey @me", true, false), "trade");
+        history.add(playerId, new ChatHistory.Entry(3000, "local", "Cy", "anyone here", false, false), "trade");
+        assertEquals(1, history.unread(playerId, "local"));
+        JsonObject doc = render("history", "");
+        assertTrue(PanelTesting.ids(doc).containsAll(List.of("entries", "choice-tabs", "history-write")), doc.toString());
+        for (String tab : List.of("Global", "Local", "Private")) assertTrue(doc.toString().contains(tab), "a tab for " + tab + ": " + doc);
+        assertTrue(doc.toString().contains("Cy: anyone here") || doc.toString().contains("Bob: "), "lines of the opened channel show: " + doc);
+        assertTrue(PanelTesting.ids(render("chat", "")).contains("history"), "the chat menu links to the screen");
+        assertEquals(0, history.unread(playerId, settings.defaultChannel().id()), "the opened channel is read");
+    }
+
+    @Test void givenChannelButton_whenPressed_thenThatChannelShowsAndCountsClear() {
+        historyOn();
+        ChatHistory history = plugin.history();
+        history.add(playerId, new ChatHistory.Entry(3000, "local", "Cy", "anyone here", false, false), "global");
+        var actions = panels.actions("history");
+        assertTrue(actions.run(player, "history-channel", "local", null).success());
+        JsonObject doc = render("history", "");
+        assertTrue(doc.toString().contains("Cy: anyone here"), doc.toString());
+        assertEquals(0, history.unread(playerId, "local"));
+        assertFalse(actions.run(player, "history-channel", "no-such-channel", null).success(), "unknown ids are stale");
+        assertFalse(actions.run(player, "history-channel", "party", null).success(), "group channels need membership");
+    }
+
+    @Test void givenWriteButton_whenPressed_thenTheTextInputOpensForTheChosenChannelAndPrivateTab() {
+        historyOn();
+        var actions = panels.actions("history");
+        assertTrue(actions.run(player, "history-write", "local", null).success());
+        verify(menu).sendOnce(eq(player), eq(settings.channel("local")), any(Runnable.class));
+        var messages = plugin.messages();
+        UUID partner = UUID.randomUUID();
+        when(messages.partner(playerId)).thenReturn(partner);
+        assertTrue(actions.run(player, "history-write", ChatHistory.PM, null).success());
+        verify(menu).replyDialog(player, partner);
+        when(messages.partner(playerId)).thenReturn(null);
+        assertTrue(actions.run(player, "history-write", ChatHistory.PM, null).success());
+        verify(menu).messageDialog(player, "");
+        deny("channel.staff");
+        assertFalse(actions.run(player, "history-write", "staff", null).success(), "a channel the player cannot read is not offered");
+    }
+
+    @Test void givenHistoryScreenWithoutCore_whenFallbackRuns_thenNothingExtraHappens() {
+        historyOn();
+        Map<String, PanelSpec> specs = new HashMap<>();
+        doAnswer(call -> { specs.put(call.getArgument(0), call.getArgument(1)); return null; }).when(core).register(anyString(), any());
+        panels.register();
+        specs.get("history").fallback().accept(player);
+        verifyNoInteractions(menu);
+        verify(player, never()).sendMessage(any(net.kyori.adventure.text.Component.class));
     }
 }

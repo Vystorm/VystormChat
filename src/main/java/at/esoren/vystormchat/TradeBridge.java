@@ -41,6 +41,6 @@ final class TradeBridge implements Listener {
     }
 
     static void register(ChatPlugin plugin) {
-        Bukkit.getPluginManager().registerEvents(new TradeBridge(plugin), plugin);
+        Bukkit.getPluginManager().registerEvents(new TradeBridge(plugin), plugin.owner());
     }
 }

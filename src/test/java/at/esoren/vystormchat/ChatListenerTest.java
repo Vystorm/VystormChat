@@ -3,6 +3,7 @@ package at.esoren.vystormchat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.*;
 
 import io.papermc.paper.chat.ChatRenderer;
 import io.papermc.paper.event.player.AsyncChatEvent;
@@ -58,6 +59,44 @@ class ChatListenerTest {
         PaperChatListener.failClosed(event, () -> {}, failure -> { throw new AssertionError("no failure expected"); });
         assertFalse(event.isCancelled());
         assertEquals(2, event.viewers().size());
+    }
+
+    @Test
+    void laterCancellationRollsBackAndFinalViewerSetControlsSideEffects() {
+        var plugin = mock(ChatPlugin.class, RETURNS_DEEP_STUBS);
+        var service = mock(ChatService.class);
+        var sender = mock(Player.class);
+        var other = mock(Player.class);
+        var senderId = java.util.UUID.randomUUID();
+        var otherId = java.util.UUID.randomUUID();
+        when(sender.getUniqueId()).thenReturn(senderId);
+        when(other.getUniqueId()).thenReturn(otherId);
+        var settings = new Settings(YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml")), Logger.getAnonymousLogger());
+        var channel = settings.defaultChannel();
+        when(plugin.service()).thenReturn(service);
+        when(service.settings()).thenReturn(settings);
+        when(plugin.focus(sender)).thenReturn(channel);
+        // Use the real reach map and restriction logic; only native rendering needs a platform.
+        var delivery = spy(new Delivery(service, sender, null, channel, "hi", "hi", Set.of(), false,
+                Showcase.Snapshot.NONE, List.of(), java.util.Map.of(senderId, Visibility.Reach.NORMAL, otherId, Visibility.Reach.NORMAL)));
+        doReturn(Component.text("hi")).when(delivery).body("en", null);
+        Runnable refund = mock(Runnable.class);
+        delivery.failed = refund;
+        when(service.prepare(eq(sender), eq(channel),
+                anyString(), eq(ChatService.Source.CHAT), anyCollection()))
+                .thenReturn(new ChatService.Deliver(delivery));
+        var adapter = new PaperChatListener(plugin);
+        var cancelled = event(sender, other);
+        adapter.onChat(cancelled);
+        verify(service, never()).after(any());
+        cancelled.setCancelled(true);
+        adapter.finished(cancelled);
+        verify(refund).run();
+        var accepted = event(sender, other);
+        adapter.onChat(accepted);
+        accepted.viewers().remove(other);
+        adapter.finished(accepted);
+        verify(service).after(argThat(d -> d.reach.keySet().equals(Set.of(senderId))));
     }
 
     @Test

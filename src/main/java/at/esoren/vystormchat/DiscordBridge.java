@@ -49,7 +49,7 @@ final class DiscordBridge {
         int onlinePlayers();
         int maxPlayers();
         /** Server thread: shows a Discord line to everyone who reads the channel, console and chat log. */
-        void show(Channel channel, Component line, String logLine);
+        void show(Line source, Component line, String logLine);
     }
 
     enum TokenSource { ENVIRONMENT, FILE, CONFIG, NONE }
@@ -90,6 +90,8 @@ final class DiscordBridge {
         spam.configure(settings.spam);
         rest.cap(settings.discord.queueSize);
         rest.reset();
+        if (settings.active(Settings.Feature.DISCORD)) readToken(settings);
+        updateRoutes(settings);
         Logger log = host.log();
         for (Settings.Feature feature : Settings.Feature.values()) {
             if (!feature.name().startsWith("DISCORD") || !settings.enabled(feature)) continue;
@@ -108,7 +110,6 @@ final class DiscordBridge {
             log.warning("DiscordSRV is installed too. Channels in relay.only-channels reach DiscordSRV and Vystorm Chat's own bridge, so a channel "
                     + "bridged by both posts twice. Bridge each channel in only one of them.");
         }
-        readToken(settings);
         if (!settings.active(Settings.Feature.DISCORD_BOT)) { stopGateway(); return; }
         if (token.isEmpty()) {
             stopGateway();
@@ -193,6 +194,37 @@ final class DiscordBridge {
         }
     }
 
+    private void updateRoutes(Settings s) {
+        Map<String, URI> destinations = new HashMap<>();
+        if (s.active(Settings.Feature.DISCORD)) {
+            for (Channel channel : s.channels.values()) {
+                var link = bridged(s, channel);
+                if (link == null) continue;
+                if (link.hasWebhook()) destinations.put("webhook of channel " + channel.id(), URI.create(link.webhook()));
+                else if (botOn(s) && link.hasDiscordId()) destinations.put("bot channel of channel " + channel.id(),
+                        URI.create(api + "/channels/" + link.discordId() + "/messages"));
+            }
+            if (s.active(Settings.Feature.DISCORD_REPORTS) && !s.discord.reportsWebhook.isEmpty())
+                destinations.put("webhook of reports webhook", URI.create(s.discord.reportsWebhook));
+            for (var feature : Settings.Feature.values()) if (feature.path.startsWith("discord.events.") && s.active(feature)) {
+                var job = eventJob(s, "");
+                if (job != null) destinations.put(feature.path, job.uri());
+            }
+        }
+        rest.routes(job -> job.uri().equals(destinations.get(job.label())));
+    }
+
+    String outboundRoute(Channel channel) {
+        Settings s = settings;
+        if (s == null || !s.active(Settings.Feature.DISCORD)) return null;
+        var link = bridged(s, channel);
+        if (link == null || (!link.hasWebhook() && !(link.hasDiscordId() && botOn(s)))) return null;
+        String destination = link.hasWebhook() ? link.webhook() : link.discordId();
+        return UUID.nameUUIDFromBytes(destination.getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+    }
+
+    boolean outbound(Channel channel) { return outboundRoute(channel) != null; }
+
     private boolean botOn(Settings s) { return s.active(Settings.Feature.DISCORD_BOT) && !token.isEmpty(); }
 
     /** A server event line ({@code key} in the language files) if its switch is on. */
@@ -201,7 +233,7 @@ final class DiscordBridge {
         if (s == null || !s.active(feature)) return;
         String content = DiscordText.cut(DiscordText.neutralise(host.text(key, placeholders), false), DiscordText.MAX_CONTENT);
         DiscordRest.Job job = eventJob(s, content);
-        if (job != null) rest.submit(job);
+        if (job != null) rest.submit(new DiscordRest.Job(job.route(), feature.path, job.uri(), job.bot(), job.body(), 0));
     }
 
     private DiscordRest.Job eventJob(Settings s, String content) {
@@ -283,7 +315,7 @@ final class DiscordBridge {
         if (line == null) return;
         Component rendered = render(s, line);
         String log = "[Discord] " + line.name() + ": " + line.text();
-        host.main(() -> host.show(line.channel(), rendered, log));
+        host.main(() -> { if (settings == s) host.show(line, rendered, log); });
     }
 
     /**
@@ -448,6 +480,8 @@ final class DiscordBridge {
         DiscordGateway current = gateway;
         String bot = current == null ? (s != null && s.active(Settings.Feature.DISCORD_BOT) && token.isEmpty() ? "no token" : "off") : current.state().name().toLowerCase(Locale.ROOT);
         String error = current != null && !current.lastError().isEmpty() ? current.lastError() : !rest.lastError().isEmpty() ? rest.lastError() : lastWarning;
+        String stopped = rest.stoppedRoutes();
+        if (!stopped.isEmpty()) error = "Stopped: " + stopped + ". " + error;
         return new Status(String.join(", ", webhooks), bot, tokenSource, rest.queued(), rest.sent(), rest.dropped(), scrub(error));
     }
 

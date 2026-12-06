@@ -134,7 +134,7 @@ class KeywordAlertsTest {
             when(player.hasPermission("vystormchat.keywords")).thenReturn(true);
             Profile profile = new Profile(id);
             profile.addKeyword("iron", 10);
-            profile.mentionSound(false);
+            profile.keywordSound(false);
             when(profiles.cached(id)).thenReturn(profile);
         }
         when(sender.getName()).thenReturn("Seller");

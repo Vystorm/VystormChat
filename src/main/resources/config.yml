@@ -6,12 +6,12 @@
 # Texts players read (hover card, buttons, errors) are in the seven files in lang/ (en, de, fr, it, pt_br, ru, zh_cn).
 
 # Every feature has an on/off switch (all on by default). They are listed in Vystorm Core's /vadmin features and
-# apply at once without a restart, except tutorial.enabled. A switched-off feature does nothing, its commands answer
+# apply at once without a restart, including tutorial.enabled. A switched-off feature does nothing, its commands answer
 # "This feature is switched off on this server." and its placeholders are empty. Profiles, mutes, reports, logs and
 # announcements stay saved and are used again when the switch is turned back on.
 
 # The whole plugin. Off: Vystorm Chat leaves the server chat alone (no channels, formats, filters or mutes), and every
-# command of it except /vchat reload is switched off. /msg and its aliases then go to the vanilla /msg (at once, no
+# command of it except /vchat reload is switched off. Its registered message shortcuts then go to vanilla /msg (at once, no
 # restart); /reply has no vanilla counterpart and answers the off message.
 chat:
   enabled: true
@@ -25,6 +25,8 @@ quick-prefixes:
 
 # Prices per message (cost below). Off: every channel is free.
 paid-channels:
+  # Keep existing servers free when Vault is missing. Set false to suspend paid channels.
+  free-without-economy: true
   enabled: true
 
 # Players hide channels and join opt-in ones (menu, /vsettings, /channel join|leave). Off: everybody hears the channels
@@ -70,7 +72,8 @@ chat-menu:
 #   display-name: name in menus and messages
 #   tag: short tag for <channel> in the format
 #   color: colour of the message text (name like white or #ffaa00)
-#   scope: who hears it: global, world, local (radius), region (Core region), party, city, faction
+#   scope: who hears it: global, world, local (radius), region (Core region), party, city, faction, network (every
+#          server of the Vystorm Core network, see network-chat below)
 #   format: the line (see the placeholders above)
 #   quick-prefix: a message starting with this goes here without switching (empty = none)
 #   aliases: own commands for this channel, e.g. [g] gives /g MESSAGE (and /g alone switches to it)
@@ -160,7 +163,7 @@ channels:
     color: "#ffe0a0"
     scope: global
     format: "<channel> <name><dark_gray>:</dark_gray> <message>"
-    quick-prefix: "$"
+    quick-prefix: "$ "
     aliases: [tc]
     read-permission: "vystorm_core.chat.trade.receive"
     write-permission: "vystorm_core.chat.trade.send"
@@ -318,7 +321,7 @@ mentions:
   # Highlight @Name (and plain names) and ping the mentioned player.
   enabled: true
   # Also a plain name without @ (at least 3 letters) counts as mention.
-  plain-names: true
+  plain-names: false
   # Short note in the action bar of the mentioned player.
   action-bar: true
   # How mentions look for everyone else and for the mentioned player (<mention> = the written name).
@@ -401,6 +404,16 @@ moderation:
     replacement: "*"
     # Whole words in any case; also found with spaces or dots between letters and with look-alikes (0 = o, 3 = e ...).
     words: [fuck, shit, bitch, asshole, cunt, nigger, faggot, wichser, hurensohn, fotze, schlampe, missgeburt]
+    # Optional language lists, added to your own words above, for example [fr, it].
+    languages: []
+    lists:
+      en: [fuck, shit, asshole]
+      de: [wichser, hurensohn, fotze]
+      fr: [connard, salope, merde]
+      it: [stronzo, coglione, vaffanculo]
+      pt_br: [caralho, porra, babaca]
+      ru: [мудак, ублюдок, говно]
+      zh_cn: [混蛋, 王八蛋, 傻逼]
     # Regular expressions for anything else (advanced).
     regex: []
   # Tell staff (vystormchat.notify) about blocked messages.
@@ -421,7 +434,7 @@ reports:
   enabled: true
 
 private-messages:
-  # /msg, /reply, the reply lock and the message buttons in the menus. Off: nobody can send private messages.
+  # /vchat msg, /reply, the reply lock and the message buttons in the menus. Off: nobody can send private messages.
   enabled: true
   # Line for the sender, the receiver and staff with /socialspy. <name> = the other player, <message> = the text.
   format-to: "<gray>[<white>me</white> <dark_gray>→</dark_gray> <name>]</gray> <white><message>"
@@ -438,6 +451,7 @@ ignore:
   enabled: true
 
 log:
+  private-messages: false
   # Write chat, private messages and moderation to plugins/VystormChat/logs/chat-DATE.log.
   enabled: true
   # Start a new file when one is bigger than this (megabytes).
@@ -456,7 +470,7 @@ keyword-alerts:
 
 # Announcement planner: /vchat announcements (permission vystormchat.announce) opens a dialog to add, edit, pause,
 # send and delete timed broadcasts: a text (MiniMessage or & codes), an interval in minutes and optionally one world.
-# Stored in announcements.yml. A restart starts every timer anew.
+# Stored in announcements.yml. Broadcast times survive restarts.
 announcements:
   enabled: true
 
@@ -467,7 +481,7 @@ announcements:
 rankings:
   enabled: true
 
-# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials). Needs a server restart to apply.
+# Tutorial in the Vystorm Core main menu (/vmenu -> Tutorials). Applies on reload.
 tutorial:
   enabled: true
 
@@ -560,3 +574,113 @@ discord:
     # Player reports (/vchat report) are also posted to this webhook, for example a staff channel.
     enabled: false
     webhook: ""
+
+# Tab list (the player list under Tab). Off until you switch it on. Applies on /vchat reload.
+tablist:
+  # The module. Everything below needs this switch.
+  enabled: false
+  # Redraw every this many ticks (10-600). Changes of players, servers and worlds are drawn within half a second.
+  update-ticks: 20
+  # Name of this server in the list and in <server>. Empty: the name the network gives it, else the server software's name.
+  server-name: ""
+  # Order inside a section, first key first: rank (see rank-order), name, ping, world. The name always decides last.
+  sort: [rank, name]
+  # Groups from top to bottom (the group names of your permission plugin); unlisted groups follow, then by name.
+  rank-order: []
+  # Name colour per group for <group_color> in the name format: a colour name or #rrggbb.
+  group-colors: {}
+  # Sections: server, world or both (server first). Empty: one list. Section rows need Minecraft 1.21.2 or newer.
+  group-by: [server]
+  # Worlds that are not listed at all.
+  hide-worlds: []
+  header:
+    # Header and footer with <server> <online> <max> <network_online> <servers> <world> <world_online> <player> <ping>
+    # <tps> <network_list> and %PlaceholderAPI% tokens, one MiniMessage line per entry. Empty: the translated default.
+    enabled: true
+    lines: []
+  footer:
+    lines: []
+  names:
+    # Name of a player of this server. Tags: <prefix> <suffix> <player> <group> <group_color> <world> <server> <ping>.
+    enabled: true
+    format: "<prefix><group_color><player></group_color><suffix>"
+  network:
+    # Players of the other servers of your Vystorm Core network (Velocity or BungeeCord hub) as entries in the list,
+    # marked with their server, updated live and removed when they leave. Switch it on on every server of the network.
+    enabled: false
+    format: "<dark_gray>[<server>]</dark_gray> <prefix><group_color><player></group_color><suffix>"
+    # Readable names for the proxy's server ids, e.g. {lobby: "Lobby", survival: "Survival"}.
+    server-names: {}
+    # Servers whose players are not listed.
+    hide-servers: []
+    # A server that stays silent this long (5-600 seconds) loses its players in the list.
+    timeout-seconds: 30
+    max-players-per-server: 200
+  sections:
+    # Header rows above each server and world group (when group-by is set). Tags: <server> <world> <count>.
+    enabled: true
+    server: "<gold><bold>» <server></bold> <gray>(<count>)"
+    world: "<aqua>  <world> <gray>(<count>)"
+
+# Chat HUD: the newest chat lines and the channel tabs with unread counts in Vystorm Core's HUD corner window (top right,
+# drawn by Core's resource pack; without the pack nothing extra is shown). The normal chat stays as it is, the server
+# cannot hide its lines. Players switch it off for themselves in /vsettings. Applies on /vchat reload.
+chat-hud:
+  enabled: false
+  # How many of the newest lines the window shows (1 or 2; the window has three rows: tabs and two lines).
+  lines: 2
+  # The window fades this many seconds (2-60) after the last message.
+  fade-seconds: 8
+  # Show the channel tabs with unread counts in the first row.
+  tabs: true
+
+# Chat history screen: every channel's last lines, unread counts, a private messages tab and a Write here button that
+# opens Core's text input. Open it with /vchat ui or from the chat menu.
+chat-history:
+  enabled: false
+  # Lines kept per player over all channels (20-300), in memory only.
+  size: 100
+
+# Chat tabs: a clickable tab line in the chat like in Warframe: All, every channel the player reads (party and city only
+# for members), Discord (when a channel is bridged) and one tab per private conversation (opens by itself on a new
+# private message). Clicking a tab chooses where the next message goes (a private tab writes to that player) and, with
+# the filter, which lines the chat shows (switching replays the tab's last lines). Tabs with unread lines blink (with
+# the Vystorm Core resource pack; without it they stay gold), mentions and private messages stronger. The tab line
+# comes on join, on every tab change and when a new private tab opens, and again only after it scrolled away and
+# something changed, or when a tab starts to blink, at most every refresh-min-seconds. The chat HUD tile shows the same
+# tabs. Lines get the channel icon (click: switch to the channel), the text copies on click, a name opens its private tab.
+chat-tabs:
+  enabled: false
+  # Another tab than All shows only its own lines (plus your own, private messages and mentions); the rest waits as unread.
+  filter: true
+  # Private messages and mentions of you are shown whatever tab is selected.
+  always-show-private: true
+  # Lines of the tab shown again when you switch to it (0-30).
+  replay-lines: 8
+  # Private conversation tabs at the same time (1-8); the oldest read one closes first.
+  private-tabs: 3
+  # Send the tab line again after this many new chat lines (1-100) when something changed ...
+  refresh-after-lines: 8
+  # ... but never more often than every this many seconds (5-600).
+  refresh-min-seconds: 20
+  # Channel the All tab writes to (empty = default-channel).
+  all-writes-to: ""
+  # Unread tabs blink (needs the Vystorm Core resource pack with the chat blink shader; otherwise gold / orange).
+  blink: true
+  # Channel icon in front of every chat line.
+  line-icons: true
+  # Click on the text copies it; click on a name opens the private tab of that player.
+  line-actions: true
+  # Icons: channel id (or all, discord, private) -> one or two symbols. Unlisted channels get one by their scope.
+  icons:
+    all: "≡"
+    discord: "✆"
+    private: "✉"
+
+# Network chat: channels with scope network reach every server of the network through Vystorm Core's network hub
+# (Core on the Velocity, BungeeCord or Waterfall proxy and on every server, see Core's docs/NETWORK.md). Without such a
+# channel a built-in channel "network" is added. Each server needs a channel with the same id. Off: nothing is relayed.
+network-chat:
+  enabled: false
+  # How lines from other servers look: <channel>, <channel_name>, <server>, <name>, <message>.
+  format: "<channel> <dark_gray>[<server>]</dark_gray> <name><dark_gray>:</dark_gray> <message>"

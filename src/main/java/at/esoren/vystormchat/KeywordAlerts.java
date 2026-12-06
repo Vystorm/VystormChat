@@ -47,14 +47,20 @@ final class KeywordAlerts {
             for (UUID id : listeners) {
                 Player player = Bukkit.getPlayer(id);
                 Profile profile = plugin.profiles().cached(id);
-                if (player == null || profile == null || !player.hasPermission("vystormchat.keywords")
-                        || !profile.keywordAlerts() || delivery.mentions(id)) continue;
-                String keyword = match(delivery.plain, profile.keywords(), current.keywordLimit);
-                if (keyword == null || !claim(id, System.currentTimeMillis(), current.keywordCooldownMillis)) continue;
-                plugin.lang().actionBar(player, "keyword-hit", "keyword", keyword,
-                        "player", delivery.sender.getName(), "channel", delivery.channel.displayName());
-                if (profile.mentionSound()) ChatService.play(plugin.core().compat().platform(), player, current.mentionSound, current.mentionVolume, current.mentionPitch);
+                if (!delivery.mentions(id)) notify(plugin, player, profile, delivery.plain, delivery.sender.getName(), delivery.channel);
             }
         });
+    }
+
+    void notify(ChatPlugin plugin, Player player, Profile profile, String text, String sender, Channel channel) {
+        Settings current = plugin.service().settings();
+        if (!current.keywordsEnabled) return;
+        if (player == null || profile == null || !player.hasPermission("vystormchat.keywords")
+                || !profile.keywordAlerts()) return;
+        String keyword = match(text, profile.keywords(), current.keywordLimit);
+        if (keyword == null || !claim(player.getUniqueId(), System.currentTimeMillis(), current.keywordCooldownMillis)) return;
+        plugin.lang().actionBar(player, "keyword-hit", "keyword", keyword,
+                "player", sender, "channel", channel.displayName());
+        if (profile.keywordSound()) ChatService.play(plugin.core().compat().platform(), player, current.mentionSound, current.mentionVolume, current.mentionPitch);
     }
 }

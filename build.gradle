@@ -1,6 +1,6 @@
 plugins { id 'java' }
 group = 'at.esoren'
-version = '1.21.0'
+version = '1.25.0'
 repositories {
     mavenCentral()
     maven { url = 'https://repo.papermc.io/repository/maven-public/' }
@@ -44,11 +44,21 @@ tasks.register('test1206', Test) {
             configurations.testRuntimeClasspath.filter {
                 !it.name.startsWith('paper-api-') && !it.name.startsWith('adventure-')
             }
-    include '**/CompatibilityTest.class'
+    include '**/CompatibilityTest.class', '**/LiteModeTest.class'
     systemProperty 'chat.test.legacy', 'true'
     useJUnitPlatform()
 }
-check { dependsOn tasks.named('compat1206'), tasks.named('test1206') }
+tasks.register('testLite', Test) {
+    description = 'Starts Lite chat with the Core jar removed from the runtime classpath.'
+    dependsOn testClasses
+    testClassesDirs = sourceSets.test.output.classesDirs
+    def coreJar = files(providers.gradleProperty('vystormCoreJar').getOrElse('libs/Vystorm_Core.jar'))
+    classpath = sourceSets.test.output + sourceSets.main.output + (configurations.testRuntimeClasspath - coreJar)
+    include '**/LiteModeTest.class'
+    systemProperty 'chat.test.noCore', 'true'
+    useJUnitPlatform()
+}
+check { dependsOn tasks.named('testLite'), tasks.named('compat1206'), tasks.named('test1206') }
 test { useJUnitPlatform() }
 processResources { inputs.property('version', project.version); filesMatching('plugin.yml') { expand(version: project.version) } }
 jar { archiveFileName = "VystormChat-${project.version}.jar"; from('LICENSE'); from('PROVENANCE.md') }

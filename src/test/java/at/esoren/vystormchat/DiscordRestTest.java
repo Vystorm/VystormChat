@@ -126,10 +126,24 @@ class DiscordRestTest {
         assertFalse(rest.submit(webhook("global", "two")), "a dead route takes nothing");
         assertEquals(1, server.requests.size());
         assertTrue(rest.dead("webhook:global"));
+        assertEquals(2, rest.dropped());
         assertTrue(log.all().contains("webhook of channel global answered 404"), log.all());
         rest.reset();
         assertTrue(rest.submit(webhook("global", "after reload")));
         assertEquals(2, server.requests.size());
+    }
+
+    @Test void changingRoutesDiscardsOnlyInvalidWaitingJobs() {
+        park = true;
+        DiscordRest rest = rest(10);
+        rest.submit(webhook("global", "removed"));
+        rest.submit(webhook("trade", "keep"));
+        rest.routes(job -> job.route().equals("webhook:trade"));
+        assertEquals(1, rest.queued());
+        assertEquals(1, rest.dropped());
+        assertFalse(rest.submit(webhook("global", "late")));
+        rest.drain();
+        assertEquals(1, server.requests.size());
     }
 
     @Test void givenAFullQueue_whenMoreMessagesCome_thenTheyAreDroppedAndTheLogSaysHowMany() {

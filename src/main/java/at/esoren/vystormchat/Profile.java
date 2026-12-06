@@ -56,6 +56,18 @@ final class Profile {
 
     void focus(String channel) { focus = channel == null ? "" : channel; dirty = true; }
 
+    private volatile boolean keywordSound = true;
+    boolean keywordSound() { return keywordSound; }
+    void keywordSound(boolean value) { keywordSound = value; dirty = true; }
+
+    private volatile boolean hud = true;
+    boolean hud() { return hud; }
+    void hud(boolean value) { hud = value; dirty = true; }
+
+    private volatile boolean mentionBar = true;
+    boolean mentionBar() { return mentionBar; }
+    void mentionBar(boolean value) { mentionBar = value; dirty = true; }
+
     boolean mentionSound() { return mentionSound; }
 
     void mentionSound(boolean value) { mentionSound = value; dirty = true; }
@@ -88,7 +100,24 @@ final class Profile {
         dirty = true;
     }
 
-    boolean ignores(UUID other) { return ignored.contains(other); }
+    private final java.util.Map<String, String> disclosedRoutes = new java.util.concurrent.ConcurrentHashMap<>();
+
+    boolean firstDiscordPost(String channel, String destination) {
+        if (destination.equals(disclosedRoutes.put(channel, destination))) return false;
+        markDirty();
+        return true;
+    }
+
+    boolean recovery;
+    final java.util.Set<String> ignoredDiscord = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    boolean ignores(UUID other) { return recovery || ignored.contains(other); }
+
+    boolean setIgnore(UUID other, boolean ignore) {
+        boolean changed = ignore ? ignored.add(other) : ignored.remove(other);
+        if (changed) dirty = true;
+        return changed;
+    }
 
     /** Toggles ignoring; returns the new state. */
     boolean toggleIgnore(UUID other) {
@@ -112,9 +141,14 @@ final class Profile {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.set("version", 1);
         yaml.set("focus", focus);
+        disclosedRoutes.forEach((channel, route) -> yaml.set("discord-notices." + channel, route));
         yaml.set("left", sorted(left));
         yaml.set("joined", sorted(joined));
         yaml.set("ignored", ignored.stream().map(UUID::toString).sorted().toList());
+        yaml.set("keyword-sound", keywordSound);
+        yaml.set("mention-bar", mentionBar);
+        yaml.set("chat-hud", hud);
+        yaml.set("ignored-discord", java.util.List.copyOf(ignoredDiscord));
         yaml.set("mention-sound", mentionSound);
         yaml.set("message-sound", messageSound);
         yaml.set("timestamps", timestamps);
@@ -136,13 +170,22 @@ final class Profile {
         YamlConfiguration yaml = new YamlConfiguration();
         yaml.loadFromString(text);
         Profile profile = new Profile(id);
+        var notices = yaml.getConfigurationSection("discord-notices");
+        if (notices != null) for (String channel : notices.getKeys(false)) {
+            String route = notices.getString(channel);
+            if (channel.matches(Channel.ID_PATTERN) && route != null) profile.disclosedRoutes.put(channel, route);
+        }
         profile.focus = yaml.getString("focus", "").toLowerCase(Locale.ROOT);
         for (String channel : yaml.getStringList("left")) profile.left.add(channel.toLowerCase(Locale.ROOT));
         for (String channel : yaml.getStringList("joined")) profile.joined.add(channel.toLowerCase(Locale.ROOT));
         for (String other : yaml.getStringList("ignored")) {
             try { profile.ignored.add(UUID.fromString(other.trim())); } catch (IllegalArgumentException skipped) { /* broken entry */ }
         }
+        profile.ignoredDiscord.addAll(yaml.getStringList("ignored-discord"));
         profile.mentionSound = yaml.getBoolean("mention-sound", true);
+        profile.keywordSound = yaml.getBoolean("keyword-sound", profile.mentionSound);
+        profile.mentionBar = yaml.getBoolean("mention-bar", true);
+        profile.hud = yaml.getBoolean("chat-hud", true);
         profile.messageSound = yaml.getBoolean("message-sound", true);
         profile.timestamps = yaml.getBoolean("timestamps", false);
         profile.allowMessages = yaml.getBoolean("allow-messages", true);

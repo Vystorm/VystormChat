@@ -84,7 +84,9 @@ class StorageTest {
         try (Stream<Path> files = Files.list(folder)) {
             assertTrue(files.anyMatch(file -> file.getFileName().toString().startsWith(ID + ".yml.corrupt-")));
         }
-        assertFalse(Files.exists(folder.resolve(ID + ".yml")));
+        assertTrue(Files.exists(folder.resolve(ID + ".yml")));
+        assertFalse(profile.allowMessages());
+        assertTrue(profile.ignores(UUID.randomUUID()));
         store.close();
     }
 
@@ -164,7 +166,56 @@ class StorageTest {
             assertTrue(files.anyMatch(path -> path.getFileName().toString().startsWith("mutes.yml.corrupt-")));
         }
         store.mute(new MuteStore.Mute(UUID.randomUUID(), "New", System.currentTimeMillis(), 0, "", ""));
-        assertFalse(Files.exists(file), "a broken mutes.yml is never replaced until the next restart");
+        assertEquals("mutes: [ : broken", Files.readString(file));
+        assertTrue(store.unavailable());
+        Files.writeString(file, "mutes: {}");
+        store.reloadIfRepaired();
+        assertFalse(store.unavailable());
+        assertTrue(store.changeDurably(ID, new MuteStore.Mute(ID, "New", 1, 0, "reason", "mod")));
+    }
+
+    @Test void ordinaryModerationIsDurableBeforeTheFirstCaseExists() {
+        var file = folder.resolve("mutes.yml");
+        var files = Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT;
+        var store = new MuteStore(file, LOG, Runnable::run, files);
+        long now = System.currentTimeMillis();
+        var action = new ReportStore.Entry(now, UUID.randomUUID(), "outcome", "Mod /mute permanent");
+        assertTrue(store.changeDurably(ID, new MuteStore.Mute(ID, "Target", now, 0, "spam", "Mod"), action));
+        var reloaded = new MuteStore(file, LOG, Runnable::run, files);
+        reloaded.load();
+        var report = new ReportStore.Report(UUID.randomUUID(), UUID.randomUUID(), "Reporter", ID, "Target", "message", now + 1, false, List.of());
+        assertEquals(List.of(action), reloaded.timeline(report));
+    }
+
+    @Test void deferredExemptionSurvivesRestart() {
+        Path file = folder.resolve("mutes.yml");
+        var files = Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface.DEFAULT;
+        MuteStore store = new MuteStore(file, LOG, Runnable::run, files);
+        store.changeDurably(ID, new MuteStore.Mute(ID, "Target", 1, 0, "reason", "Mod", true));
+        MuteStore loaded = new MuteStore(file, LOG, Runnable::run, files);
+        loaded.load();
+        var target = org.mockito.Mockito.mock(org.bukkit.entity.Player.class);
+        org.mockito.Mockito.when(target.getUniqueId()).thenReturn(ID);
+        assertNotNull(loaded.active(target, 10));
+        org.mockito.Mockito.when(target.hasPermission("vystormchat.mute.exempt")).thenReturn(true);
+        assertNull(loaded.active(target, 10));
+    }
+
+    @Test
+    void preferencesAndDiscordIgnoresSurviveRestart() throws Exception {
+        Profile old = Profile.fromYaml(ID, "mention-sound: false");
+        assertFalse(old.keywordSound());
+        old.keywordSound(true);
+        old.mentionBar(false);
+        old.ignoredDiscord.add("123456789");
+        assertTrue(old.firstDiscordPost("global", "destination-1"));
+        Profile restored = Profile.fromYaml(ID, old.toYaml());
+        assertTrue(restored.keywordSound());
+        assertFalse(restored.mentionSound());
+        assertFalse(restored.mentionBar());
+        assertTrue(restored.ignoredDiscord.contains("123456789"));
+        assertFalse(restored.firstDiscordPost("global", "destination-1"));
+        assertTrue(restored.firstDiscordPost("global", "destination-2"));
     }
 
     @Test

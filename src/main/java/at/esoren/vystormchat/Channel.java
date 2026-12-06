@@ -25,7 +25,9 @@ record Channel(String id, String displayName, String tag, String color, Scope sc
 
     /** Who receives a message. */
     enum Scope {
-        GLOBAL, WORLD, LOCAL, REGION, PARTY, CITY, FACTION;
+        GLOBAL, WORLD, LOCAL, REGION, PARTY, CITY, FACTION,
+        /** Every server of the Core network (1.25.0): here like global, and relayed to the other servers. */
+        NETWORK;
 
         static Scope parse(String text) {
             if (text == null) return null;
@@ -50,6 +52,22 @@ record Channel(String id, String displayName, String tag, String color, Scope sc
                 leavable, autoJoin, spy, worlds, radius, regionKinds, clientTab, "", icon, coreTrade);
     }
 
+    String label(Vystorm.vystorm_core.lang.Lang lang, String language) {
+        if (!Set.of("global", "local", "world", "trade", "staff", "party", "city", "faction").contains(id)
+                || !displayName.equals(Character.toUpperCase(id.charAt(0)) + id.substring(1))) return displayName;
+        String translated = lang.plain(language, "channel-label-" + id);
+        return translated == null || translated.isBlank() ? displayName : translated;
+    }
+
+    String localizedTag() {
+        return switch (tag) {
+            case "<gold>[Trade]</gold>" -> id.equals("trade") ? "<gold>[<channel_name>]</gold>" : tag;
+            case "<red>[Staff]</red>" -> id.equals("staff") ? "<red>[<channel_name>]</red>" : tag;
+            case "<light_purple>[Party]</light_purple>" -> id.equals("party") ? "<light_purple>[<channel_name>]</light_purple>" : tag;
+            default -> tag;
+        };
+    }
+
     boolean readable(java.util.function.Predicate<String> permission) { return readPermission.isEmpty() || permission.test(readPermission); }
 
     boolean writable(java.util.function.Predicate<String> permission) { return writePermission.isEmpty() || permission.test(writePermission); }
@@ -68,7 +86,7 @@ record Channel(String id, String displayName, String tag, String color, Scope sc
             if (entry == null || !id.matches(ID_PATTERN)) { warn(log, "Channel '" + key + "' skipped: the name may only use a-z, 0-9, _ and -"); continue; }
             Scope scope = Scope.parse(entry.getString("scope", "global"));
             if (scope == null) { warn(log, "Channel '" + key + "' skipped: unknown scope '" + entry.getString("scope") + "'"); continue; }
-            String prefix = entry.getString("quick-prefix", "").trim();
+            String prefix = entry.getString("quick-prefix", "").stripLeading();
             if (!prefix.isEmpty() && !prefixes.add(prefix)) { warn(log, "Channel '" + key + "': quick prefix '" + prefix + "' is used twice, ignored here"); prefix = ""; }
             List<String> aliases = new ArrayList<>();
             for (String alias : entry.getStringList("aliases")) {
@@ -124,6 +142,26 @@ record Channel(String id, String displayName, String tag, String color, Scope sc
         String rest = text.substring(best.quickPrefix().length()).strip();
         if (rest.isEmpty() || rest.startsWith(best.quickPrefix()) && rest.replace(best.quickPrefix(), "").isBlank()) return null;
         return new Prefixed(best, rest);
+    }
+
+    static String literal(Iterable<Channel> channels, String raw) {
+        if (raw.startsWith("\\")) {
+            String rest = raw.substring(1);
+            for (Channel channel : channels)
+                if (!channel.quickPrefix().isEmpty() && rest.startsWith(channel.quickPrefix().stripTrailing())) return rest;
+        }
+        return raw;
+    }
+
+    /** The focus supplier runs only for ordinary or explicitly escaped text. Permissions are checked on the chosen route. */
+    static Prefixed route(Settings settings, String raw, java.util.function.Supplier<Channel> focus) {
+        if (settings.enabled(Settings.Feature.QUICK_PREFIXES)) {
+            String literal = literal(settings.channels.values(), raw);
+            if (!raw.equals(literal)) return new Prefixed(focus.get(), literal);
+            Prefixed match = quickPrefix(settings.channels.values(), raw);
+            if (match != null) return match;
+        }
+        return new Prefixed(focus.get(), raw);
     }
 
     record Prefixed(Channel channel, String text) {}

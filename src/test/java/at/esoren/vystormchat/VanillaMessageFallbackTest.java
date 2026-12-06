@@ -19,14 +19,18 @@ class VanillaMessageFallbackTest {
 
     private static ChatPlugin plugin(boolean masterOff, String msgOwnerConflict) {
         ChatPlugin plugin = mock(ChatPlugin.class);
+        var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
+        when(plugin.owner()).thenReturn(owner);
         API core = mock(API.class, RETURNS_DEEP_STUBS);
         CommandRegistration msg = mock(CommandRegistration.class);
-        when(msg.plugin()).thenReturn(plugin);
+        when(msg.plugin()).thenReturn(owner);
         when(msg.label()).thenReturn("msg");
+        when(msg.spec()).thenReturn(Commands.specs(null).stream().filter(s -> s.name().equals("msg")).findFirst().orElseThrow());
         when(msg.labelConflict()).thenReturn(msgOwnerConflict);
         CommandRegistration reply = mock(CommandRegistration.class);
-        when(reply.plugin()).thenReturn(plugin);
+        when(reply.plugin()).thenReturn(owner);
         when(reply.label()).thenReturn("reply");
+        when(reply.spec()).thenReturn(Commands.specs(null).stream().filter(s -> s.name().equals("reply")).findFirst().orElseThrow());
         when(core.command().find(anyString())).thenAnswer(call -> {
             String label = call.getArgument(0);
             if (OWN.contains(label)) return Optional.of(msg);

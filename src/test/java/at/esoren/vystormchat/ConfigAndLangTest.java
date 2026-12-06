@@ -46,6 +46,26 @@ class ConfigAndLangTest {
         assertEquals(2, settings.formats.nameFormats().size());
     }
 
+    @Test void privateMessageRetentionIsAnIndependentOptIn() {
+        var config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
+        assertTrue(config.getBoolean("log.enabled"));
+        assertFalse(shipped().active(Settings.Feature.PM_LOG));
+        config.set("log.private-messages", true);
+        assertTrue(new Settings(config, Logger.getAnonymousLogger()).active(Settings.Feature.PM_LOG));
+        config.set("log.enabled", false);
+        assertFalse(new Settings(config, Logger.getAnonymousLogger()).active(Settings.Feature.PM_LOG));
+    }
+
+    @Test void selectingAFilterLanguagePreservesCustomWordsAndOtherLanguages() {
+        YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
+        config.set("moderation.filter.words", List.of("customword"));
+        config.set("moderation.filter.languages", List.of("fr"));
+        var filter = new Settings(config, Logger.getAnonymousLogger()).filter;
+        assertTrue(filter.apply("customword").matched());
+        assertTrue(filter.apply("connard").matched());
+        assertFalse(filter.apply("stronzo").matched());
+    }
+
     @Test
     void everyConfigKeyHasADefaultAndNoOnOffKeys() {
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));

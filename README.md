@@ -2,7 +2,7 @@
 
 **Modern chat channels with menus instead of commands.** Global, local, world, trade, staff, party, city and faction chat out of the box, plus as many own channels as you like. Private messages with reply and ignore, hover cards on every name, `[item]` showcase, mentions with sound, and moderation that actually helps: anti-spam, word and link filter, mutes with reason, slow mode and a rotating chat log. Players never need to remember a command: everything is in the chat menu and in `/vsettings`.
 
-Requires **[Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.65.0 or newer** (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `test1206`, against Paper 1.20.6, plus unit tests of the Bukkit chat adapter that Spigot/CraftBukkit use. Use the Java version your server needs. See COMPATIBILITY.md for the exact validation scope. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
+Lite mode offers global chat and permission-gated `#` staff chat with fixed defaults. Full features, including configured moderation, require **[Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.65.0 or newer** (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `test1206`, against Paper 1.20.6, plus unit tests of the Bukkit chat adapter that Spigot/CraftBukkit use. Use the Java version your server needs. See COMPATIBILITY.md for the exact validation scope. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 
 On servers without native dialogs, Core presents message, ignore and moderation forms as chat prompts. Chest menus and all chat features remain available. Unknown configured channel icons fall back to an oak sign; sounds unavailable on the server cannot play.
 
@@ -19,7 +19,7 @@ On servers without native dialogs, Core presents message, ignore and moderation 
 - Channels from `config.yml`, each with its own format, tag, colour, read and write permission, world list, cooldown, optional price per message (Vault) and client tab.
 - Scopes: `global`, `world`, `local` (radius), `region` (everyone in the same Vystorm Core region: city, estate, arena ...), `party`, `city`, `faction`.
 - Switch the channel you write in with one click in the chat menu, with `/ch CHANNEL`, or with its own command (`/g`, `/l`, `/sc` ...). `/g hello` sends just one message there.
-- Quick prefixes: `!hello` goes to global, `#hello` to staff, `$hello` to trade, without switching.
+- Quick prefixes: `!hello` goes to global, `#hello` to staff, `$ hello` to Trade on new installs. Prefix a shortcut with a backslash to send it literally in the focused channel.
 - Hide channels you do not want to read (menu right-click or `/vsettings`), opt-in channels players join themselves.
 - "Nobody heard you" hint when no one was in range of a local message.
 
@@ -36,13 +36,13 @@ On servers without native dialogs, Core presents message, ignore and moderation 
 - `[item]` shows the item in your hand with its full tooltip, `[inv]` a button that opens a read-only copy of your inventory, `[pos]` clickable coordinates.
 - Emoji codes: `:heart:` `:star:` `:smile:` `:check:` … become ❤ ★ ☺ ✔ in chat and private messages; `/vchat emojis` lists them, `emojis.codes` in `config.yml` sets your own.
 - Clickable links for players with permission and for allowed domains.
-- `@Name` mentions (and plain names): highlighted for the mentioned player, sound and action bar, each player can switch the sound off. `@everyone` and `@here` with permission.
+- `@Name` mentions (bare names when enabled): highlighted for the mentioned player, sound and action bar, each player can switch the sound off. `@everyone` and `@here` with permission.
 - Players format their own messages only with permissions: colours, hex colours, bold/italic/..., magic, gradients, `&` codes. Click, hover and other tags are never parsed.
 
 **Personal keyword alerts**
 - The chat menu has a Keywords page (`/vchat menu`, button "Keywords"): your phrases with a remove button, a text field to add one, a switch to pause or resume the alerts and a test field. Players without the client mod get the same page as a chest, where adding and testing ask for the text in a dialog.
 - The commands do the same: save words or phrases with `/vchat keywords add PHRASE`; list with `/vchat keywords`, remove with `remove PHRASE`, or `pause` / `resume` without losing the list.
-- Case-insensitive literal substring matches in received channel messages show an action-bar hint and use your mention sound setting. Phrases and pause state survive restarts.
+- Case-insensitive literal substring matches in received channel messages show an action-bar hint and use your keyword sound setting. Phrases and pause state survive restarts.
 - Only normal recipients receive alerts: no self messages, spy copies, private messages or channels forwarded to another plugin. A normal mention takes priority. Filters run before matching.
 - Defaults: 10 phrases of 2–48 characters and one alert per recipient every 10 seconds. Lowering the limit activates only the first N saved phrases; the remaining phrases stay saved.
 
@@ -50,7 +50,7 @@ Use `/vchat keywords test TEXT` to privately preview the first matching phrase w
 
 **Private messages**
 - `/vchat replylock` locks your current `/r` partner until logout; repeat to unlock. Incoming messages and messages you send to someone else keep the locked partner. All existing privacy and moderation checks still apply.
-- `/msg`, `/r`, sound for the receiver, click a name to answer.
+- `/vchat msg`, `/r`, sound for the receiver, click a name to answer.
 - `/ignore` with a menu; ignored players disappear from chat and private messages.
 - "Allow private messages" switch in `/vsettings`; vanished players count as offline.
 - `/socialspy` for staff: private messages and spy channels (local, party, city, faction by default).
@@ -59,7 +59,7 @@ Use `/vchat keywords test TEXT` to privately preview the first matching phrase w
 - Anti-spam: same message again, too many messages, shouting (lowered or blocked), "heeeeeeey" shortened.
 - Word filter: whole words in any case, also spaced out ("b a d") and with look-alikes ("b4d"); regular expressions for anything else; censor or block.
 - Link filter for players without permission: links, bare domains and IP addresses are censored or blocked, allowed domains stay.
-- `/mute PLAYER [30m|2h|7d] [reason]`, also for offline players; muted players cannot use `/me`, `/msg`, `/pc`, `/vtrade` ... either. Mutes are checked before party chat.
+- `/mute PLAYER TIME [reason]`, also for offline players; muted players cannot use `/me`, `/msg`, `/pc`, `/vtrade` ... either. Mutes are checked before party chat.
 - `/clearchat`, `/slowmode [seconds|off] [channel]`, staff notes about blocked messages and mutes.
 - Chat log: `logs/chat-DATE.log`, a new file per day and when a file gets big, old files deleted after 30 days.
 - Moderation page in the chat menu: clear chat, slow mode with one click, mute list with unmute, mute dialog.
@@ -89,14 +89,15 @@ With Vystorm Core 0.74.0 or newer and Vystorm Protect, the Plugins section of ea
 | `/channel CHANNEL [message]` | write in a channel (once with a message) |
 | `/channel list`, `join CHANNEL`, `leave CHANNEL` | list, show, hide channels |
 | `/g`, `/l`, `/wc`, `/tc`, `/sc`, `/cityc`, `/fc` | channel commands from the config |
-| `/msg PLAYER MESSAGE` (`/tell`, `/w`, `/m`, `/pm`, `/dm`) | private message; aliases are registered only when not already taken |
+| `/vchat msg PLAYER MESSAGE` (`/msg`, `/tell`, `/w`, `/m`, `/pm`, `/dm`) | private message; aliases are registered only when not already taken |
 | `/r MESSAGE` | answer |
 | `/vchat keywords [add PHRASE \| remove PHRASE \| pause \| resume]` | personal keyword list and alerts |
 | `/vchat replylock` | lock/unlock your reply partner for this session; requires `vystormchat.use` and `vystormchat.msg` |
-| `/ignore [PLAYER \| list]` | ignore or unignore; without a name the ignore menu |
+| `/unignore PLAYER` | stop ignoring a player |
+| `/ignore [PLAYER \| list]` | ignore a player or open the ignore menu |
 | `/socialspy` | social spy on/off |
-| `/mute [PLAYER [time \| perm] [reason]]`, `/unmute PLAYER` | mutes; without a time or with `perm` until unmuted, a mistyped time is rejected; without a name the mute list |
-| `/clearchat` (`/cc`) | clear the chat |
+| `/mute [PLAYER [time \| perm] [reason]]`, `/unmute PLAYER` | mutes; specify a duration or `perm` for a permanent mute; without a name the mute list |
+| `/clearchat` (`/cc`) | confirm before clearing chat; console uses `/clearchat confirm` |
 | `/slowmode [seconds \| off] [CHANNEL]` | slow mode |
 | `/vchat [menu \| help \| mutes \| moderation \| reload]` | menu, help, staff pages, reload |
 | `/vchat discord [status]`, `/vchat discord test CHANNEL` | Discord bridge: bridged channels, bot connection, token source, queue, last error; a test line (`vystormchat.admin`) |
@@ -134,7 +135,7 @@ The trade channel uses Core's `vystorm_core.chat.trade.send` and `.receive` (eve
 
 ## Switches
 
-Every feature has an on/off switch in `config.yml` (all on by default, listed in Vystorm Core's `/vadmin features`, applied without a restart except `tutorial.enabled`): `chat.enabled` (the whole plugin), `quick-prefixes.enabled`, `paid-channels.enabled`, `channel-choice.enabled`, `notify-nobody-heard`, `family-links.enabled`, `client-tabs`, `name-formats.enabled`, `placeholderapi`, `hover-cards.enabled`, `timestamps.enabled`, `showcase.enabled`, `emojis.enabled`, `links.enabled`, `mentions.enabled`, `mentions.plain-names`, `mentions.action-bar`, `player-formatting.enabled`, `keyword-alerts.enabled`, `private-messages.enabled`, `ignore.enabled`, `social-spy.enabled`, `moderation.spam.enabled`, `moderation.filter.enabled`, `moderation.notify-staff`, `mutes.enabled`, `clear-chat.enabled`, `slow-mode.enabled`, `reports.enabled`, `log.enabled`, `console-log`, `announcements.enabled`, `bubbles.enabled`, `chat-menu.enabled`, `relay.enabled`, `rankings.enabled` (the ranking below, 1.19.0), `tutorial.enabled`. A switched-off feature answers "This feature is switched off on this server."; profiles, mutes, reports, logs and announcements stay saved.
+Every feature has an on/off switch in `config.yml` (listed in Vystorm Core's `/vadmin features`, applied on reload): `chat.enabled` (the whole plugin), `quick-prefixes.enabled`, `paid-channels.enabled`, `channel-choice.enabled`, `notify-nobody-heard`, `family-links.enabled`, `client-tabs`, `name-formats.enabled`, `placeholderapi`, `hover-cards.enabled`, `timestamps.enabled`, `showcase.enabled`, `emojis.enabled`, `links.enabled`, `mentions.enabled`, `mentions.plain-names`, `mentions.action-bar`, `player-formatting.enabled`, `keyword-alerts.enabled`, `private-messages.enabled`, `ignore.enabled`, `social-spy.enabled`, `moderation.spam.enabled`, `moderation.filter.enabled`, `moderation.notify-staff`, `mutes.enabled`, `clear-chat.enabled`, `slow-mode.enabled`, `reports.enabled`, `log.enabled`, `log.private-messages`, `console-log`, `announcements.enabled`, `bubbles.enabled`, `chat-menu.enabled`, `relay.enabled`, `rankings.enabled` (the ranking below, 1.19.0), `tutorial.enabled`, and the tab list switches `tablist.enabled` (off until you switch it on), `tablist.header.enabled`, `tablist.names.enabled`, `tablist.network.enabled` (off) and `tablist.sections.enabled`. A switched-off feature answers "This feature is switched off on this server."; profiles, mutes, reports, logs and announcements stay saved.
 
 The Discord switches are off by default and need `discord.enabled`: `discord.enabled`, `discord.user-mentions.enabled`, `discord.events.join.enabled`, `discord.events.leave.enabled`, `discord.events.first-join.enabled`, `discord.events.death.enabled`, `discord.events.advancement.enabled`, `discord.events.server-start.enabled`, `discord.events.server-stop.enabled`, `discord.bot.enabled`, `discord.bot.player-count.enabled` (also needs `discord.bot.enabled`), `discord.invite.enabled`, `discord.reports.enabled` (also needs `reports.enabled`). A switch whose parent is off does nothing; the console names the missing switch at start and reload.
 
@@ -180,7 +181,7 @@ Placeholders, with `<n>` = 1 to 100: `%vystorm_chat_top_messages_<n>_name%`, `%v
 | `keyword-alerts.enabled` | `true` | enable personal alerts |
 | `keyword-alerts.max-keywords` | `10` | active phrases per player, clamped to 1–20 |
 | `keyword-alerts.cooldown-seconds` | `10` | per recipient, 0–3600 seconds |
-| `mentions.*` | on, plain names, sound | highlight formats, sound, volume, pitch, cooldown-seconds |
+| `mentions.*` | on, explicit @names, sound | highlight formats, sound, volume, pitch, cooldown-seconds |
 | `showcase.*` | on | tokens for item, inventory, position |
 | `links.*` | censor | format, without-permission (censor/block), replacement, allowed-domains |
 | `moderation.spam.*` | on | repeat-seconds 30, flood 4 in 5 s, caps 70 % of 8+ letters, max-repeated-characters 4 |
@@ -203,7 +204,7 @@ Data files in `plugins/VystormChat/`: `players/<uuid>.yml` (focus channel, hidde
 
 ## Building
 
-Build with JDK 25 and a Core jar providing the 0.74.0 area-flags API. Plugin and test bytecode targets Java 21. The minimum Core version for running the plugin is 0.65.0.
+Build with JDK 25 and a Core jar providing the 0.74.0 area-flags API. Plugin and test bytecode targets Java 21. The minimum Core version for full mode is 0.65.0.
 
 `check` includes `compat1206` (all main sources compiled against Paper 1.20.6) and `test1206` (compatibility tests using the old runtime API). Supply the local server libraries with `-Ppaper1206Libraries=/path/to/smoke-1206/libraries`; the default is `<home>/source/tools/smoke-1206/libraries`. These checks work offline with cached build dependencies and do not start a server. Newer API adapters are supplied by Core, so this plugin needs no additional source set.
 
@@ -247,9 +248,9 @@ What the bot does: messages in a mapped Discord channel show in the chat channel
 
 Players can use `/vchat report PLAYER REASON` or the chat menu to submit a report. Reports are explicitly unverified allegations and never trigger automatic punishment. Staff with `vystormchat.moderate` can open `/vchat reports` to inspect the reason, add timestamped notes, resolve or reopen cases and browse their history. This feature stores the submitted description; it does not secretly copy private conversations.
 
-Staff who also have `vystormchat.mute` can confirm a timed mute (up to seven days) or unmute through the existing moderation engine. Exemption permissions still apply. History records the request before attempting moderation; the current restriction shows the outcome, so a crash does not falsely imply a completed punishment. Mute changes reach disk before successful moderation feedback is sent.
+Staff who also have `vystormchat.mute` can confirm a timed mute (up to seven days) or unmute through the existing moderation engine. Exemption permissions still apply. The case records the request and its outcome. Recent verified changes to the target’s mute appear alongside case notes. Mute changes reach disk before successful moderation feedback is sent.
 
-Reports and notes are stored atomically in `reports.yml`. A player can have 10 open reports, must wait one minute between submissions and cannot duplicate an open report about the same player. Cases expire after 30 days; cases older than 60 days are pruned on the next submission. Storage is bounded to 1000 cases with 100 history entries each. No new change is applied after a failed save, and corrupt report files are retained read-only. All new messages are available in all seven bundled languages.
+Reports and notes are saved atomically in `reports.yml`. Each reporter can have ten open cases and submit once per minute. A new submission about the same target adds evidence to the open case. Cases expire after 30 days of inactivity and can be reopened. Full history segments and completed cases that leave the live store are preserved under `report-archive/<case-id>/`. After repairing a damaged report or mute file, run `/vchat reload`.
 
 ## License
 

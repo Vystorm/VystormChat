@@ -37,8 +37,8 @@ final class ChatPlaceholders {
 
     static PlaceholderNamespace register(PlaceholderInterface registry, Plugin owner, Source source, UnaryOperator<String> describe) {
         PlaceholderNamespace ns = registry.register(owner, NAMESPACE);
-        value(ns, describe, "channel", Settings.Feature.CHAT, source, (s, id) -> channel(s, source.profile(id)).id());
-        value(ns, describe, "channel_name", Settings.Feature.CHAT, source, (s, id) -> channel(s, source.profile(id)).displayName());
+        value(ns, describe, "channel", Settings.Feature.CHAT, source, (s, id) -> channel(s, source.profile(id)).map(Channel::id).orElse(""));
+        value(ns, describe, "channel_name", Settings.Feature.CHAT, source, (s, id) -> channel(s, source.profile(id)).map(Channel::displayName).orElse(""));
         value(ns, describe, "muted", Settings.Feature.MUTES, source, (s, id) -> source.mute(id, System.currentTimeMillis()) != null);
         value(ns, describe, "mute_remaining", Settings.Feature.MUTES, source, (s, id) -> {
             MuteStore.Mute mute = source.mute(id, System.currentTimeMillis());
@@ -80,9 +80,10 @@ final class ChatPlaceholders {
     }
 
     /** The channel the player writes in, from the stored choice (no permission check, which needs the server thread). */
-    private static Channel channel(Settings settings, Profile profile) {
-        Channel chosen = profile == null ? null : settings.channel(profile.focus());
-        return chosen != null ? chosen : settings.defaultChannel();
+    private static java.util.Optional<Channel> channel(Settings settings, Profile profile) {
+        if (profile == null) return java.util.Optional.of(settings.defaultChannel());
+        Channel chosen = profile.focus().isEmpty() ? settings.defaultChannel() : settings.channel(profile.focus());
+        return java.util.Optional.ofNullable(chosen).filter(channel -> !profile.recovery && ChatService.listens(settings, profile, channel));
     }
 
     private static Object state(Source source, UUID id, java.util.function.Function<PlayerState, String> field) {

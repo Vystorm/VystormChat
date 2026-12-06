@@ -8,10 +8,11 @@ import Vystorm.vystorm_core.lang.Lang;
 import Vystorm.vystorm_core.schedule.TaskGroup;
 import java.time.ZoneId;
 import java.util.ArrayList;
-import java.util.HashSet;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
+import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -33,7 +34,20 @@ import org.bukkit.plugin.java.JavaPlugin;
  * mode, rotating chat log). Built on Vystorm Core: language files, menus, settings, config editor, task groups,
  * atomic files, regions and the trade channel.
  */
-public final class ChatPlugin extends JavaPlugin {
+final class ChatPlugin {
+    private final JavaPlugin owner;
+
+    ChatPlugin(JavaPlugin owner) { this.owner = owner; }
+    JavaPlugin owner() { return owner; }
+    org.bukkit.Server getServer() { return owner.getServer(); }
+    java.util.logging.Logger getLogger() { return owner.getLogger(); }
+    java.io.File getDataFolder() { return owner.getDataFolder(); }
+    private org.bukkit.configuration.file.YamlConfiguration recoveredConfig;
+    org.bukkit.configuration.file.FileConfiguration getConfig() { return recoveredConfig == null ? owner.getConfig() : recoveredConfig; }
+    void reloadConfig() { owner.reloadConfig(); }
+    void saveConfig() { owner.saveConfig(); }
+    boolean isEnabled() { return owner.isEnabled(); }
+
     private static ChatPlugin instance;
 
     /** The Core hub; set first thing in onEnable. */
@@ -55,38 +69,31 @@ public final class ChatPlugin extends JavaPlugin {
     private ChatPanels panels;
     private Reports reports;
     private ExecutorService io;
-    private final Set<String> aliasCommands = new HashSet<>();
+    private final Map<String, Command> aliasCommands = new HashMap<>();
     private volatile boolean enabled;
 
     static ChatPlugin instance() { return instance; }
 
     /** Minimum Vystorm Core: placeholders through api.placeholders(). */
-    static final String MIN_CORE = "0.65.0";
+    static final String MIN_CORE = ChatBootstrap.MIN_CORE;
 
     /** The Core hub, for the classes of this plugin that hold the plugin. */
     API core() { return core; }
 
-    @Override
-    public void onEnable() {
-        if (!CoreApi.atLeast(MIN_CORE)) {
-            getLogger().severe("Vystorm Core " + MIN_CORE + " or newer is required; please update Core first.");
-            getServer().getPluginManager().disablePlugin(this);
-            return;
-        }
+    void onEnable() {
         core = CoreApi.api().orElseThrow();
 
         instance = this;
         if (!core.compat().server().hasDialogs()) getLogger().info("Native dialogs unavailable; chat prompts are used for messages, ignores and moderation.");
-        saveDefaultConfig();
-        lang = core.lang().register(this);
-        registerTutorial();
-        tasks = core.tasks().of(this, "chat");
+        owner.saveDefaultConfig();
+        lang = core.lang().register(owner);
+        tasks = core.tasks().of(owner, "chat");
         io = Executors.newSingleThreadExecutor(runnable -> {
             Thread thread = new Thread(runnable, "VystormChat-io");
             thread.setDaemon(true);
             return thread;
         });
-        hooks = new Hooks(this, core);
+        hooks = new Hooks(owner, core);
         states = new States(hooks, core);
         profiles = new ProfileStore(getDataFolder().toPath().resolve("players"), getLogger(), core.data().files());
         mutes = new MuteStore(getDataFolder().toPath().resolve("mutes.yml"), getLogger(), io, core.data().files());
@@ -100,34 +107,50 @@ public final class ChatPlugin extends JavaPlugin {
         menu = new ChatMenu(this);
         reports = new Reports(this, new ReportStore(getDataFolder().toPath().resolve("reports.yml"), getLogger(), core.data().files()));
         announcements = new Announcements(this, getDataFolder().toPath().resolve("announcements.yml"));
-        DiscordRest.userAgent = "DiscordBot (https://vystorm.net, " + getDescription().getVersion() + ") VystormChat";
+        DiscordRest.userAgent = "DiscordBot (https://vystorm.net, " + owner.getDescription().getVersion() + ") VystormChat";
         discordEvents = new DiscordEvents(this);
         discord = new DiscordBridge(discordEvents, DiscordRest.jdk(java.time.Duration.ofSeconds(10)), DiscordGateway.jdk(),
                 System::currentTimeMillis, null, null);
         load();
+        registerTutorial();
+        restoreSlowMode();
         chatLog.start();
         enabled = true;
 
         var manager = getServer().getPluginManager();
-        manager.registerEvents(new ChatListener(this), this);
+        manager.registerEvents(new ChatListener(this), owner);
         try {
-            Class.forName("io.papermc.paper.event.player.AsyncChatEvent", false, getClassLoader());
-            manager.registerEvents(new PaperChatListener(this), this);
+            Class.forName("io.papermc.paper.event.player.AsyncChatEvent", false, getClass().getClassLoader());
+            PaperChatListener paper = new PaperChatListener(this);
+            paper.observeAcceptance();
+            manager.registerEvents(paper, owner);
         } catch (ClassNotFoundException spigot) {
-            manager.registerEvents(new BukkitChatListener(this), this);
+            manager.registerEvents(new BukkitChatListener(this), owner);
         }
-        manager.registerEvents(new Menu.Clicks(this, core.compat().inventory()), this);
+        manager.registerEvents(new Menu.Clicks(owner, core.compat().inventory()), owner);
         bubbles = new SpeechBubbles(this);
-        manager.registerEvents(bubbles, this);
-        manager.registerEvents(new Showcase.Clicks(core.compat().inventory()), this);
+        manager.registerEvents(bubbles, owner);
+        tabList = new TabList(this, new CoreLink(), () -> { var nms = NmsFakeEntries.create(getLogger()); return nms == null ? FakeEntries.NONE : nms; });
+        manager.registerEvents(tabList, owner);
+        tabList.configure(getConfig().getConfigurationSection("tablist"));
+        tasks.timer(40L, 10L, tabList::tick);
+        history = new ChatHistory();
+        history.size(getConfig().getInt("chat-history.size", 100));
+        hud = new ChatHud(this);
+        hud.configure(getConfig().getConfigurationSection("chat-hud"));
+        tasks.timer(41L, 5L, hud::tick);
+        tabs = new ChatTabs(this);
+        tabs.configure(getConfig().getConfigurationSection("chat-tabs"));
+        tasks.timer(45L, 20L, tabs::tick);
+        network = new ChatNetwork(this, new CoreLink());
+        network.configure(getConfig().getConfigurationSection("network-chat"));
+        network.start();
+        manager.registerEvents(new Showcase.Clicks(core.compat().inventory()), owner);
         TradeBridge.register(this);
         registerCommands();
         registerAliases();
 
-        for (Player player : getServer().getOnlinePlayers()) {
-            profiles.get(player.getUniqueId());
-            states.join(player);
-        }
+        for (Player player : getServer().getOnlinePlayers()) join(player);
         tasks.timer(10L, 10L, () -> states.fast(getServer().getOnlinePlayers()));
         tasks.timer(40L, 100L, () -> states.slow(getServer().getOnlinePlayers()));
         tasks.timer(100L, 100L, profiles::flush);
@@ -142,20 +165,24 @@ public final class ChatPlugin extends JavaPlugin {
         registerSettings();
         registerPlayerMenu();
         registerConfigEditor();
-        declareSwitches(core.settings().config(), this, lang);
+        declareSwitches(core.settings().config(), owner, lang);
         try { registerPlaceholders(core.placeholders()); }
         catch (RuntimeException failure) { getLogger().log(Level.WARNING, "Placeholders not registered", failure); }
         rankingsReady = true;
         applyRankings();
-        getLogger().info("Vystorm Chat " + getDescription().getVersion() + ": " + service.settings().channels.size() + " channels");
+        getLogger().info("Vystorm Chat " + owner.getDescription().getVersion() + ": " + service.settings().channels.size() + " channels");
     }
 
-    @Override
-    public void onDisable() {
+    void onDisable() {
         enabled = false;
         if (panels != null) { panels.close(); panels = null; }
         if (bubbles != null) bubbles.removeAll();
+        if (tabList != null) { tabList.stop(); tabList = null; }
+        if (hud != null) { hud.hideAll(); hud = null; }
+        if (network != null) { network.stop(); network = null; }
+        tabs = null;
         if (discord != null) { discord.close(); discord = null; }
+        if (service != null) service.refundPending();
         if (tasks != null) tasks.close();
         if (profiles != null) profiles.close();
         if (mutes != null) mutes.saveNow();
@@ -168,9 +195,18 @@ public final class ChatPlugin extends JavaPlugin {
         if (showcase != null) showcase.clear();
     }
 
+    void join(Player player) {
+        if (profiles.get(player.getUniqueId()).recovery) lang.send(player, "profile-storage-error");
+        states.join(player);
+        if (tabs != null) tabs.join(player);
+        if (mutes.unavailable() && player.hasPermission("vystormchat.moderate")) lang.send(player, "mute-storage-error");
+    }
+
     /** The YAML error of config.yml found by the last load ("line L, column C: ..."), null when it parsed. */
     private String configProblem;
     private boolean configLoaded;
+    private volatile boolean recoveryRequired;
+    boolean recoveryRequired() { return recoveryRequired; }
 
     String configProblem() { return configProblem; }
 
@@ -183,31 +219,59 @@ public final class ChatPlugin extends JavaPlugin {
         configProblem = YamlCheck.problem(new java.io.File(getDataFolder(), "config.yml"));
         if (configProblem != null) {
             getLogger().severe("config.yml has a YAML error at " + configProblem + ". The file was left unchanged; "
-                    + (configLoaded ? "the last working settings stay in use." : "the default settings are used.") + " Fix it and run /vchat reload.");
+                    + (configLoaded ? "the last working settings stay in use." : "a validated backup is required.") + " Fix it and run /vchat reload.");
             return false;
         }
         reloadConfig();
+        recoveredConfig = null;
         if (Settings.addKeywordDefaults(getConfig())) saveConfig();
         return true;
     }
 
+    org.bukkit.configuration.file.YamlConfiguration recoveryConfig(java.nio.file.Path backup) {
+        var recovered = new org.bukkit.configuration.file.YamlConfiguration();
+        try { recovered.load(backup.toFile()); }
+        catch (Exception unavailable) {
+            getLogger().severe("No working config is available. Chat is held until an administrator repairs config.yml and runs /vchat reload.");
+            recovered = new org.bukkit.configuration.file.YamlConfiguration();
+            for (Settings.Feature feature : Settings.Feature.values()) recovered.set(feature.path, feature == Settings.Feature.CHAT);
+            recoveryRequired = true;
+        }
+        return recovered;
+    }
+
     /** (Re)reads config.yml and the language files. */
     void load() {
-        if (!readConfig() && configLoaded) return; // a broken config.yml on reload: keep the last good settings
+        var backup = getDataFolder().toPath().resolve("config.last-good.yml");
+        boolean valid = readConfig();
+        if (!valid && configLoaded) return;
+        if (valid) recoveryRequired = false;
+        else recoveredConfig = recoveryConfig(backup);
         configLoaded = true;
         if (lang != null) lang.reload();
         flags = ChatFlags.register(this);
         Settings settings = new Settings(getConfig(), getLogger());
         settings.dropMissingForwards(command -> core.compat().platform().getCommandMap().getCommand(command) != null, getLogger());
         hooks.refresh();
+        if (hooks.money() == null && settings.enabled(Settings.Feature.PAID_CHANNELS))
+            for (Channel channel : settings.channels.values()) if (channel.cost() > 0)
+                getLogger().warning("No economy provider for " + channel.id() + ": " +
+                        (settings.enabled(Settings.Feature.FREE_FALLBACK) ? "messages are free." : "paid sends are suspended."));
         states.regions(settings.regionLookup);
         service.configure(settings);
+        if (valid) try { core.data().files().write(backup, getConfig().saveToString().getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+        catch (java.io.IOException failure) { getLogger().warning("Could not save last working config: " + failure.getMessage()); }
         mutes.enabled(settings.mutesEnabled);
         chatLog.configure(settings.logEnabled, settings.logMaxMegabytes, settings.logKeepDays);
         if (discord != null) {
             try { discord.configure(settings); }
             catch (RuntimeException failure) { getLogger().log(Level.WARNING, "Discord bridge not configured", failure); }
         }
+        if (tabList != null) tabList.configure(getConfig().getConfigurationSection("tablist"));
+        if (history != null) history.size(getConfig().getInt("chat-history.size", 100));
+        if (hud != null) hud.configure(getConfig().getConfigurationSection("chat-hud"));
+        if (tabs != null) tabs.configure(getConfig().getConfigurationSection("chat-tabs"));
+        if (network != null) network.configure(getConfig().getConfigurationSection("network-chat"));
         if (rankingsReady) applyRankings();   // rankings.enabled applies on /vchat reload without a restart
     }
 
@@ -225,7 +289,7 @@ public final class ChatPlugin extends JavaPlugin {
     /** Offers or removes the ranking after the settings were read; nothing at all on a Core older than 0.67.0. */
     private void applyRankings() {
         if (core == null) return;
-        Throwable refused = rankings(CoreApi.has(RANKINGS_CAPABILITY), this, core::placeholders,
+        Throwable refused = rankings(CoreApi.has(RANKINGS_CAPABILITY), owner, core::placeholders,
                 service.settings().enabled(Settings.Feature.RANKINGS), () -> messageCounts, key -> lang == null ? key : lang.ref(key));
         if (refused != null && !rankingsRefused) {
             rankingsRefused = true;
@@ -249,10 +313,16 @@ public final class ChatPlugin extends JavaPlugin {
         }
     }
 
-    /** The tutorial in /vmenu unless tutorial.enabled is false; read once, because Core lists tutorials when a plugin starts. */
+    /** Track the registration so reload only touches a changed tutorial entry. */
+    private boolean tutorialRegistered;
     void registerTutorial() {
-        if (!getConfig().getBoolean(Settings.Feature.TUTORIAL.path, true)) return;
-        try { core.registerTutorial(this); } catch (RuntimeException noTutorial) { getLogger().fine("Tutorial not registered: " + noTutorial); }
+        boolean desired = getConfig().getBoolean(Settings.Feature.TUTORIAL.path, true);
+        if (desired == tutorialRegistered) return;
+        try {
+            if (desired) core.registerTutorial(owner);
+            else core.gui().unregisterMenu(owner, "tutorial");
+            tutorialRegistered = desired;
+        } catch (RuntimeException | LinkageError noTutorial) { getLogger().fine("Tutorial not registered: " + noTutorial); }
     }
 
     /** Every switch in /vadmin features with its one-line description in the admin's language. */
@@ -273,12 +343,12 @@ public final class ChatPlugin extends JavaPlugin {
 
     /** The command trees, registered once; commands of switched-off features stay out of help and tab completion (asked live). */
     private void registerCommands() {
-        for (var spec : Commands.specs(this)) core.command().register(this, lang(), spec);
+        for (var spec : Commands.specs(this)) core.command().register(owner, lang(), spec);
     }
 
     /** The namespace {@code chat}; every value reads the immutable snapshots of the chat thread, so all are async-safe. */
     void registerPlaceholders(Vystorm.vystorm_core._advancedMethods.placeholderHandler.PlaceholderInterface registry) {
-        ChatPlaceholders.register(registry, this, new ChatPlaceholders.Source() {
+        ChatPlaceholders.register(registry, owner, new ChatPlaceholders.Source() {
             @Override public Settings settings() { return service == null ? null : service.settings(); }
             @Override public Profile profile(java.util.UUID player) { return profiles == null ? null : profiles.cached(player); }
             @Override public PlayerState state(java.util.UUID player) { return states == null ? null : states.get(player); }
@@ -293,6 +363,9 @@ public final class ChatPlugin extends JavaPlugin {
      */
     void reload() {
         load();
+        registerTutorial();
+        reports.store().reloadIfRepaired();
+        mutes.reloadIfRepaired();
         registerAliases();
         registerSettings();
         try { core.command().refresh(); }
@@ -325,6 +398,70 @@ public final class ChatPlugin extends JavaPlugin {
     boolean openPanel(Player player, String name, String arg) {
         return panels != null && panels.open(player, name, arg);
     }
+    /** Keeps an accepted channel message for the chat HUD and the history screen. Any thread; nothing happens while both are off. */
+    void recordHistory(Delivery delivery) {
+        ChatNetwork relay = network;
+        if (relay != null) relay.after(delivery);
+        ChatTabs chatTabs = tabs;
+        if (chatTabs != null && chatTabs.active()) {
+            java.util.Set<String> keys = chatTabs.keys(delivery.channel);
+            UUID sender = delivery.sender.getUniqueId();
+            for (var viewer : delivery.reach.entrySet())
+                if (viewer.getValue() == Visibility.Reach.NORMAL)
+                    chatTabs.arrived(viewer.getKey(), keys, false, delivery.mentions(viewer.getKey()), viewer.getKey().equals(sender));
+            tasks.now(() -> { for (UUID id : delivery.reach.keySet()) { Player p = getServer().getPlayer(id); if (p != null) tabsChanged(p); } });
+        }
+        ChatHistory store = history;
+        Settings current = service == null ? null : service.settings();
+        if (store == null || current == null || !recording(current)) return;
+        String text = delivery.discordText();
+        UUID sender = delivery.sender.getUniqueId();
+        for (var viewer : delivery.reach.entrySet()) {
+            if (viewer.getValue() != Visibility.Reach.NORMAL) continue;
+            UUID id = viewer.getKey();
+            Profile profile = profiles.cached(id);
+            String focus = profile == null || profile.focus().isEmpty() ? current.defaultChannel : profile.focus();
+            store.add(id, new ChatHistory.Entry(delivery.time, delivery.channel.id(), delivery.sender.getName(), text, delivery.mentions(id), id.equals(sender)), focus);
+        }
+    }
+
+    /** The history keeps lines while the HUD, the history screen or the chat tabs (replay when switching) need them. */
+    static boolean recording(Settings settings) {
+        return settings.active(Settings.Feature.CHAT_HUD) || settings.active(Settings.Feature.CHAT_HISTORY) || settings.active(Settings.Feature.CHAT_TABS);
+    }
+
+    /** A line that did not pass the chat pipeline (network, Discord) for one viewer's history. Any thread. */
+    void recordLine(UUID viewer, String channel, String name, String text) {
+        ChatHistory store = history;
+        Settings current = service == null ? null : service.settings();
+        if (store == null || current == null || !recording(current)) return;
+        Profile profile = profiles.cached(viewer);
+        String focus = profile == null || profile.focus().isEmpty() ? current.defaultChannel : profile.focus();
+        store.add(viewer, new ChatHistory.Entry(System.currentTimeMillis(), channel, name, text, false, false), focus);
+    }
+
+    /** The chat tabs changed for this player: the dock tile mirrors them. Server thread. */
+    void tabsChanged(Player player) {
+        if (hud != null) hud.refresh(player);
+    }
+
+    /** Keeps a private message for both sides (their private tab). Any thread. */
+    void recordPrivate(CommandSender from, CommandSender to, String plain) {
+        if (tabs != null) tabs.privateMessage(from, to);
+        ChatHistory store = history;
+        Settings current = service == null ? null : service.settings();
+        if (store == null || current == null || !recording(current)) return;
+        long now = System.currentTimeMillis();
+        if (from instanceof Player sender) store.add(sender.getUniqueId(), new ChatHistory.Entry(now, ChatHistory.PM, to.getName(), plain, false, true), "");
+        if (to instanceof Player receiver) store.add(receiver.getUniqueId(), new ChatHistory.Entry(now, ChatHistory.PM, from.getName(), plain, false, false), "");
+    }
+
+    void forgetHistory(UUID player) {
+        if (history != null) history.forget(player);
+        if (hud != null) hud.forget(player);
+        if (tabs != null) tabs.forget(player);
+    }
+
     void forgetPanels(java.util.UUID player) { if (panels != null) panels.forget(player); }
     Reports reports() { return reports; }
     private DiscordBridge discord;
@@ -342,8 +479,21 @@ public final class ChatPlugin extends JavaPlugin {
         if (Bukkit.isPrimaryThread()) return work.get();
         if (!enabled) return fallback;
         try {
-            Future<T> future = getServer().getScheduler().callSyncMethod(this, work::get);
-            return future.get(3, TimeUnit.SECONDS);
+            var started = new java.util.concurrent.atomic.AtomicBoolean();
+            Future<T> future = getServer().getScheduler().callSyncMethod(owner, () ->
+                    started.compareAndSet(false, true) ? work.get() : fallback);
+            try { return future.get(3, TimeUnit.SECONDS); }
+            catch (java.util.concurrent.TimeoutException | InterruptedException stopped) {
+                boolean interrupted = stopped instanceof InterruptedException;
+                try {
+                    if (started.compareAndSet(false, true)) { future.cancel(false); return fallback; }
+                    // Once the operation started (possibly a debit), report its actual result.
+                    while (true) {
+                        try { return future.get(); }
+                        catch (InterruptedException again) { interrupted = true; }
+                    }
+                } finally { if (interrupted) Thread.currentThread().interrupt(); }
+            }
         } catch (Exception failed) {
             getLogger().log(Level.FINE, "Server thread did not answer in time", failed);
             return fallback;
@@ -364,30 +514,48 @@ public final class ChatPlugin extends JavaPlugin {
 
     // ------------------------------------------------------------------ actions shared by commands and menus
 
-    /** The channel the player writes in: their focus if still allowed, else the default channel. */
+    /** A new profile starts in the default channel. A lost or hidden focus requires a new selection. */
     Channel focus(Player player) {
         Settings settings = service.settings();
         Profile profile = profiles.cached(player.getUniqueId());
-        Channel channel = profile == null ? null : settings.channel(profile.focus());
-        if (channel != null && channel.writable(player::hasPermission)) return channel;
-        return settings.defaultChannel();
+        if (profile == null || profile.recovery) return null;
+        Channel channel = profile.focus().isEmpty() ? settings.defaultChannel() : settings.channel(profile.focus());
+        return channel != null && channel.writable(player::hasPermission) && ChatService.listens(settings, profile, channel) ? channel : null;
     }
 
-    void focus(Player player, Channel channel) {
-        if (!channel.writable(player::hasPermission)) { lang.send(player, "channel-no-write", "channel", channel.displayName()); return; }
+    void focus(Player player, Channel channel) { focus(player, channel, true); }
+
+    /** Sets the write channel; false (and the reason told) when the player may not write there. */
+    boolean focus(Player player, Channel channel, boolean announce) {
+        PlayerState state = states.get(player.getUniqueId());
+        if (state == null) state = states.join(player);
+        if (off(Settings.Feature.FAMILY_LINKS) && ChatService.familyLink(channel)) {
+            // name the switch, as sending into the channel does (the admin needs to find it)
+            lang.send(player, "feature-needs", "switch", Settings.Feature.FAMILY_LINKS.path, "name", lang.plain(player, Settings.Feature.FAMILY_LINKS.label()));
+            return false;
+        }
+        String problem = service.writeProblem(channel, state, player);
+        if (problem != null) { lang.send(player, problem, "channel", channel.label(lang, lang.language(player))); return false; }
         Profile profile = profiles.get(player.getUniqueId());
         profile.focus(channel.id());
         if (!profile.listening(channel)) profile.listen(channel, true);
-        lang.send(player, "channel-focused", "channel", channel.displayName());
+        if (announce) lang.send(player, "channel-focused", "channel", channel.label(lang, lang.language(player)));
         settingsChanged(player);
+        if (announce && tabs != null && tabs.active()) tabs.followFocus(player, channel);
+        return true;
     }
 
     void listen(Player player, Channel channel, boolean on) {
         if (refuse(player, Settings.Feature.CHANNEL_CHOICE)) return;
-        if (!channel.leavable()) { lang.send(player, "channel-not-leavable", "channel", channel.displayName()); return; }
-        if (on && !channel.readable(player::hasPermission)) { lang.send(player, "channel-no-read", "channel", channel.displayName()); return; }
+        if (!channel.leavable()) { lang.send(player, "channel-not-leavable", "channel", channel.label(lang, lang.language(player))); return; }
+        if (on && !channel.readable(player::hasPermission)) { lang.send(player, "channel-no-read", "channel", channel.label(lang, lang.language(player))); return; }
+        boolean hidingFocus = !on && channel.equals(focus(player));
         profiles.get(player.getUniqueId()).listen(channel, on);
-        lang.send(player, on ? "channel-shown" : "channel-hidden", "channel", channel.displayName());
+        if (hidingFocus) {
+            profiles.get(player.getUniqueId()).focus(":"); // Outside the channel ID grammar: explicitly awaiting a choice.
+            lang.send(player, "choose-focus");
+        }
+        lang.send(player, on ? "channel-shown" : "channel-hidden", "channel", channel.label(lang, lang.language(player)));
         settingsChanged(player);
     }
 
@@ -397,13 +565,13 @@ public final class ChatPlugin extends JavaPlugin {
         switch (outcome) {
             case ChatService.Denied denied -> lang.send(player, denied.key(), denied.placeholders());
             case ChatService.Ignored ignored -> { }
-            case ChatService.Forward forward -> player.performCommand(forward.command() + " " + forward.text());
+            case ChatService.Forward forward -> service.forwarded(player, forward);
             case ChatService.Deliver deliver -> service.deliver(deliver.delivery());
         }
     }
 
     void openSettings(Player player) {
-        if (refuse(player, Settings.Feature.CHAT_MENU)) return;
+        if (refuse(player, Settings.Feature.CHAT)) return;
         try {
             if (!core.settings().openSection(player, "vystormchat:chat")) lang.send(player, "settings-unavailable");
         } catch (RuntimeException unavailable) {
@@ -420,25 +588,42 @@ public final class ChatPlugin extends JavaPlugin {
         settingsChanged(player);
     }
 
-    /** {@code /ignore NAME}: toggles. */
-    void ignoreCommand(Player player, String name) {
+    void ignoreCommand(Player player, String name, boolean ignore) {
         if (refuse(player, Settings.Feature.IGNORE)) return;
+        if (name.matches("discord:[0-9]{1,20}")) {
+            if (!player.hasPermission("vystormchat.ignore")) { lang.send(player, "no-permission"); return; }
+            Profile profile = profiles.get(player.getUniqueId());
+            String id = name.substring(8);
+            boolean changed = ignore ? profile.ignoredDiscord.add(id) : profile.ignoredDiscord.remove(id);
+            if (changed) profile.markDirty();
+            lang.send(player, ignore ? "ignore-on" : "ignore-off", "player", name);
+            return;
+        }
         OfflinePlayer target = offline(name);
         if (target == null) { lang.send(player, "player-unknown", "player", name); return; }
-        toggleIgnore(player, target);
+        setIgnore(player, target, ignore);
     }
 
     void toggleIgnore(Player player, OfflinePlayer target) {
+        setIgnore(player, target, !profiles.get(player.getUniqueId()).ignores(target.getUniqueId()));
+    }
+
+    void setIgnore(Player player, OfflinePlayer target, boolean ignore) {
+        if (!player.hasPermission("vystormchat.ignore")) { lang.send(player, "no-permission"); return; }
         if (refuse(player, Settings.Feature.IGNORE)) return;
         String name = target.getName() == null ? target.getUniqueId().toString() : target.getName();
         if (target.getUniqueId().equals(player.getUniqueId())) { lang.send(player, "ignore-self"); return; }
         Profile profile = profiles.get(player.getUniqueId());
-        if (!profile.ignores(target.getUniqueId()) && target.getPlayer() != null && target.getPlayer().hasPermission("vystormchat.ignore.exempt")) {
+        if (ignore && !profile.ignores(target.getUniqueId()) && target.getPlayer() != null
+                && target.getPlayer().hasPermission("vystormchat.ignore.exempt")) {
             lang.send(player, "ignore-exempt", "player", name);
             return;
         }
-        boolean now = profile.toggleIgnore(target.getUniqueId());
-        lang.send(player, now ? "ignore-on" : "ignore-off", "player", name);
+        if (!profile.setIgnore(target.getUniqueId(), ignore)) {
+            lang.send(player, ignore ? "ignore-already-on" : "ignore-already-off", "player", name);
+            return;
+        }
+        lang.send(player, ignore ? "ignore-on" : "ignore-off", "player", name);
     }
 
     /** A player by name: online first, then players who were on this server before (no web lookup). */
@@ -465,29 +650,79 @@ public final class ChatPlugin extends JavaPlugin {
     void slowMode(CommandSender by, Channel channel, int seconds) {
         if (refuse(by, Settings.Feature.SLOW_MODE)) return;
         if (!by.hasPermission("vystormchat.slowmode")) { lang.send(by, "no-permission"); return; }
+        String key = channel == null ? ChatService.SLOW_ALL : channel.id();
+        var values = new HashMap<>(service.slowModes());
+        if (seconds == 0) values.remove(key); else values.put(key, seconds);
+        var yaml = new org.bukkit.configuration.file.YamlConfiguration();
+        values.forEach(yaml::set);
+        try { core.data().files().write(getDataFolder().toPath().resolve("slow-mode.yml"), yaml); }
+        catch (java.io.IOException failed) { lang.send(by, "reports.result-unavailable"); return; }
         service.slowMode(channel == null ? null : channel.id(), seconds);
         String where = channel == null ? lang.plain(by, "all-channels") : channel.displayName();
-        for (Player player : getServer().getOnlinePlayers()) {
-            if (seconds > 0) lang.send(player, "slow-mode-on", "time", Durations.format(seconds * 1000L), "channel", channel == null ? lang.plain(player, "all-channels") : where);
-            else lang.send(player, "slow-mode-off", "channel", channel == null ? lang.plain(player, "all-channels") : where);
+        for (Player viewer : getServer().getOnlinePlayers()) {
+            if (viewer == by || viewer.hasPermission("vystormchat.bypass.cooldown")) continue;
+            if (channel != null && (!DiscordEvents.receives(service.settings(), channel, viewer::hasPermission,
+                    viewer.getWorld().getName(), profiles.cached(viewer.getUniqueId()))
+                    || service.writeProblem(channel, states.get(viewer.getUniqueId()), viewer) != null)) continue;
+            slowNotice(viewer, channel);
         }
-        if (!(by instanceof Player)) lang.send(by, seconds > 0 ? "slow-mode-on" : "slow-mode-off", "time", Durations.format(seconds * 1000L), "channel", where);
+        slowNotice(by, channel);
         chatLog.log("moderation", by.getName() + " set slow mode " + seconds + "s (" + where + ")");
+    }
+
+    private void slowNotice(CommandSender to, Channel channel) {
+        int effective = service.slowMode(channel == null ? null : channel.id());
+        String where = channel == null ? lang.plain(to, "all-channels") : channel.displayName();
+        lang.send(to, effective > 0 ? "slow-mode-on" : "slow-mode-off", "time", Durations.format(effective * 1000L), "channel", where);
+        if (channel != null && service.slowMode(null) > service.slowModes().getOrDefault(channel.id(), 0))
+            lang.send(to, "slow-mode-on", "time", Durations.format(effective * 1000L), "channel", lang.plain(to, "all-channels"));
+        if (channel == null) for (var entry : service.slowModes().entrySet()) {
+            Channel override = service.settings().channel(entry.getKey());
+            if (override != null && entry.getValue() > effective && (!(to instanceof Player p)
+                    || DiscordEvents.receives(service.settings(), override, p::hasPermission, p.getWorld().getName(), profiles.cached(p.getUniqueId()))))
+                lang.send(to, "slow-mode-on", "time", Durations.format(entry.getValue() * 1000L), "channel", override.displayName());
+        }
+    }
+
+    void restoreSlowMode() {
+        var file = new java.io.File(getDataFolder(), "slow-mode.yml");
+        if (!file.isFile()) return;
+        var yaml = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(file);
+        for (String id : yaml.getKeys(false)) {
+            int value = yaml.getInt(id);
+            if (value > 0 && value <= 3600) service.slowMode(id, value);
+        }
     }
 
     /** @param millis 0 = until unmuted */
     void mute(CommandSender by, OfflinePlayer target, long millis, String reason) {
-        if (!by.hasPermission("vystormchat.mute")) { lang.send(by, "no-permission"); return; }
-        if (refuse(by, Settings.Feature.MUTES)) return;
+        MuteStore.Mute existing = mutes.active(target.getUniqueId(), System.currentTimeMillis());
+        if (existing != null && by instanceof Player player && by.hasPermission("vystormchat.mute") && !off(Settings.Feature.MUTES)) {
+            String proposed = millis == 0 ? lang.plain(by, "permanent") : Durations.format(millis);
+            String current = existing.permanent() ? lang.plain(by, "permanent") : Durations.format(existing.remaining(System.currentTimeMillis()));
+            String summary = existing.name() + " — " + current + " " + existing.reason() + " → " + proposed + " " + reason;
+            core.dialogs().confirm(owner, player, lang.ref("dialog.mute-title"), net.kyori.adventure.text.minimessage.MiniMessage.miniMessage().escapeTags(summary),
+                    () -> { if (existing.equals(mutes.active(target.getUniqueId(), System.currentTimeMillis()))) applyMute(by, target, millis, reason); },
+                    () -> {}, Player::isOnline);
+        } else applyMute(by, target, millis, reason);
+    }
+
+    boolean applyMute(CommandSender by, OfflinePlayer target, long millis, String reason) {
+        if (!by.hasPermission("vystormchat.mute")) { lang.send(by, "no-permission"); return false; }
+        if (refuse(by, Settings.Feature.MUTES)) return false;
         String name = target.getName() == null ? target.getUniqueId().toString() : target.getName();
         Player online = target.getPlayer();
         if (online != null && online.hasPermission("vystormchat.mute.exempt") && !(by instanceof org.bukkit.command.ConsoleCommandSender)) {
             lang.send(by, "mute-exempt", "player", name);
-            return;
+            return false;
         }
         long now = System.currentTimeMillis();
-        MuteStore.Mute mute = new MuteStore.Mute(target.getUniqueId(), name, now, millis <= 0 ? 0 : now + millis, reason == null ? "" : reason, by.getName());
-        if (!mutes.changeDurably(target.getUniqueId(), mute)) { lang.send(by, "reports.result-unavailable"); return; }
+        MuteStore.Mute mute = new MuteStore.Mute(target.getUniqueId(), name, now, millis <= 0 ? 0 : now + millis, reason == null ? "" : reason, by.getName(), online == null && !(by instanceof org.bukkit.command.ConsoleCommandSender));
+        String expiry = mute.permanent() ? "permanent" : java.time.Instant.ofEpochMilli(mute.until()).toString();
+        if (!mutes.changeDurably(target.getUniqueId(), mute, moderationEvent(by, "/mute " + expiry))) {
+            lang.send(by, "reports.result-unavailable");
+            return false;
+        }
         String time = millis <= 0 ? lang.plain(by, "permanent") : Durations.format(millis);
         String shownReason = mute.reason().isBlank() ? "-" : mute.reason();
         lang.send(by, "mute-done", "player", name, "time", time, "reason", shownReason);
@@ -499,18 +734,25 @@ public final class ChatPlugin extends JavaPlugin {
             if (staff != by && staff.hasPermission("vystormchat.notify"))
                 lang.send(staff, "staff-muted", "player", name, "by", by.getName(), "time", millis <= 0 ? lang.plain(staff, "permanent") : Durations.format(millis), "reason", shownReason);
         chatLog.log("moderation", by.getName() + " muted " + name + " (" + time + "): " + shownReason);
+        return true;
     }
 
-    void unmute(CommandSender by, OfflinePlayer target) {
-        if (!by.hasPermission("vystormchat.mute")) { lang.send(by, "no-permission"); return; }
-        if (refuse(by, Settings.Feature.MUTES)) return;
+    boolean unmute(CommandSender by, OfflinePlayer target) {
+        if (!by.hasPermission("vystormchat.mute")) { lang.send(by, "no-permission"); return false; }
+        if (refuse(by, Settings.Feature.MUTES)) return false;
         String name = target.getName() == null ? target.getUniqueId().toString() : target.getName();
-        if (mutes.active(target.getUniqueId(), System.currentTimeMillis()) == null) { lang.send(by, "not-muted", "player", name); return; }
-        if (!mutes.changeDurably(target.getUniqueId(), null)) { lang.send(by, "reports.result-unavailable"); return; }
+        if (mutes.active(target.getUniqueId(), System.currentTimeMillis()) == null) { lang.send(by, "not-muted", "player", name); return false; }
+        if (!mutes.changeDurably(target.getUniqueId(), null, moderationEvent(by, "/unmute"))) { lang.send(by, "reports.result-unavailable"); return false; }
         lang.send(by, "unmute-done", "player", name);
         Player online = target.getPlayer();
         if (online != null && online != by) lang.send(online, "unmuted");
         chatLog.log("moderation", by.getName() + " unmuted " + name);
+        return true;
+    }
+
+    private static ReportStore.Entry moderationEvent(CommandSender by, String action) {
+        UUID actor = by instanceof Player p ? p.getUniqueId() : PrivateMessages.CONSOLE;
+        return new ReportStore.Entry(System.currentTimeMillis(), actor, "outcome", by.getName() + " " + action);
     }
 
     // ------------------------------------------------------------------ registrations with Core
@@ -518,9 +760,25 @@ public final class ChatPlugin extends JavaPlugin {
     /** Channel commands from the config (/g, /l ...), added to the server's command map; existing commands win. */
     private void registerAliases() {
         var map = core.compat().platform().getCommandMap();
+        var desired = new java.util.HashSet<String>();
+        service.settings().channels.values().forEach(channel -> desired.addAll(channel.aliases()));
+        if (!desired.containsAll(aliasCommands.keySet()) && map instanceof org.bukkit.command.SimpleCommandMap simple) {
+            try {
+                var field = org.bukkit.command.SimpleCommandMap.class.getDeclaredField("knownCommands");
+                field.setAccessible(true);
+                if (field.get(simple) instanceof Map<?, ?> known) aliasCommands.entrySet().removeIf(entry -> {
+                    if (desired.contains(entry.getKey())) return false;
+                    known.values().removeIf(command -> command == entry.getValue());
+                    entry.getValue().unregister(simple);
+                    return true;
+                });
+            } catch (ReflectiveOperationException | RuntimeException unavailable) {
+                getLogger().warning("Could not remove retired chat aliases: " + unavailable.getMessage());
+            }
+        }
         for (Channel channel : service.settings().channels.values()) {
             for (String alias : channel.aliases()) {
-                if (aliasCommands.contains(alias)) continue;
+                if (aliasCommands.containsKey(alias)) continue;
                 Command command = new Command(alias, "Write in a chat channel", "/" + alias + " [message]", List.of()) {
                     @Override
                     public boolean execute(CommandSender sender, String label, String[] args) {
@@ -529,13 +787,20 @@ public final class ChatPlugin extends JavaPlugin {
                     }
                 };
                 command.setPermission("vystormchat.use");
-                if (map.register(getName().toLowerCase(Locale.ROOT), command)) aliasCommands.add(alias);
-                else {
-                    aliasCommands.add(alias);
-                    getLogger().info("/" + alias + " already belongs to another plugin; use /" + getName().toLowerCase(Locale.ROOT) + ":" + alias);
+                aliasCommands.put(alias, command);
+                if (!map.register(owner.getName().toLowerCase(Locale.ROOT), command)) {
+                    getLogger().info("/" + alias + " already belongs to another plugin; use /" + owner.getName().toLowerCase(Locale.ROOT) + ":" + alias);
                 }
             }
         }
+    }
+
+    String shortcut(Channel channel) {
+        for (String alias : channel.aliases()) {
+            Command registered = aliasCommands.get(alias);
+            if (registered != null && core.compat().platform().getCommandMap().getCommand(alias) == registered) return "/" + alias;
+        }
+        return "/channel " + channel.id();
     }
 
     private void aliasCommand(CommandSender sender, String alias, String[] args) {
@@ -558,7 +823,7 @@ public final class ChatPlugin extends JavaPlugin {
             getLogger().log(Level.FINE, "Core panels unavailable; using chest menus", failure);
         }
         try {
-            core.gui().registerMenu(this, "chat", lang.ref("vmenu-chat"), org.bukkit.Material.WRITABLE_BOOK,
+            core.gui().registerMenu(owner, "chat", lang.ref("vmenu-chat"), org.bukkit.Material.WRITABLE_BOOK,
                     player -> !off(Settings.Feature.CHAT_MENU) && player.hasPermission("vystormchat.use"), menu::open,
                     Vystorm.vystorm_core._uiMethods.menu.MenuCategory.COMMUNITY.group(), lang.ref("vmenu-chat-desc"));
         } catch (RuntimeException failure) {
@@ -572,18 +837,35 @@ public final class ChatPlugin extends JavaPlugin {
 
     /** Personal settings in /vsettings: sounds, timestamps, private messages and one toggle per channel. */
     private SpeechBubbles bubbles;
+    private TabList tabList;
+    private ChatHistory history;
+    private ChatHud hud;
+    private ChatTabs tabs;
+    private ChatNetwork network;
+    /** The chat tabs (1.25.0); null in tests and after disable. */
+    ChatTabs tabs() { return tabs; }
+    /** Network chat (1.25.0); null in tests and after disable. */
+    ChatNetwork network() { return network; }
+    ChatHistory history() { return history; }
+    ChatHud hud() { return hud; }
     SpeechBubbles bubbles() { return bubbles; }
 
     private void registerSettings() {
         try {
             var settingsApi = core.settings();
             // only our own section: the config editor's sections belong to this plugin too and must stay
-            if (settingsApi instanceof Vystorm.vystorm_core._uiMethods.settings.SettingsRegistry registry) registry.unregister(this, "chat");
+            if (settingsApi instanceof Vystorm.vystorm_core._uiMethods.settings.SettingsRegistry registry) registry.unregister(owner, "chat");
             Settings current = service.settings();
-            if (!current.enabled(Settings.Feature.CHAT_MENU)) return; // chat-menu.enabled off: no page in /vsettings
+            if (!current.enabled(Settings.Feature.CHAT)) return;
             List<Setting> list = new ArrayList<>();
             if (current.enabled(Settings.Feature.MENTIONS)) list.add(Setting.toggle("mention-sound", lang.ref("settings.mention-sound"), lang.ref("settings.mention-sound-desc"),
                     p -> profiles.get(p.getUniqueId()).mentionSound(), (p, v) -> { profiles.get(p.getUniqueId()).mentionSound(v); return null; }));
+            if (current.keywordsEnabled) list.add(Setting.toggle("keyword-sound", lang.ref("settings.keyword-sound"), lang.ref("settings.keyword-sound-desc"),
+                    p -> profiles.get(p.getUniqueId()).keywordSound(), (p, v) -> { profiles.get(p.getUniqueId()).keywordSound(v); return null; }));
+            if (current.active(Settings.Feature.CHAT_HUD)) list.add(Setting.toggle("chat-hud", lang.ref("settings.chat-hud"), lang.ref("settings.chat-hud-desc"),
+                    p -> profiles.get(p.getUniqueId()).hud(), (p, v) -> { profiles.get(p.getUniqueId()).hud(v); if (!v && hud != null) hud.hide(p); return null; }));
+            if (current.mentionsEnabled && current.mentionActionBar) list.add(Setting.toggle("mention-bar", lang.ref("settings.mention-bar"), lang.ref("settings.mention-bar-desc"),
+                    p -> profiles.get(p.getUniqueId()).mentionBar(), (p, v) -> { profiles.get(p.getUniqueId()).mentionBar(v); return null; }));
             if (current.enabled(Settings.Feature.PRIVATE_MESSAGES)) list.add(Setting.toggle("message-sound", lang.ref("settings.message-sound"), lang.ref("settings.message-sound-desc"),
                     p -> profiles.get(p.getUniqueId()).messageSound(), (p, v) -> { profiles.get(p.getUniqueId()).messageSound(v); return null; }));
             if (bubbles != null && bubbles.enabled()) list.add(Setting.toggle("bubbles", lang.ref("settings.bubbles"), lang.ref("settings.bubbles-desc"),
@@ -601,10 +883,10 @@ public final class ChatPlugin extends JavaPlugin {
                 Setting toggle = Setting.toggle("show-" + channel.id(), label,
                         lang.ref("settings.show-channel-desc"),
                         p -> profiles.get(p.getUniqueId()).listening(channel),
-                        (p, v) -> { profiles.get(p.getUniqueId()).listen(channel, v); return null; });
+                        (p, v) -> { listen(p, channel, v); return null; });
                 list.add(channel.readPermission().isEmpty() ? toggle : toggle.permission(channel.readPermission()));
             }
-            settingsApi.register(this, SettingsSection.player("chat", lang.ref("settings.title"), lang.ref("settings.desc"), list));
+            settingsApi.register(owner, SettingsSection.player("chat", lang.ref("settings.title"), lang.ref("settings.desc"), list));
         } catch (RuntimeException failure) {
             getLogger().log(Level.WARNING, "Could not register the chat settings in /vsettings", failure);
         }
@@ -615,8 +897,8 @@ public final class ChatPlugin extends JavaPlugin {
     }
 
     private void registerConfigEditor() {
-        core.settings().config().register(this, "config.yml", this::reload);
+        core.settings().config().register(owner, "config.yml", this::reload);
         // secret by name in Core's editor already (token, webhook); hidden as well so no Core version ever shows them
-        core.settings().config().hidden(this, "discord.bot-token");
+        core.settings().config().hidden(owner, "discord.bot-token");
     }
 }

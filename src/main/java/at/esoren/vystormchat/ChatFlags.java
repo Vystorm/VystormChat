@@ -20,7 +20,7 @@ interface ChatFlags {
 
         static ChatFlags register(ChatPlugin plugin) {
             String label = "area-flag." + SPEECH_BUBBLES;
-            AreaFlag flag = plugin.core().area().flags().register(plugin, SPEECH_BUBBLES, AreaFlag.Kind.PLAYER,
+            AreaFlag flag = plugin.core().area().flags().register(plugin.owner(), SPEECH_BUBBLES, AreaFlag.Kind.PLAYER,
                     plugin.lang().ref(label), plugin.lang().ref(label + "-desc"));
             return writer -> flag.allowed(writer, writer.getLocation());
         }

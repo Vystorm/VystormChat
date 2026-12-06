@@ -73,11 +73,12 @@ final class Showcase {
 
     /** The "[Inventory of Name]" button. */
     static Component inventoryButton(Lang lang, String language, UUID id, String owner, ChatPlugin plugin) {
+        Stored snapshot = plugin.showcase().stored(id);
+        if (snapshot == null) return lang.component(language, "showcase-expired");
+        String expiry = java.time.Instant.ofEpochMilli(snapshot.created() + KEEP_MILLIS).toString();
         return lang.component(language, "showcase-inventory", "player", owner)
-                .hoverEvent(HoverEvent.showText(lang.component(language, "showcase-inventory-hover", "player", owner)))
-                .clickEvent(plugin.core().compat().clicks().callback(plugin, viewer -> {
-                    Bukkit.getScheduler().runTask(plugin, () -> plugin.showcase().open(viewer, id));
-                }, -1, java.time.Duration.ofMillis(KEEP_MILLIS)));
+                .hoverEvent(HoverEvent.showText(lang.component(language, "showcase-inventory-hover", "player", owner, "time", expiry)))
+                .clickEvent(net.kyori.adventure.text.event.ClickEvent.runCommand("/vchat inventory " + id));
     }
 
     /** Opens the stored inventory copy; tells the player when it is gone. Server thread. */

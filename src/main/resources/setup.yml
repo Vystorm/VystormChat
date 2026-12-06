@@ -255,6 +255,52 @@
           }
         }
       ]
+    },
+    {
+      "id": "pm-log",
+      "text": {
+        "en": "Record private-message bodies in the chat log?",
+        "de": "Private Nachrichten im Chatprotokoll speichern?",
+        "fr": "Enregistrer les messages privés dans le journal ?",
+        "it": "Registrare i messaggi privati nel log?",
+        "pt_br": "Registrar mensagens privadas no log?",
+        "ru": "Сохранять личные сообщения в журнале?",
+        "zh_cn": "在聊天日志中保存私信内容吗？"
+      },
+      "type": "choice",
+      "recommended": "off",
+      "options": [
+        {
+          "id": "on",
+          "label": {
+            "en": "On",
+            "de": "An",
+            "fr": "Activé",
+            "it": "Attivo",
+            "pt_br": "Ligado",
+            "ru": "Вкл.",
+            "zh_cn": "开启"
+          },
+          "set": {
+            "config.yml:log.private-messages": true
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Off",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "it": "Disattivo",
+            "pt_br": "Desligado",
+            "ru": "Выкл.",
+            "zh_cn": "关闭"
+          },
+          "set": {
+            "config.yml:log.private-messages": false
+          }
+        }
+      ]
     }
   ]
 }

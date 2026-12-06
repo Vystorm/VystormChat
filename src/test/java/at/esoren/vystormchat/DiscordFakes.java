@@ -171,7 +171,7 @@ final class DiscordFakes {
         @Override public boolean pluginPresent(String name) { return plugins.contains(name); }
         @Override public int onlinePlayers() { return online; }
         @Override public int maxPlayers() { return 20; }
-        @Override public void show(Channel channel, Component line, String logLine) { shown.add(new Shown(channel, line, logLine)); }
+        @Override public void show(DiscordBridge.Line source, Component line, String logLine) { shown.add(new Shown(source.channel(), line, logLine)); }
     }
 
     // ------------------------------------------------------------------ settings

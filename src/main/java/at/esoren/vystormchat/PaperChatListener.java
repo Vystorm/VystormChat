@@ -16,13 +16,31 @@ import org.bukkit.event.Listener;
 /** Paper event adapter, loaded only when its event API exists. */
 final class PaperChatListener implements Listener {
     private final ChatPlugin plugin;
+    private final java.util.Map<AsyncChatEvent, Delivery> pending = new java.util.concurrent.ConcurrentHashMap<>();
+
+    void observeAcceptance() {
+        plugin.core().priority().stages().handle(plugin.owner(), AsyncChatEvent.class,
+                Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE, true, this::finished);
+    }
+
+    public void finished(AsyncChatEvent event) {
+        Delivery delivery = pending.remove(event);
+        if (delivery == null) return;
+        if (event.isCancelled()) { delivery.failed.run(); return; }
+        var recipients = new java.util.HashSet<java.util.UUID>();
+        for (Audience viewer : event.viewers()) if (viewer instanceof Player player) recipients.add(player.getUniqueId());
+        if (event.viewers().isEmpty()) delivery.failed.run();
+        else plugin.service().after(delivery.restrictTo(recipients));
+    }
+
     PaperChatListener(ChatPlugin plugin) { this.plugin = plugin; }
     /** Mutes first, before party chat toggles and other chat plugins get the message. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onChatMuted(AsyncChatEvent event) {
+        if (plugin.recoveryRequired()) { event.setCancelled(true); plugin.lang().send(event.getPlayer(), "chat-failed"); return; }
         if (plugin.off(Settings.Feature.CHAT)) return; // chat.enabled off: the server chat stays as it is
         long now = System.currentTimeMillis();
-        MuteStore.Mute mute = plugin.mutes().active(event.getPlayer().getUniqueId(), now);
+        MuteStore.Mute mute = plugin.mutes().active(event.getPlayer(), now);
         if (mute == null) return;
         event.setCancelled(true);
         ChatService.Denied denied = plugin.service().muted(mute, now);
@@ -34,6 +52,8 @@ final class PaperChatListener implements Listener {
         if (plugin.off(Settings.Feature.CHAT)) return;
         Player player = event.getPlayer();
         failClosed(event, () -> handle(event), failure -> {
+            Delivery failed = pending.remove(event);
+            if (failed != null) failed.failed.run();
             // never fall back to the server chat: a staff or party message would reach everyone
             plugin.getLogger().log(Level.WARNING, "Chat pipeline failed for " + player.getName() + "; the message was not sent", failure);
             plugin.core().compat().platform().sendMessage(player, event.originalMessage().colorIfAbsent(NamedTextColor.GRAY));
@@ -59,14 +79,11 @@ final class PaperChatListener implements Listener {
         Player player = event.getPlayer();
         Settings settings = plugin.service().settings();
         String raw = PlainTextComponentSerializer.plainText().serialize(event.message());
-        Channel channel = null;
-        String text = raw;
-        Channel.Prefixed prefixed = settings.enabled(Settings.Feature.QUICK_PREFIXES) ? Channel.quickPrefix(settings.channels.values(), raw) : null;
-        if (prefixed != null && prefixed.channel().writable(player::hasPermission)) {
-            channel = prefixed.channel();
-            text = prefixed.text();
-        }
-        if (channel == null) channel = plugin.focus(player);
+        ChatTabs tabs = plugin.tabs();
+        if (tabs != null && tabs.routePrivate(player, raw)) { event.setCancelled(true); return; } // a private tab is selected
+        Channel.Prefixed route = Channel.route(settings, raw, () -> plugin.focus(player));
+        Channel channel = route.channel();
+        String text = route.text();
         List<Player> candidates = new ArrayList<>();
         for (Audience viewer : event.viewers()) if (viewer instanceof Player other) candidates.add(other);
         ChatService.Outcome outcome = plugin.service().prepare(player, channel, text, ChatService.Source.CHAT, candidates);
@@ -74,26 +91,30 @@ final class PaperChatListener implements Listener {
             case ChatService.Denied denied -> {
                 event.setCancelled(true);
                 plugin.lang().send(player, denied.key(), denied.placeholders());
+                if (channel == null || !channel.writable(player::hasPermission))
+                    plugin.core().compat().platform().sendMessage(player, net.kyori.adventure.text.Component.text(raw)
+                            .clickEvent(net.kyori.adventure.text.event.ClickEvent.suggestCommand(raw)));
             }
             case ChatService.Ignored ignored -> event.setCancelled(true);
             case ChatService.Forward forward -> {
                 event.setCancelled(true);
-                String command = forward.command() + " " + forward.text();
-                plugin.tasks().now(() -> { if (player.isOnline()) player.performCommand(command); });
+                plugin.tasks().now(() -> plugin.service().forwarded(player, forward));
             }
             case ChatService.Deliver deliver -> {
                 Delivery delivery = deliver.delivery();
+                pending.put(event, delivery);
                 if (!settings.relayed(delivery.channel)) {
                     // out of the server chat, so DiscordSRV and other chat listeners never see staff/party/... messages
                     event.setCancelled(true);
                     plugin.tasks().now(() -> plugin.service().deliver(delivery));
+                    pending.remove(event);
                     return;
                 }
                 boolean console = settings.consoleLog;
-                event.viewers().removeIf(viewer -> viewer instanceof Player other ? !delivery.reach.containsKey(other.getUniqueId()) : !console);
+                event.viewers().removeIf(viewer -> viewer instanceof Player other
+                        ? !delivery.reach.containsKey(other.getUniqueId()) || delivery.tabHidden.contains(other.getUniqueId()) : !console);
                 event.message(delivery.body("en", null));
                 event.renderer((source, displayName, message, viewer) -> delivery.render(viewer));
-                plugin.service().after(delivery);
             }
         }
     }

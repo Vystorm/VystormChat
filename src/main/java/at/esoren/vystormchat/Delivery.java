@@ -40,6 +40,9 @@ final class Delivery {
     final Set<UUID> mentioned;
     final boolean everyone;
     final Map<UUID, Visibility.Reach> reach;
+    Runnable accepted = () -> {}, failed = () -> {};
+    /** Viewers whose selected chat tab hides this line (1.25.0): kept in the reach for history and unread, not sent. */
+    volatile Set<UUID> tabHidden = Set.of();
     final long time = System.currentTimeMillis();
 
     private final Map<String, Component> bodies = new ConcurrentHashMap<>(), names = new ConcurrentHashMap<>(), lines = new ConcurrentHashMap<>();
@@ -66,8 +69,13 @@ final class Delivery {
     /** Players who get the message normally (not as spy), without the sender. */
     Delivery restrictTo(Set<UUID> recipients) {
         Map<UUID, Visibility.Reach> restricted = new java.util.LinkedHashMap<>();
-        reach.forEach((id, visibility) -> { if (recipients.contains(id)) restricted.put(id, visibility); });
-        return new Delivery(service, sender, state, channel, text, plain, styles, linksAllowed, showcase, hits, restricted);
+        Set<UUID> hidden = tabHidden;
+        reach.forEach((id, visibility) -> { if (recipients.contains(id) || hidden.contains(id)) restricted.put(id, visibility); });
+        Delivery copy = new Delivery(service, sender, state, channel, text, plain, styles, linksAllowed, showcase, hits, restricted);
+        copy.accepted = accepted;
+        copy.failed = failed;
+        copy.tabHidden = hidden;
+        return copy;
     }
 
     /** Players who get the message normally (not as spy), without the sender. */
@@ -78,6 +86,26 @@ final class Delivery {
         return list;
     }
 
+    String discordText() {
+        String result = plain;
+        if (showcase.item() != null) {
+            String label = showcase.item().getAmount() + " × " + showcase.item().getType().name().toLowerCase(Locale.ROOT).replace('_', ' ');
+            result = replacePlain(result, settings.itemTokens, label);
+        }
+        if (showcase.inventory() != null) result = replacePlain(result, settings.inventoryTokens, "[inventory: in-game only]");
+        if (showcase.position() != null) {
+            var pos = showcase.position();
+            result = replacePlain(result, settings.positionTokens, "[" + pos.getWorld().getName() + " " + pos.getBlockX() + " " + pos.getBlockY() + " " + pos.getBlockZ() + "]");
+        }
+        return result;
+    }
+
+    private static String replacePlain(String text, Set<String> tokens, String value) {
+        for (String token : tokens) text = Pattern.compile(Pattern.quote(token), Pattern.CASE_INSENSITIVE)
+                .matcher(text).replaceAll(java.util.regex.Matcher.quoteReplacement(value));
+        return text;
+    }
+
     boolean mentions(UUID viewer) {
         return !viewer.equals(sender.getUniqueId()) && (mentioned.contains(viewer) || everyone) && reach.get(viewer) == Visibility.Reach.NORMAL;
     }
@@ -85,33 +113,36 @@ final class Delivery {
     /** The line for one viewer (console: English, no extras). */
     Component render(Object viewer) {
         Lang lang = service.lang();
-        if (!(viewer instanceof Player player)) return line("en", null, false, false, false);
+        if (!(viewer instanceof Player player)) return line("en", null, false, false, false, false);
         UUID id = player.getUniqueId();
         Profile profile = service.plugin().profiles().cached(id);
         boolean timestamps = settings.enabled(Settings.Feature.TIMESTAMPS) && profile != null && profile.timestamps();
         boolean spy = reach.get(id) == Visibility.Reach.SPY;
         String language = lang.language(player);
-        if (mentions(id)) return line(language, id, spy, timestamps);
-        return lines.computeIfAbsent(language + '|' + timestamps + '|' + spy, key -> line(language, null, spy, timestamps));
+        boolean pm = settings.enabled(Settings.Feature.PRIVATE_MESSAGES) && player.hasPermission("vystormchat.msg");
+        if (mentions(id)) return line(language, id, spy, timestamps, true, pm);
+        return lines.computeIfAbsent(language + '|' + timestamps + '|' + spy + '|' + pm, key -> line(language, null, spy, timestamps, true, pm));
     }
 
-    private Component line(String language, UUID highlight, boolean spy, boolean timestamps) {
-        return line(language, highlight, spy, timestamps, true);
-    }
-
-    private Component line(String language, UUID highlight, boolean spy, boolean timestamps, boolean clientTag) {
+    private Component line(String language, UUID highlight, boolean spy, boolean timestamps, boolean clientTag, boolean pm) {
         Lang lang = service.lang();
+        ChatTabs tabs = service.plugin().tabs();
+        boolean decorate = tabs != null && tabs.decorates();
+        Component message = body(language, highlight);
+        if (decorate) message = tabs.copyable(language, message, plain);
         Function<String, String> papi = settings.placeholderApi && service.plugin().hooks().papi()
                 ? token -> placeholderValues.computeIfAbsent(token, t -> service.plugin().hooks().placeholder(sender, t)) : null;
         String groupName = state.groupName(channel.scope());
         Component line = Formats.render(channel.format(), papi, settings::trustedPlaceholder,
-                Placeholder.component("channel", Formats.render(channel.tag(), null, Formats.playerTags(state),
+                Placeholder.component("channel", Formats.render(channel.localizedTag(), null, Formats.playerTags(state),
+                        Placeholder.unparsed("channel_name", channel.label(lang, language)),
                         Placeholder.unparsed("group_name", groupName == null ? "" : groupName))),
-                Placeholder.unparsed("channel_name", channel.displayName()),
+                Placeholder.unparsed("channel_name", channel.label(lang, language)),
                 Placeholder.unparsed("group_name", groupName == null ? "" : groupName),
-                Placeholder.component("name", name(language)),
-                Placeholder.component("message", body(language, highlight)),
+                Placeholder.component("name", name(language, pm)),
+                Placeholder.component("message", message),
                 Formats.playerTags(state));
+        if (decorate && tabs.lineIcons) line = Component.text().append(tabs.icon(language, channel)).append(line).build();
         if (spy) line = lang.component(language, "spy-prefix").append(line);
         if (timestamps) {
             String at = DateTimeFormatter.ofPattern(settings.timestampFormat, Locale.ROOT).withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(time));
@@ -121,14 +152,18 @@ final class Delivery {
     }
 
     /** The sender's name from the name format, with hover card and click-to-message. */
-    Component name(String language) {
-        return names.computeIfAbsent(language, code -> {
+    Component name(String language, boolean pm) {
+        return names.computeIfAbsent(language + "|" + pm, key -> {
             // name-formats.enabled off: the plain player name for everyone
             String nameFormat = settings.enabled(Settings.Feature.NAME_FORMATS) ? settings.formats.nameFormat(sender::hasPermission).format() : "<player>";
             Component name = Formats.render(nameFormat, null, Formats.playerTags(state));
             if (!settings.enabled(Settings.Feature.HOVER_CARDS)) return name;
-            return name.hoverEvent(HoverEvent.showText(service.hoverCard(code, state)))
-                    .clickEvent(ClickEvent.suggestCommand("/msg " + state.name() + " "));
+            Component card = name.hoverEvent(HoverEvent.showText(service.hoverCard(language, state, pm)));
+            if (!pm) return card;
+            ChatTabs tabs = service.plugin().tabs();
+            // chat tabs: a click on the name opens the private tab of that player (the next message goes there)
+            if (tabs != null && tabs.decorates() && tabs.lineActions) return card.clickEvent(ChatTabs.writeTo(state.name()));
+            return card.clickEvent(ClickEvent.suggestCommand("/vchat msg " + state.name() + " "));
         });
     }
 
@@ -144,6 +179,7 @@ final class Delivery {
     private Component baseBody(String language) {
         Lang lang = service.lang();
         Component body = PlayerText.parse(text, styles);
+        if (settings.linkReplacement.equals("[link removed]")) body = body.replaceText(b -> b.matchLiteral("[link removed]").replacement(lang.component(language, "link-removed")));
         TextColor color = Formats.color(channel.color());
         if (color != null) body = body.colorIfAbsent(color);
         // links.enabled off: links stay plain text, neither clickable nor removed

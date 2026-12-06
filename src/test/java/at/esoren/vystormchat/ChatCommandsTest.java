@@ -54,9 +54,9 @@ class ChatCommandsTest {
     }
 
     @Test
-    void givenAllCommands_whenListed_thenTheElevenRootsWithTheirOldAliases() throws Exception {
+    void givenFreeNames_whenListed_thenMessageShortcutsAndSeparateIgnoreCommandsExist() throws Exception {
         var trees = trees();
-        assertEquals(List.of("vchat", "channel", "msg", "reply", "ignore", "socialspy", "mute", "unmute", "clearchat", "slowmode", "discord"), List.copyOf(trees.keySet()));
+        assertEquals(List.of("vchat", "channel", "msg", "reply", "ignore", "unignore", "socialspy", "mute", "unmute", "clearchat", "slowmode", "discord"), List.copyOf(trees.keySet()));
         assertEquals(List.of("tell", "w", "whisper", "m", "pm", "dm"), trees.get("msg").fixedAliases());
         for (CommandRegistration r : trees.values()) assertEquals(List.of(), r.conflicts(), r.label());
     }
@@ -73,8 +73,8 @@ class ChatCommandsTest {
     @Test
     void givenVchat_whenCompletingWithPermissions_thenOnlyAllowedLocalizedSubs() throws Exception {
         CommandRegistration vchat = trees().get("vchat");
-        assertEquals(List.of("menü", "report", "emojis", "hilfe"), vchat.suggest(player(Locale.GERMANY, "vystormchat.use"), "vchat", new String[]{""}));
-        assertEquals(List.of("menu", "report", "reports", "mutes", "moderation", "emojis", "discord", "reload", "help"),
+        assertEquals(List.of("menü", "inventory", "report", "emojis", "hilfe"), vchat.suggest(player(Locale.GERMANY, "vystormchat.use"), "vchat", new String[]{""}));
+        assertEquals(List.of("menu", "inventory", "report", "reports", "mutes", "moderation", "emojis", "discord", "reload", "help"),
                 vchat.suggest(player(Locale.US, "vystormchat.use", "vystormchat.mute", "vystormchat.moderate", "vystormchat.admin"), "vchat", new String[]{""}));
     }
 
@@ -103,9 +103,72 @@ class ChatCommandsTest {
         var msg = Commands.specs(null, alias -> map.getCommand(alias) != null).stream()
                 .filter(spec -> spec.name().equals("msg")).findFirst().orElseThrow();
         assertEquals(List.of("whisper", "pm"), msg.aliases());
-        assertEquals(List.of(), Commands.specs(null, alias -> true).stream()
-                .filter(spec -> spec.name().equals("msg")).findFirst().orElseThrow().aliases());
+        assertTrue(Commands.specs(null, alias -> true).stream()
+                .noneMatch(spec -> spec.name().equals("msg")));
         verify(map, never()).register(anyString(), any(org.bukkit.command.Command.class));
+    }
+
+    @Test
+    void commandActionsUseExplicitStatesAndRequireClearConfirmation() throws Exception {
+        ChatPlugin plugin = mock(ChatPlugin.class);
+        PrivateMessages messages = mock(PrivateMessages.class);
+        ChatMenu menu = mock(ChatMenu.class);
+        when(plugin.menu()).thenReturn(menu);
+        when(plugin.messages()).thenReturn(messages);
+        Plugin owner = mock(Plugin.class);
+        when(owner.isEnabled()).thenReturn(true);
+        when(owner.getName()).thenReturn("VystormChat");
+        Lang lang = Lang.create("VystormChat", Map.of("en", read("en.yml")));
+        Map<String, CommandRegistration> roots = new LinkedHashMap<>();
+        for (var spec : Commands.specs(plugin, "msg"::equals))
+            roots.put(spec.name(), CommandTesting.detached(owner, lang, spec));
+        assertFalse(roots.containsKey("msg"));
+        Player actor = player(Locale.US, "vystormchat.use", "vystormchat.msg", "vystormchat.ignore", "vystormchat.clearchat");
+        roots.get("vchat").execute(actor, "vchat", new String[]{"msg", "Alex", "hello"});
+        roots.get("tell").execute(actor, "tell", new String[]{"Alex", "hello"});
+        verify(messages, times(2)).send(actor, "Alex", "hello");
+        for (String root : List.of("ignore", "unignore"))
+            roots.get(root).execute(actor, root, new String[]{"Alex"});
+        verify(plugin).ignoreCommand(actor, "Alex", true);
+        verify(plugin).ignoreCommand(actor, "Alex", false);
+        var clear = roots.get("clearchat");
+        clear.execute(actor, "cc", new String[0]);
+        clear.execute(actor, "cc", new String[]{"confirm"});
+        verify(menu, times(2)).confirmClear(eq(actor), any());
+        verify(plugin, never()).clearChat(any());
+        var console = mock(org.bukkit.command.ConsoleCommandSender.class);
+        when(console.hasPermission(anyString())).thenReturn(true);
+        clear.execute(console, "cc", new String[0]);
+        verify(plugin, never()).clearChat(any());
+        assertTrue(clear.suggest(console, "cc", new String[]{"con"}).contains("confirm"));
+        clear.execute(console, "clearchat", new String[]{"confirm"});
+        verify(plugin).clearChat(console);
+    }
+
+    @Test
+    void channelAndUnmuteCompletionFollowMembershipAndActiveMuteRecords() throws Exception {
+        ChatPlugin plugin = mock(ChatPlugin.class, RETURNS_DEEP_STUBS);
+        Plugin owner = mock(Plugin.class);
+        when(owner.isEnabled()).thenReturn(true);
+        when(owner.getName()).thenReturn("VystormChat");
+        Lang lang = Lang.create("VystormChat", Map.of("en", read("en.yml")));
+        var config = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                new java.io.File("src/main/resources/config.yml"));
+        Settings settings = new Settings(config, java.util.logging.Logger.getLogger("test"));
+        when(plugin.service().settings()).thenReturn(settings);
+        Player actor = player(Locale.US, "vystormchat.use", "vystormchat.mute");
+        UUID actorId = actor.getUniqueId();
+        when(plugin.profiles().get(actorId)).thenReturn(new Profile(actorId));
+        when(plugin.mutes().list(anyLong())).thenReturn(List.of(new MuteStore.Mute(UUID.randomUUID(), "OfflineAlex", 0, 0, "", "owner")));
+        Map<String, CommandRegistration> roots = new LinkedHashMap<>();
+        for (var spec : Commands.specs(plugin, alias -> false))
+            roots.put(spec.name(), CommandTesting.detached(owner, lang, spec));
+        var channel = roots.get("channel");
+        var join = channel.suggest(actor, "channel", new String[]{"join", ""});
+        var leave = channel.suggest(actor, "channel", new String[]{"leave", ""});
+        assertTrue(join.contains("world") && !join.contains("global") && !join.contains("party"), join.toString());
+        assertTrue(leave.contains("global") && !leave.contains("world") && !leave.contains("party"), leave.toString());
+        assertEquals(List.of("OfflineAlex"), roots.get("unmute").suggest(actor, "unmute", new String[]{"Off"}));
     }
 
     @Test
@@ -113,13 +176,14 @@ class ChatCommandsTest {
         var plugin = mock(ChatPlugin.class);
         var profiles = mock(ProfileStore.class);
         var service = mock(ChatService.class);
-        when(plugin.isEnabled()).thenReturn(true);
-        when(plugin.getName()).thenReturn("VystormChat");
+        Plugin owner = mock(Plugin.class);
+        when(owner.isEnabled()).thenReturn(true);
+        when(owner.getName()).thenReturn("VystormChat");
         when(plugin.profiles()).thenReturn(profiles);
         when(plugin.service()).thenReturn(service);
         when(service.settings()).thenReturn(new Settings(new org.bukkit.configuration.file.YamlConfiguration(), java.util.logging.Logger.getLogger("test")));
         var lang = Lang.create("VystormChat", Map.of("en", read("en.yml"), "de", read("de.yml"), "zh_cn", read("zh_cn.yml")));
-        var command = CommandTesting.detached(plugin, lang, Commands.specs(plugin, alias -> false).getFirst());
+        var command = CommandTesting.detached(owner, lang, Commands.specs(plugin, alias -> false).getFirst());
         Player allowed = player(Locale.GERMANY, "vystormchat.use", "vystormchat.keywords");
         Profile profile = new Profile(allowed.getUniqueId());
         when(profiles.get(allowed.getUniqueId())).thenReturn(profile);
@@ -154,12 +218,13 @@ class ChatCommandsTest {
     void replyLockIsLocalizedPermissionCheckedAndDispatched() throws Exception {
         var plugin = mock(ChatPlugin.class);
         var messages = mock(PrivateMessages.class);
-        when(plugin.isEnabled()).thenReturn(true);
-        when(plugin.getName()).thenReturn("VystormChat");
+        Plugin owner = mock(Plugin.class);
+        when(owner.isEnabled()).thenReturn(true);
+        when(owner.getName()).thenReturn("VystormChat");
         when(plugin.messages()).thenReturn(messages);
         var lang = Lang.create("VystormChat", Map.of("en", read("en.yml"), "de", read("de.yml"), "zh_cn", read("zh_cn.yml")));
         var spec = Commands.specs(plugin, alias -> false).getFirst();
-        var command = CommandTesting.detached(plugin, lang, spec);
+        var command = CommandTesting.detached(owner, lang, spec);
         Player allowed = player(Locale.GERMANY, "vystormchat.use", "vystormchat.msg");
         assertTrue(command.suggest(allowed, "vchat", new String[]{"antwort"}).contains("antwortsperre"));
         command.execute(allowed, "vchat", new String[]{"antwortsperre"});

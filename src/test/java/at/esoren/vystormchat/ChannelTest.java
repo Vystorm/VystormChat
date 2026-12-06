@@ -103,7 +103,23 @@ class ChannelTest {
         assertNull(Channel.quickPrefix(channels.values(), "!!!!"), "just exclamation marks are a normal message");
         assertNull(Channel.quickPrefix(channels.values(), "$ "));
         assertNull(Channel.quickPrefix(channels.values(), "hello!"));
+        Channel delimited = TestChannels.one("quick-prefix: '$ '");
+        assertEquals("$20", Channel.literal(List.of(delimited), "\\$20"));
+        assertNull(Channel.quickPrefix(List.of(delimited), "$20"));
+        assertEquals("buy", Channel.quickPrefix(List.of(delimited), "$ buy").text());
         assertEquals("trade", Channel.quickPrefix(channels.values(), "$selling dirt").channel().id());
+    }
+
+    @Test void aRecognizedStaffPrefixNeverConsultsThePublicFocus() {
+        var config = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(new java.io.File("src/main/resources/config.yml"));
+        Settings settings = new Settings(config, java.util.logging.Logger.getAnonymousLogger());
+        var route = Channel.route(settings, "# staff draft", () -> { throw new AssertionError("unexpected public fallback"); });
+        assertEquals("staff", route.channel().id());
+        assertFalse(route.channel().writable(permission -> false));
+        assertEquals("staff draft", route.text());
+        var escaped = Channel.route(settings, "\\# staff draft", settings::defaultChannel);
+        assertEquals(settings.defaultChannel(), escaped.channel());
+        assertEquals("# staff draft", escaped.text());
     }
 
     @Test
