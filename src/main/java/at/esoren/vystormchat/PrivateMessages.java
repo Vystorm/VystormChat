@@ -184,6 +184,7 @@ final class PrivateMessages {
         if (decorate && tabs.lineIcons) line = Component.text().append(Component.text(tabs.pmIcon() + " ", net.kyori.adventure.text.format.TextColor.color(0xFF77CC))
                 .clickEvent(ChatTabs.writeTo(other.getName()))
                 .hoverEvent(HoverEvent.showText(plugin.lang().component(viewer, "tabs.hover-private", "player", other.getName())))).append(line).build();
+        if (viewer instanceof Player player && plugin.look() != null) line = plugin.look().withBar(player, net.kyori.adventure.text.format.TextColor.color(0xFF77CC), line);
         plugin.core().compat().platform().sendMessage(viewer, line);
     }
 

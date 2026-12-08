@@ -649,6 +649,12 @@ chat-history:
 # comes on join, on every tab change and when a new private tab opens, and again only after it scrolled away and
 # something changed, or when a tab starts to blink, at most every refresh-min-seconds. The chat HUD tile shows the same
 # tabs. Lines get the channel icon (click: switch to the channel), the text copies on click, a name opens its private tab.
+# Vystorm look for the normal chat (1.26.0, needs Vystorm Core 0.83.0 and its resource pack): the chat box and input
+# field as a Vystorm panel, a channel colour bar in front of every channel line, the tab line as chips. Players switch
+# bars and chips off in their personal settings; Core's screens.chat-look: false turns it off for the whole server too.
+chat-look:
+  enabled: true
+
 chat-tabs:
   enabled: false
   # Another tab than All shows only its own lines (plus your own, private messages and mentions); the rest waits as unread.

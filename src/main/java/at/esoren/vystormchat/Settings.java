@@ -70,6 +70,8 @@ final class Settings {
         // Chat tabs and network chat (1.25.0): off until the admin switches them on; a missing key counts as off
         /** Clickable channel tabs in the chat (All, channels, Discord, private conversations) that choose where you write. */
         CHAT_TABS("chat-tabs.enabled", false),
+        /** Vystorm look for the chat (1.26.0, Core 0.83.0 and its pack): panel box, channel colour bars, tab chips. On by default. */
+        CHAT_LOOK("chat-look.enabled"),
         /** Channels with scope network are relayed to the other servers through Vystorm Core's network hub. */
         NETWORK_CHAT("network-chat.enabled", false),
         // Tab list (1.23.0): off until the admin switches it on; a missing key counts as off for the module and its network part

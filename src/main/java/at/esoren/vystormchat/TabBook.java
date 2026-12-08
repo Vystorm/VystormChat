@@ -159,6 +159,13 @@ final class TabBook {
         return (dirty && linesSince >= minLines || newMark) && now - lastLineAt >= minMillis;
     }
 
+    /** Whether the last tab line was drawn with Core's chat look (chips); null before the first line. */
+    private Boolean lineLook;
+
+    Boolean lineLook() { return lineLook; }
+
+    void lineLook(boolean look) { lineLook = look; }
+
     void lineSent(long now) {
         linesSince = 0;
         dirty = false;

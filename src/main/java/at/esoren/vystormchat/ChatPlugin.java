@@ -142,6 +142,7 @@ final class ChatPlugin {
         tabs = new ChatTabs(this);
         tabs.configure(getConfig().getConfigurationSection("chat-tabs"));
         tasks.timer(45L, 20L, tabs::tick);
+        configureLook();
         network = new ChatNetwork(this, new CoreLink());
         network.configure(getConfig().getConfigurationSection("network-chat"));
         network.start();
@@ -271,6 +272,7 @@ final class ChatPlugin {
         if (history != null) history.size(getConfig().getInt("chat-history.size", 100));
         if (hud != null) hud.configure(getConfig().getConfigurationSection("chat-hud"));
         if (tabs != null) tabs.configure(getConfig().getConfigurationSection("chat-tabs"));
+        if (tabs != null) configureLook();   // only after onEnable created the parts (load() runs first there)
         if (network != null) network.configure(getConfig().getConfigurationSection("network-chat"));
         if (rankingsReady) applyRankings();   // rankings.enabled applies on /vchat reload without a restart
     }
@@ -841,9 +843,19 @@ final class ChatPlugin {
     private ChatHistory history;
     private ChatHud hud;
     private ChatTabs tabs;
+    private final ChatLookLink look = new ChatLookLink();
     private ChatNetwork network;
     /** The chat tabs (1.25.0); null in tests and after disable. */
     ChatTabs tabs() { return tabs; }
+
+    /** Core's Vystorm chat look (1.26.0). */
+    ChatLookLink look() { return look; }
+
+    private void configureLook() {
+        look.configure(owner, getConfig().getBoolean("chat-look.enabled", true), player -> {
+            if (tabs != null) tabs.lookChanged(player);
+        }, getLogger());
+    }
     /** Network chat (1.25.0); null in tests and after disable. */
     ChatNetwork network() { return network; }
     ChatHistory history() { return history; }

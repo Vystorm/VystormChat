@@ -353,14 +353,82 @@ final class ChatTabs {
     }
 
     Component line(Player player) {
-        return line(tabs(player), plugin.lang().component(player, "tabs.hover-close"), blink);
+        Component close = plugin.lang().component(player, "tabs.hover-close");
+        ChatLookLink look = plugin.look();
+        if (look != null && look.shows(player)) {
+            Component chips = chipLine(tabs(player), close, blink, look);
+            if (chips != null) return chips;
+        }
+        return line(tabs(player), close, blink);
+    }
+
+    /** Extra width of a tab drawn as a chip: padding on both sides minus the narrower gap (2 px instead of a 4 px space). */
+    static final int CHIP_EXTRA = 2 * 3 + 2 - 4;
+
+    /**
+     * The tab line in the Vystorm chat look (1.26.0): every tab is a chip (the chat look font of Core), the selected one
+     * gold tinted with its label bold, unread and mention chips pulse with Core's pack (steady when blinking is off).
+     * Null when the look cannot draw a chip (the caller sends the plain line).
+     */
+    static Component chipLine(List<Tab> tabs, Component closeHover, boolean blink, ChatLookLink look) {
+        tabs = fit(tabs, LINE_WIDTH - CHIP_EXTRA * tabs.size());
+        TextComponent.Builder out = Component.text();
+        boolean first = true;
+        for (Tab tab : tabs) {
+            if (!first) {
+                Component gap = look.space(2);
+                if (gap == null) return null;
+                out.append(gap);
+            }
+            first = false;
+            boolean selected = tab.mark() == TabBook.Mark.SELECTED;
+            TextColor marker = switch (tab.mark()) {
+                case MENTION -> blink ? BLINK_MENTION : NamedTextColor.RED;
+                case UNREAD -> blink ? BLINK_UNREAD : NamedTextColor.GOLD;
+                default -> null;
+            };
+            TextComponent.Builder label = Component.text();
+            String text = tab.label().isEmpty() ? tab.icon() : tab.icon() + " " + tab.label();
+            // selected: white bold on the gold chip, like the selected tab of Core's hub
+            if (selected) label.append(Component.text(text, NamedTextColor.WHITE).decorate(TextDecoration.BOLD));
+            else label.append(Component.text(text, marker != null ? marker : tab.colour()));
+            if (tab.unread() > 0 && !selected)
+                label.append(Component.text(" " + Math.min(99, tab.unread()) + (tab.mark() == TabBook.Mark.MENTION ? "!" : ""), marker != null ? marker : NamedTextColor.GOLD));
+            ChatLookLink.Chip state = selected ? ChatLookLink.Chip.SELECTED
+                    : !blink || marker == null ? ChatLookLink.Chip.NORMAL
+                    : tab.mark() == TabBook.Mark.MENTION ? ChatLookLink.Chip.MENTION : ChatLookLink.Chip.UNREAD;
+            Component chip = look.chip(label.build(), width(shown(tab), selected), state);
+            if (chip == null) return null;
+            out.append(chip.clickEvent(ClickEvent.runCommand(COMMAND + tab.key())).hoverEvent(HoverEvent.showText(tab.hover())));
+            if (tab.closable())
+                out.append(Component.text(" ✕", NamedTextColor.DARK_GRAY)
+                        .clickEvent(ClickEvent.runCommand(COMMAND + TabBook.CLOSE_PREFIX + tab.key().substring(TabBook.PM_PREFIX.length())))
+                        .hoverEvent(HoverEvent.showText(closeHover)));
+        }
+        return out.build();
     }
 
     void sendLine(Player player) {
         if (!active() || !player.isOnline()) return;
         plugin.core().compat().platform().sendMessage(player, line(player));
+        ChatLookLink look = plugin.look();
+        boolean chips = look != null && look.shows(player);
         TabBook book = book(player.getUniqueId());
-        synchronized (book) { book.lineSent(System.currentTimeMillis()); }
+        synchronized (book) { book.lineSent(System.currentTimeMillis()); book.lineLook(chips); }
+    }
+
+    /**
+     * Core's chat look changed for the player (pack loaded, personal setting switched): the tab line is sent again when
+     * the last one was drawn the other way. Nothing before the first line (the join line comes anyway). Server thread.
+     */
+    void lookChanged(Player player) {
+        if (!active() || !player.isOnline()) return;
+        ChatLookLink look = plugin.look();
+        boolean chips = look != null && look.shows(player);
+        TabBook book = book(player.getUniqueId());
+        Boolean last;
+        synchronized (book) { last = book.lineLook(); }
+        if (last != null && last != chips) sendLine(player);
     }
 
     // ------------------------------------------------------------------ selecting
@@ -471,8 +539,10 @@ final class ChatTabs {
         String icon = entry.pm() ? pmIcon() : channel == null ? "•" : icon(channel);
         TextColor colour = entry.pm() ? TextColor.color(0xFF77CC) : channel == null ? NamedTextColor.GRAY : colour(channel.color());
         String name = entry.pm() && entry.own() ? "→ " + entry.name() : entry.name();
-        return Component.text().append(Component.text("↺ ", NamedTextColor.DARK_GRAY)).append(Component.text(icon + " ", colour))
+        Component line = Component.text().append(Component.text("↺ ", NamedTextColor.DARK_GRAY)).append(Component.text(icon + " ", colour))
                 .append(Component.text(name + ": ", NamedTextColor.GRAY)).append(Component.text(entry.text(), NamedTextColor.GRAY)).build();
+        ChatLookLink look = plugin.look();
+        return look == null ? line : look.withBar(player, colour, line);
     }
 
     // ------------------------------------------------------------------ line decorations
@@ -487,8 +557,9 @@ final class ChatTabs {
 
     /** A channel line from outside the normal pipeline (network, Discord): icon in front when line icons are on. */
     Component decorateChannelLine(Player viewer, Channel channel, Component line) {
-        if (!lineIcons) return line;
-        return Component.text().append(icon(plugin.lang().language(viewer), channel)).append(line).build();
+        if (lineIcons) line = Component.text().append(icon(plugin.lang().language(viewer), channel)).append(line).build();
+        ChatLookLink look = plugin.look();
+        return look == null ? line : look.withBar(viewer, colour(channel.color()), line);
     }
 
     /** The message text: click copies it, the hover names the actions of the line. */

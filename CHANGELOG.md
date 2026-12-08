@@ -1,3 +1,8 @@
+## 1.26.0 — 2026-12-07
+
+- Requires Vystorm Core again (the no-Core Lite mode was removed).
+- Vystorm look for the normal chat (needs Vystorm Core 0.83.0 and its resource pack, on by default, `chat-look.enabled`): the chat box and the input field are drawn as a Vystorm panel instead of the black box, every channel line starts with a bar in its channel colour at the left edge (private messages pink), and the tab line shows its tabs as chips: the selected one gold, unread and mention chips pulse. Players switch bars and chips off in their personal settings ("Vystorm chat look"), the server with `chat-look.enabled: false` or Core's `screens.chat-look: false`. The box style applies at the default chat scale and line spacing.
+
 ## 1.25.0 — 2026-12-06
 
 - New chat tabs, switched off until you set `chat-tabs.enabled: true`: a clickable tab line in the normal chat, like in Warframe. Tabs: All, every channel you can read (Party and City only while you are a member, Vystorm Parties and VystormCityClaim are used when installed), Discord (when a channel is bridged) and one tab for each private conversation, which opens by itself when someone writes to you. Click a tab and your next message goes there; a private tab writes to that player, a channel prefix like `!` still picks a channel. With `chat-tabs.filter` another tab than All shows only its own lines (plus your own, private messages and mentions); switching replays the tab's last lines (`chat-tabs.replay-lines`).

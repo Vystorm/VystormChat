@@ -113,18 +113,20 @@ final class Delivery {
     /** The line for one viewer (console: English, no extras). */
     Component render(Object viewer) {
         Lang lang = service.lang();
-        if (!(viewer instanceof Player player)) return line("en", null, false, false, false, false);
+        if (!(viewer instanceof Player player)) return line("en", null, false, false, false, false, false);
         UUID id = player.getUniqueId();
         Profile profile = service.plugin().profiles().cached(id);
         boolean timestamps = settings.enabled(Settings.Feature.TIMESTAMPS) && profile != null && profile.timestamps();
         boolean spy = reach.get(id) == Visibility.Reach.SPY;
         String language = lang.language(player);
         boolean pm = settings.enabled(Settings.Feature.PRIVATE_MESSAGES) && player.hasPermission("vystormchat.msg");
-        if (mentions(id)) return line(language, id, spy, timestamps, true, pm);
-        return lines.computeIfAbsent(language + '|' + timestamps + '|' + spy + '|' + pm, key -> line(language, null, spy, timestamps, true, pm));
+        ChatLookLink lookLink = service.plugin().look();
+        boolean look = lookLink != null && lookLink.shows(player);
+        if (mentions(id)) return line(language, id, spy, timestamps, true, pm, look);
+        return lines.computeIfAbsent(language + '|' + timestamps + '|' + spy + '|' + pm + '|' + look, key -> line(language, null, spy, timestamps, true, pm, look));
     }
 
-    private Component line(String language, UUID highlight, boolean spy, boolean timestamps, boolean clientTag, boolean pm) {
+    private Component line(String language, UUID highlight, boolean spy, boolean timestamps, boolean clientTag, boolean pm, boolean look) {
         Lang lang = service.lang();
         ChatTabs tabs = service.plugin().tabs();
         boolean decorate = tabs != null && tabs.decorates();
@@ -148,6 +150,8 @@ final class Delivery {
             String at = DateTimeFormatter.ofPattern(settings.timestampFormat, Locale.ROOT).withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(time));
             line = Component.text().append(line).hoverEvent(HoverEvent.showText(lang.component(language, "timestamp-hover", "time", at))).build();
         }
+        // Vystorm chat look: the channel bar at the left edge of the chat box, first so it also spans spy and time lines
+        if (look) line = service.plugin().look().withBarAlways(ChatTabs.colour(channel.color()), line);
         return clientTag ? service.clientTab(channel, line) : line;
     }
 
