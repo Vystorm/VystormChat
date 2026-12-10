@@ -62,21 +62,21 @@ final class Settings {
         /** The ranking chat:messages in Core's placeholders (1.19.0; needs Core 0.67.0). Off: nothing is counted or offered. */
         RANKINGS("rankings.enabled"),
         TUTORIAL("tutorial.enabled"),
-        // Chat HUD and history screen (1.24.0): off until the admin switches them on; a missing key counts as off
+        // Chat HUD and history screen (1.24.0): on by default since 1.27.0; a missing key counts as on
         /** The newest chat lines and channel tabs with unread counts in Core's HUD corner window. */
-        CHAT_HUD("chat-hud.enabled", false),
+        CHAT_HUD("chat-hud.enabled"),
         /** The history screen with every channel's last lines, unread counts and a private messages tab (/vchat ui). */
-        CHAT_HISTORY("chat-history.enabled", false),
-        // Chat tabs and network chat (1.25.0): off until the admin switches them on; a missing key counts as off
+        CHAT_HISTORY("chat-history.enabled"),
+        // Chat tabs (1.25.0, on by default since 1.27.0) and network chat (off): a missing key counts as the default
         /** Clickable channel tabs in the chat (All, channels, Discord, private conversations) that choose where you write. */
-        CHAT_TABS("chat-tabs.enabled", false),
+        CHAT_TABS("chat-tabs.enabled"),
         /** Vystorm look for the chat (1.26.0, Core 0.83.0 and its pack): panel box, channel colour bars, tab chips. On by default. */
         CHAT_LOOK("chat-look.enabled"),
         /** Channels with scope network are relayed to the other servers through Vystorm Core's network hub. */
         NETWORK_CHAT("network-chat.enabled", false),
-        // Tab list (1.23.0): off until the admin switches it on; a missing key counts as off for the module and its network part
+        // Tab list (1.23.0, on by default since 1.27.0): a missing key counts as on for the module, off for its network part
         /** The player list: header and footer, names with prefix and suffix, order and sections. */
-        TABLIST("tablist.enabled", false),
+        TABLIST("tablist.enabled"),
         TABLIST_HEADER("tablist.header.enabled", true, TABLIST),
         TABLIST_NAMES("tablist.names.enabled", true, TABLIST),
         /** Players of the other servers of the network as entries in the player list (needs Vystorm Core 0.53.0 and a proxy hub). */

@@ -26,7 +26,7 @@ import org.bukkit.metadata.MetadataValue;
 /**
  * The tab list (player list): header and footer with placeholders, names with prefix, suffix and group colour, order
  * by rank, sections per server and per world, and players of the other servers of the network as fake entries.
- * Switches: tablist.enabled (the module, off until switched on), .header, .names, .network, .sections. Server thread.
+ * Switches: tablist.enabled (the module, on by default since 1.27.0), .header, .names, .network, .sections. Server thread.
  *
  * <p>Paper-only calls (adventure list names, header and footer) fall back to legacy text on Spigot; the numeric list
  * order (Minecraft 1.21.2+) is reached by reflection, so the plugin still compiles and runs on 1.20.6.

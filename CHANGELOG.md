@@ -1,3 +1,7 @@
+## 1.27.0 — 2026-12-10
+
+- Tab list, chat HUD, history and chat tabs are on by default. A fresh install now starts with the tab list (`tablist.enabled`), the chat HUD (`chat-hud.enabled`), the chat history screen (`chat-history.enabled`) and the chat tabs (`chat-tabs.enabled`) switched on. Servers that already have these keys in their config.yml keep their value; only a missing key counts as on now. The Discord bridge and the network chat stay off. Every switch has a plain name in `/vadmin features`; to turn one off set it to `false` in config.yml and use `/vchat reload`.
+
 ## 1.26.0 — 2026-12-07
 
 - Requires Vystorm Core again (the no-Core Lite mode was removed).

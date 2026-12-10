@@ -575,10 +575,10 @@ discord:
     enabled: false
     webhook: ""
 
-# Tab list (the player list under Tab). Off until you switch it on. Applies on /vchat reload.
+# Tab list (the player list under Tab). On by default. Applies on /vchat reload.
 tablist:
   # The module. Everything below needs this switch.
-  enabled: false
+  enabled: true
   # Redraw every this many ticks (10-600). Changes of players, servers and worlds are drawn within half a second.
   update-ticks: 20
   # Name of this server in the list and in <server>. Empty: the name the network gives it, else the server software's name.
@@ -626,7 +626,7 @@ tablist:
 # drawn by Core's resource pack; without the pack nothing extra is shown). The normal chat stays as it is, the server
 # cannot hide its lines. Players switch it off for themselves in /vsettings. Applies on /vchat reload.
 chat-hud:
-  enabled: false
+  enabled: true
   # How many of the newest lines the window shows (1 or 2; the window has three rows: tabs and two lines).
   lines: 2
   # The window fades this many seconds (2-60) after the last message.
@@ -637,7 +637,7 @@ chat-hud:
 # Chat history screen: every channel's last lines, unread counts, a private messages tab and a Write here button that
 # opens Core's text input. Open it with /vchat ui or from the chat menu.
 chat-history:
-  enabled: false
+  enabled: true
   # Lines kept per player over all channels (20-300), in memory only.
   size: 100
 
@@ -656,7 +656,7 @@ chat-look:
   enabled: true
 
 chat-tabs:
-  enabled: false
+  enabled: true
   # Another tab than All shows only its own lines (plus your own, private messages and mentions); the rest waits as unread.
   filter: true
   # Private messages and mentions of you are shown whatever tab is selected.

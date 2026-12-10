@@ -157,19 +157,26 @@ class ChatHudTest {
 
     // ---- switches, profile and language
 
-    @Test void bothSwitchesShipOffAndOldConfigsStayOff() throws Exception {
+    @Test void bothSwitchesShipOnAndOldConfigsKeepTheirExplicitValues() throws Exception {
         Logger log = Logger.getLogger("ChatHudTest");
         Settings old = new Settings(new YamlConfiguration(), log);
-        assertFalse(old.enabled(Settings.Feature.CHAT_HUD));
-        assertFalse(old.enabled(Settings.Feature.CHAT_HISTORY));
+        assertTrue(old.enabled(Settings.Feature.CHAT_HUD), "a missing key counts as on");
+        assertTrue(old.enabled(Settings.Feature.CHAT_HISTORY));
+        YamlConfiguration explicitOff = new YamlConfiguration();
+        explicitOff.set("chat-hud.enabled", false);
+        explicitOff.set("chat-history.enabled", false);
+        Settings kept = new Settings(explicitOff, log);
+        assertFalse(kept.enabled(Settings.Feature.CHAT_HUD), "an explicit false is kept");
+        assertFalse(kept.enabled(Settings.Feature.CHAT_HISTORY));
         try (var in = getClass().getResourceAsStream("/config.yml")) {
             YamlConfiguration shipped = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
-            assertFalse(shipped.getBoolean("chat-hud.enabled", true));
-            assertFalse(shipped.getBoolean("chat-history.enabled", true));
+            assertTrue(shipped.getBoolean("chat-hud.enabled", false));
+            assertTrue(shipped.getBoolean("chat-history.enabled", false));
             assertEquals(2, shipped.getInt("chat-hud.lines"));
             assertEquals(8, shipped.getInt("chat-hud.fade-seconds"));
             YamlConfiguration on = new YamlConfiguration();
             on.set("chat-hud.enabled", true);
+            on.set("chat-history.enabled", false);
             Settings enabled = new Settings(on, log);
             assertTrue(enabled.active(Settings.Feature.CHAT_HUD));
             assertFalse(enabled.active(Settings.Feature.CHAT_HISTORY), "each part has its own switch");

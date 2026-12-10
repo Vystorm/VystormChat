@@ -19,7 +19,7 @@ import org.bukkit.entity.Player;
  * holds three rows of plain text: tabs, then the last one or two lines. It fades some seconds after the last message.
  * Core redraws the window in place, so nothing flickers. Without the pack Core shows nothing. Server thread only.
  *
- * <p>Switches: {@code chat-hud.enabled} (off until switched on) and the per-player toggle in /vsettings.
+ * <p>Switches: {@code chat-hud.enabled} (on by default since 1.27.0) and the per-player toggle in /vsettings.
  */
 final class ChatHud {
     static final String CAPABILITY = "hud-window";

@@ -352,13 +352,13 @@ class ChatTabsTest {
     }
 
     @Test
-    void givenSwitches_thenTabsAndNetworkChatAreOffInOldAndShippedConfigsAndNetworkChatAddsAChannel() {
+    void givenSwitches_thenTabsAreOnAndNetworkChatIsOffInOldAndShippedConfigsAndNetworkChatAddsAChannel() {
         Settings old = new Settings(YamlConfiguration.loadConfiguration(new File("src/test/resources/config-1.16.yml")), Logger.getLogger("test"));
-        assertFalse(old.active(Settings.Feature.CHAT_TABS));
+        assertTrue(old.active(Settings.Feature.CHAT_TABS));
         assertFalse(old.active(Settings.Feature.NETWORK_CHAT));
         YamlConfiguration shipped = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
         Settings fresh = new Settings(shipped, Logger.getLogger("test"));
-        assertFalse(fresh.active(Settings.Feature.CHAT_TABS));
+        assertTrue(fresh.active(Settings.Feature.CHAT_TABS));
         assertFalse(fresh.channels.containsKey("network"), "no network channel while network chat is off");
         assertTrue(shipped.getBoolean("chat-tabs.filter"));
         assertEquals(8, shipped.getInt("chat-tabs.replay-lines"));

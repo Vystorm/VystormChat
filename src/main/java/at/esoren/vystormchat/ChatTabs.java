@@ -22,7 +22,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 
 /**
- * Warframe-like channel tabs in the vanilla chat (1.25.0, switch {@code chat-tabs.enabled}, off by default): a clickable
+ * Warframe-like channel tabs in the vanilla chat (1.25.0, switch {@code chat-tabs.enabled}, on by default since 1.27.0): a clickable
  * tab line (All, every channel the player reads, Discord, one tab per private conversation). Clicking a tab selects it;
  * the selected tab decides where the next message goes (a private tab writes to that player) and, with the filter on,
  * which lines the chat shows. Tabs with unread lines blink (marker colours animated by Core's text shader when the

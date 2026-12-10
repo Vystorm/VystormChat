@@ -405,11 +405,11 @@ class SwitchesTest {
         // /discord follows discord.invite.enabled, which ships off (1.18.0)
         assertFalse(trees.get("discord").visibleTo(null), "discord.invite.enabled ships off");
         assertTrue(trees.values().stream().allMatch(root -> root.visibleTo(null) || root.name().equals("discord")));
-        // /vchat ui follows chat-history.enabled, which ships off (1.24.0)
-        assertFalse(trees.get("vchat").children().get("ui").visibleTo(null), "chat-history.enabled ships off");
-        // /vchat tab and /vchat tabs follow chat-tabs.enabled, which ships off (1.25.0)
-        assertFalse(trees.get("vchat").children().get("tab").visibleTo(null), "chat-tabs.enabled ships off");
-        assertTrue(trees.get("vchat").children().values().stream().allMatch(sub -> sub.visibleTo(null) || List.of("ui", "tab", "tabs").contains(sub.name())));
+        // /vchat ui follows chat-history.enabled, which ships on (since 1.27.0)
+        assertTrue(trees.get("vchat").children().get("ui").visibleTo(null), "chat-history.enabled ships on");
+        // /vchat tab and /vchat tabs follow the running tab service (chat-tabs.enabled ships on since 1.27.0); this test plugin has none
+        assertFalse(trees.get("vchat").children().get("tab").visibleTo(null), "no tab service in this test plugin");
+        assertTrue(trees.get("vchat").children().values().stream().allMatch(sub -> sub.visibleTo(null) || List.of("tab", "tabs").contains(sub.name())));
         // the same built trees follow the switches: no second registration needed
         plugin.service().configure(settings(Settings.Feature.PRIVATE_MESSAGES, Settings.Feature.CHANNEL_CHOICE, Settings.Feature.REPORTS));
         assertFalse(trees.get("msg").visibleTo(null) || trees.get("reply").visibleTo(null));

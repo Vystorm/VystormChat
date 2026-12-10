@@ -549,16 +549,21 @@ class TabTest {
 
         @Test void givenAnOldConfigWithoutTheSection_whenRead_thenTheModuleAndItsNetworkPartAreOff() {
             Settings old = new Settings(YamlConfiguration.loadConfiguration(new File("src/test/resources/config-1.16.yml")), Logger.getLogger("test"));
-            assertFalse(old.enabled(Settings.Feature.TABLIST));
+            assertTrue(old.enabled(Settings.Feature.TABLIST), "a missing key counts as on");
             assertFalse(old.active(Settings.Feature.TABLIST_NETWORK));
-            assertFalse(old.active(Settings.Feature.TABLIST_HEADER), "needs the module switch");
+            assertTrue(old.active(Settings.Feature.TABLIST_HEADER));
+            YamlConfiguration explicitOff = new YamlConfiguration();
+            explicitOff.set("tablist.enabled", false);
+            Settings kept = new Settings(explicitOff, Logger.getLogger("test"));
+            assertFalse(kept.active(Settings.Feature.TABLIST), "an explicit false is kept");
+            assertFalse(kept.active(Settings.Feature.TABLIST_HEADER), "needs the module switch");
         }
 
-        @Test void givenTheShippedConfig_whenRead_thenTheModuleShipsOffAndTheSwitchesDependOnIt() {
+        @Test void givenTheShippedConfig_whenRead_thenTheModuleShipsOnAndTheSwitchesDependOnIt() {
             YamlConfiguration shipped = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
-            assertFalse(shipped.getBoolean("tablist.enabled", true));
+            assertTrue(shipped.getBoolean("tablist.enabled", false));
             assertFalse(shipped.getBoolean("tablist.network.enabled", true));
-            assertFalse(new Settings(shipped, Logger.getLogger("test")).active(Settings.Feature.TABLIST));
+            assertTrue(new Settings(shipped, Logger.getLogger("test")).active(Settings.Feature.TABLIST));
             YamlConfiguration on = new YamlConfiguration();
             for (String key : shipped.getKeys(true)) if (!shipped.isConfigurationSection(key)) on.set(key, shipped.get(key));
             on.set("tablist.enabled", true);
