@@ -366,6 +366,15 @@ final class Settings {
 
     Channel channel(String id) { return id == null ? null : channels.get(id.toLowerCase(Locale.ROOT)); }
 
+    /** A channel typed by a player: its id or one of its {@code aliases} (as in {@code /channel g}), any case; or null. */
+    Channel find(String name) {
+        Channel channel = channel(name);
+        if (channel != null || name == null) return channel;
+        String alias = name.toLowerCase(Locale.ROOT);
+        for (Channel candidate : channels.values()) if (candidate.aliases().contains(alias)) return candidate;
+        return null;
+    }
+
     Channel defaultChannel() { return channels.get(defaultChannel); }
 
     /** The channel {@code /vtrade} is bridged into, or null. */

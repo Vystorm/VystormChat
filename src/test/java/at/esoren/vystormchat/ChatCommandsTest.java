@@ -172,6 +172,39 @@ class ChatCommandsTest {
     }
 
     @Test
+    void channelAliasesWorkForJoinLeaveAndSlowModeLikeForSwitching() throws Exception {
+        ChatPlugin plugin = mock(ChatPlugin.class, RETURNS_DEEP_STUBS);
+        Plugin owner = mock(Plugin.class);
+        when(owner.isEnabled()).thenReturn(true);
+        when(owner.getName()).thenReturn("VystormChat");
+        Lang lang = Lang.create("VystormChat", Map.of("en", read("en.yml")));
+        var config = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                new java.io.File("src/main/resources/config.yml"));
+        Settings settings = new Settings(config, java.util.logging.Logger.getLogger("test"));
+        when(plugin.service().settings()).thenReturn(settings);
+        Player actor = player(Locale.US, "vystormchat.use", "vystormchat.slowmode");
+        Map<String, CommandRegistration> roots = new LinkedHashMap<>();
+        for (var spec : Commands.specs(plugin, alias -> false))
+            roots.put(spec.name(), CommandTesting.detached(owner, lang, spec));
+        Channel global = settings.channel("global"), world = settings.channel("world");
+        assertTrue(global.aliases().contains("g") && world.aliases().contains("wc"), "default config aliases");
+        // /ch g already switched to Global; join, leave and slowmode now take the same alias (and any case)
+        roots.get("channel").execute(actor, "ch", new String[]{"g"});
+        verify(plugin).focus(actor, global);
+        roots.get("channel").execute(actor, "ch", new String[]{"leave", "g"});
+        verify(plugin).listen(actor, global, false);
+        roots.get("channel").execute(actor, "ch", new String[]{"join", "WC"});
+        verify(plugin).listen(actor, world, true);
+        roots.get("slowmode").execute(actor, "slowmode", new String[]{"5", "g"});
+        verify(plugin).slowMode(actor, global, 5);
+        assertFalse(String.join("\n", chat).contains("There is no channel"), chat.toString());
+        // a name that is neither an id nor an alias still answers the unknown-channel message
+        roots.get("channel").execute(actor, "ch", new String[]{"leave", "nope"});
+        assertTrue(String.join("\n", chat).contains("There is no channel 'nope'"), chat.toString());
+        verify(plugin, never()).listen(eq(actor), isNull(), anyBoolean());
+    }
+
+    @Test
     void keywordCommandsAreLocalizedPersistentAndPermissionChecked() throws Exception {
         var plugin = mock(ChatPlugin.class);
         var profiles = mock(ProfileStore.class);

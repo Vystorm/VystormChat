@@ -305,8 +305,7 @@ final class Commands {
         String name = ctx.get("channel");
         if (name == null) { plugin.menu().open(player); return; }
         Settings settings = plugin.service().settings();
-        Channel channel = settings.channel(name);
-        if (channel == null) for (Channel candidate : settings.channels.values()) if (candidate.aliases().contains(name.toLowerCase(java.util.Locale.ROOT))) channel = candidate;
+        Channel channel = settings.find(name);
         if (channel == null) throw ctx.fail("channel-unknown", "channel", name);
         String message = ctx.get("message");
         if (message == null) plugin.focus(player, channel);
@@ -314,7 +313,7 @@ final class Commands {
     }
 
     private void listen(CommandContext ctx, boolean on) {
-        Channel channel = plugin.service().settings().channel(ctx.get("channel"));
+        Channel channel = plugin.service().settings().find(ctx.get("channel"));
         if (channel == null) throw ctx.fail("channel-unknown", "channel", ctx.get("channel"));
         plugin.listen(ctx.player(), channel, on);
     }
@@ -404,7 +403,7 @@ final class Commands {
         Channel channel = null;
         String name = ctx.get("channel");
         if (name != null) {
-            channel = plugin.service().settings().channel(name);
+            channel = plugin.service().settings().find(name);
             if (channel == null) throw ctx.fail("channel-unknown", "channel", name);
         }
         plugin.slowMode(sender, channel, seconds);
