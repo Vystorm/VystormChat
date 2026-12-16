@@ -1,3 +1,10 @@
+## 1.28.0 — 2026-12-16
+
+- Runs on Folia: menus, speech bubbles, mentions, keyword alerts, the chat HUD, chat tabs, the tab list and paid channels work on the thread of each player, and messages that run a command (`/msg` forwards) run on the writer's own thread. It still runs on Paper, Purpur and Spigot as before.
+- Requires Vystorm Core 0.88.0 or newer.
+- `/vchat msg NAME`: a vanished player never shadows a visible one with a similar name any more (`/msg Ste` reaches the visible Steve2), and the exact name of a vanished player finds nobody instead of a similar visible player.
+- Chat plugin check (`compatibility-check.enabled`, on): when another chat plugin is installed (EssentialsChat, ChatControl, VentureChat, CarbonChat, LPC, ChatEx, DeluxeChat ...) or another plugin changes chat after Vystorm Chat, the console says so once at start. When another plugin replaces Vystorm Chat's chat format on a real message, the console names it once. Two chat plugins on the same messages are the usual cause of lines that come twice or in the wrong format. Nothing is shown in the chat.
+
 ## 1.27.1 — 2026-12-12
 
 - `/channel join`, `/channel leave` and `/slowmode SECONDS CHANNEL` now accept a channel's short alias, like `/channel g` already did: `/ch leave g` hides Global instead of answering "There is no channel 'g'". Upper or lower case does not matter.

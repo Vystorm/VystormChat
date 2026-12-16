@@ -110,6 +110,13 @@ final class ChatListener implements Listener {
     @EventHandler
     public void onServerLoaded(org.bukkit.event.server.ServerLoadEvent event) {
         plugin.load(); // again: forward commands like /partychat exist only now
+        if (!plugin.off(Settings.Feature.COMPATIBILITY_CHECK)) {
+            try {
+                java.util.List<String> names = new java.util.ArrayList<>();
+                for (org.bukkit.plugin.Plugin other : plugin.owner().getServer().getPluginManager().getPlugins()) if (other.isEnabled()) names.add(other.getName());
+                plugin.conflicts().atStart(names, ChatConflicts.registered());
+            } catch (RuntimeException | LinkageError failure) { plugin.getLogger().log(Level.FINE, "Chat compatibility check failed", failure); }
+        }
         plugin.getLogger().info("Hooks: " + plugin.hooks().summary());
     }
 

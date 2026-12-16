@@ -62,6 +62,8 @@ final class Settings {
         /** The ranking chat:messages in Core's placeholders (1.19.0; needs Core 0.67.0). Off: nothing is counted or offered. */
         RANKINGS("rankings.enabled"),
         TUTORIAL("tutorial.enabled"),
+        /** Console warning at start (and once while running) when another plugin formats or re-sends chat too. */
+        COMPATIBILITY_CHECK("compatibility-check.enabled"),
         // Chat HUD and history screen (1.24.0): on by default since 1.27.0; a missing key counts as on
         /** The newest chat lines and channel tabs with unread counts in Core's HUD corner window. */
         CHAT_HUD("chat-hud.enabled"),

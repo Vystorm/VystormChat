@@ -2,7 +2,7 @@
 
 **Modern chat channels with menus instead of commands.** Global, local, world, trade, staff, party, city and faction chat out of the box, plus as many own channels as you like. Private messages with reply and ignore, hover cards on every name, `[item]` showcase, mentions with sound, and moderation that actually helps: anti-spam, word and link filter, mutes with reason, slow mode and a rotating chat log. Players never need to remember a command: everything is in the chat menu and in `/vsettings`.
 
-Requires **[Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.65.0 or newer** (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `test1206`, against Paper 1.20.6, plus unit tests of the Bukkit chat adapter that Spigot/CraftBukkit use. Use the Java version your server needs. See COMPATIBILITY.md for the exact validation scope. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
+Requires **[Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.88.0 or newer** (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `test1206`, against Paper 1.20.6, plus unit tests of the Bukkit chat adapter that Spigot/CraftBukkit use. Use the Java version your server needs. See COMPATIBILITY.md for the exact validation scope. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 
 On servers without native dialogs, Core presents message, ignore and moderation forms as chat prompts. Chest menus and all chat features remain available. Unknown configured channel icons fall back to an oak sign; sounds unavailable on the server cannot play.
 
@@ -52,7 +52,7 @@ Use `/vchat keywords test TEXT` to privately preview the first matching phrase w
 - `/vchat replylock` locks your current `/r` partner until logout; repeat to unlock. Incoming messages and messages you send to someone else keep the locked partner. All existing privacy and moderation checks still apply.
 - `/vchat msg`, `/r`, sound for the receiver, click a name to answer.
 - `/ignore` with a menu; ignored players disappear from chat and private messages.
-- "Allow private messages" switch in `/vsettings`; vanished players count as offline.
+- "Allow private messages" switch in `/vsettings`; vanished players count as offline, also for short names (`/msg Ste` never picks a vanished player).
 - `/socialspy` for staff: private messages and spy channels (local, party, city, faction by default).
 
 **Moderation**
@@ -135,7 +135,7 @@ The trade channel uses Core's `vystorm_core.chat.trade.send` and `.receive` (eve
 
 ## Switches
 
-Every feature has an on/off switch in `config.yml` (listed in Vystorm Core's `/vadmin features`, applied on reload): `chat.enabled` (the whole plugin), `quick-prefixes.enabled`, `paid-channels.enabled`, `channel-choice.enabled`, `notify-nobody-heard`, `family-links.enabled`, `client-tabs`, `name-formats.enabled`, `placeholderapi`, `hover-cards.enabled`, `timestamps.enabled`, `showcase.enabled`, `emojis.enabled`, `links.enabled`, `mentions.enabled`, `mentions.plain-names`, `mentions.action-bar`, `player-formatting.enabled`, `keyword-alerts.enabled`, `private-messages.enabled`, `ignore.enabled`, `social-spy.enabled`, `moderation.spam.enabled`, `moderation.filter.enabled`, `moderation.notify-staff`, `mutes.enabled`, `clear-chat.enabled`, `slow-mode.enabled`, `reports.enabled`, `log.enabled`, `log.private-messages`, `console-log`, `announcements.enabled`, `bubbles.enabled`, `chat-menu.enabled`, `relay.enabled`, `rankings.enabled` (the ranking below, 1.19.0), `tutorial.enabled`, and the tab list switches `tablist.enabled` (off until you switch it on), `tablist.header.enabled`, `tablist.names.enabled`, `tablist.network.enabled` (off) and `tablist.sections.enabled`. A switched-off feature answers "This feature is switched off on this server."; profiles, mutes, reports, logs and announcements stay saved.
+Every feature has an on/off switch in `config.yml` (listed in Vystorm Core's `/vadmin features`, applied on reload): `chat.enabled` (the whole plugin), `quick-prefixes.enabled`, `paid-channels.enabled`, `channel-choice.enabled`, `notify-nobody-heard`, `family-links.enabled`, `client-tabs`, `name-formats.enabled`, `placeholderapi`, `hover-cards.enabled`, `timestamps.enabled`, `showcase.enabled`, `emojis.enabled`, `links.enabled`, `mentions.enabled`, `mentions.plain-names`, `mentions.action-bar`, `player-formatting.enabled`, `keyword-alerts.enabled`, `private-messages.enabled`, `ignore.enabled`, `social-spy.enabled`, `moderation.spam.enabled`, `moderation.filter.enabled`, `moderation.notify-staff`, `mutes.enabled`, `clear-chat.enabled`, `slow-mode.enabled`, `reports.enabled`, `log.enabled`, `log.private-messages`, `console-log`, `announcements.enabled`, `bubbles.enabled`, `chat-menu.enabled`, `relay.enabled`, `rankings.enabled` (the ranking below, 1.19.0), `tutorial.enabled`, `compatibility-check.enabled` (console warning when another plugin formats chat too), and the tab list switches `tablist.enabled` (off until you switch it on), `tablist.header.enabled`, `tablist.names.enabled`, `tablist.network.enabled` (off) and `tablist.sections.enabled`. A switched-off feature answers "This feature is switched off on this server."; profiles, mutes, reports, logs and announcements stay saved.
 
 The Discord switches are off by default and need `discord.enabled`: `discord.enabled`, `discord.user-mentions.enabled`, `discord.events.join.enabled`, `discord.events.leave.enabled`, `discord.events.first-join.enabled`, `discord.events.death.enabled`, `discord.events.advancement.enabled`, `discord.events.server-start.enabled`, `discord.events.server-stop.enabled`, `discord.bot.enabled`, `discord.bot.player-count.enabled` (also needs `discord.bot.enabled`), `discord.invite.enabled`, `discord.reports.enabled` (also needs `reports.enabled`). A switch whose parent is off does nothing; the console names the missing switch at start and reload.
 
@@ -204,7 +204,7 @@ Data files in `plugins/VystormChat/`: `players/<uuid>.yml` (focus channel, hidde
 
 ## Building
 
-Build with JDK 25 and a Core jar providing the 0.74.0 area-flags API. Plugin and test bytecode targets Java 21. The minimum Core version for running the plugin is 0.65.0.
+Build with JDK 25 and a Core jar providing the 0.74.0 area-flags API. Plugin and test bytecode targets Java 21. The minimum Core version for running the plugin is 0.88.0.
 
 `check` includes `compat1206` (all main sources compiled against Paper 1.20.6) and `test1206` (compatibility tests using the old runtime API). Supply the local server libraries with `-Ppaper1206Libraries=/path/to/smoke-1206/libraries`; the default is `<home>/source/tools/smoke-1206/libraries`. These checks work offline with cached build dependencies and do not start a server. Newer API adapters are supplied by Core, so this plugin needs no additional source set.
 

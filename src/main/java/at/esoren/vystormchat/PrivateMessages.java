@@ -66,13 +66,31 @@ final class PrivateMessages {
         plugin.lang().send(player, "reply-lock-on", "player", target == null ? "Console" : target.getName());
     }
 
-    /** Finds an online player the sender may see: exact name first, then a unique start of a name. */
+    /** Finds an online player the sender may see: exact name first, then the closest start of a name. */
     static Player find(CommandSender sender, String name) {
-        Player exact = Bukkit.getPlayerExact(name);
-        Player found = exact != null ? exact : Bukkit.getPlayer(name);
-        if (found == null) return null;
-        if (sender instanceof Player player && !player.canSee(found) && !player.hasPermission("vystormchat.seehidden")) return null;
-        return found;
+        return pick(Bukkit.getOnlinePlayers(), name, other -> !(sender instanceof Player player) || player.canSee(other)
+                || player.hasPermission("vystormchat.seehidden"));
+    }
+
+    /**
+     * The player named {@code name} (case ignored), else the one whose name starts with it and is shortest (as
+     * Bukkit's own lookup), among the players {@code visible} lets through only: a hidden (vanished) player never
+     * shadows a visible one with a similar name, and is never found; its exact name finds nobody. Pure.
+     */
+    static Player pick(java.util.Collection<? extends Player> online, String name, java.util.function.Predicate<Player> visible) {
+        if (name == null || name.isEmpty()) return null;
+        String lower = name.toLowerCase(java.util.Locale.ROOT);
+        Player best = null;
+        for (Player other : online) {
+            String candidate = other.getName();
+            if (candidate == null) continue;
+            String low = candidate.toLowerCase(java.util.Locale.ROOT);
+            // the exact name of a hidden player: "not found", never a similar visible name (the message was meant for them)
+            if (low.equals(lower)) return visible.test(other) ? other : null;
+            if (!visible.test(other)) continue;
+            if (low.startsWith(lower) && (best == null || candidate.length() < best.getName().length())) best = other;
+        }
+        return best;
     }
 
     void send(CommandSender from, String targetName, String text) {

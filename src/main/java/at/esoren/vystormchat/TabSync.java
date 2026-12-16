@@ -12,7 +12,7 @@ import org.bukkit.entity.Player;
  */
 final class TabSync {
     private final FakeEntries fakes;
-    private final Map<UUID, Map<UUID, TabDiff.Fake>> shown = new HashMap<>();
+    private final Map<UUID, Map<UUID, TabDiff.Fake>> shown = new java.util.concurrent.ConcurrentHashMap<>();
 
     TabSync(FakeEntries fakes) { this.fakes = fakes; }
 

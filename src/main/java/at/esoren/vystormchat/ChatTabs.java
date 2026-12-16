@@ -492,7 +492,7 @@ final class ChatTabs {
             if (book.selected().equals(key)) return;
             book.select(key);
         }
-        plugin.tasks().later(1L, () -> sendLine(player));
+        plugin.tasks().entityLater(player, 1L, () -> sendLine(player));
         plugin.tabsChanged(player);
     }
 
@@ -590,7 +590,7 @@ final class ChatTabs {
         Settings settings = plugin.service().settings();
         String text = privateText(name, settings.channels.values(), settings.enabled(Settings.Feature.QUICK_PREFIXES), raw);
         if (text == null) return false;
-        plugin.tasks().now(() -> { if (player.isOnline()) plugin.messages().send(player, name, text); });
+        plugin.tasks().entity(player, () -> { if (player.isOnline()) plugin.messages().send(player, name, text); });
         return true;
     }
 
@@ -622,7 +622,7 @@ final class ChatTabs {
                 fresh = book.openPm(from.getName(), pmTabs);
                 book.arrive(Set.of(TabBook.pmKey(from.getName())), true, false, false, filter, alwaysShowPrivate, 999);
             }
-            if (fresh) plugin.tasks().later(1L, () -> sendLine(receiver));
+            if (fresh) plugin.tasks().entityLater(receiver, 1L, () -> sendLine(receiver));
             plugin.tabsChanged(receiver);
         }
     }
@@ -632,20 +632,20 @@ final class ChatTabs {
     void join(Player player) {
         if (!active()) return;
         book(player.getUniqueId());
-        plugin.tasks().later(joinDelayTicks, () -> sendLine(player));
+        plugin.tasks().entityLater(player, joinDelayTicks, () -> sendLine(player));
     }
 
     /** Every second: re-sends the tab line where it is due. */
     void tick() {
         if (!active()) return;
         long now = System.currentTimeMillis();
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        plugin.tasks().eachPlayer(player -> {
             TabBook book = books.get(player.getUniqueId());
-            if (book == null) continue;
+            if (book == null) return;
             boolean due;
             synchronized (book) { due = book.due(now, refreshLines, refreshMillis); }
             if (due) sendLine(player);
-        }
+        });
     }
 
     /** Whether the dock should keep showing the tile (something blinks). */

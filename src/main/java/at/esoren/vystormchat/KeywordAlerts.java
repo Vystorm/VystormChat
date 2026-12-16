@@ -46,8 +46,10 @@ final class KeywordAlerts {
             if (!current.keywordsEnabled) return;
             for (UUID id : listeners) {
                 Player player = Bukkit.getPlayer(id);
+                if (player == null || delivery.mentions(id)) continue;
                 Profile profile = plugin.profiles().cached(id);
-                if (!delivery.mentions(id)) notify(plugin, player, profile, delivery.plain, delivery.sender.getName(), delivery.channel);
+                // Folia: the alert (message, sound) runs on the listener's own thread
+                plugin.tasks().runFor(player, () -> notify(plugin, player, profile, delivery.plain, delivery.sender.getName(), delivery.channel));
             }
         });
     }

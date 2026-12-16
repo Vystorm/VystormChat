@@ -53,7 +53,8 @@ final class BukkitChatListener implements Listener {
                 case ChatService.Ignored ignored -> event.setCancelled(true);
                 case ChatService.Forward forward -> {
                     event.setCancelled(true);
-                    plugin.tasks().now(() -> plugin.service().forwarded(player, forward));
+                    // Folia: the player's command runs on his own thread; when he left first the message counts as failed
+                    plugin.tasks().entityLater(player, -1, () -> plugin.service().forwarded(player, forward), forward.failed());
                 }
                 case ChatService.Deliver deliver -> {
                     Delivery delivery = deliver.delivery();

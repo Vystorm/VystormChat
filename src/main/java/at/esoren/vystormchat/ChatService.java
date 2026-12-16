@@ -62,7 +62,7 @@ final class ChatService {
 
     private Outcome reserve(Charge charge, Channel channel, Outcome outcome) {
         if (charge.price == 0) return outcome;
-        Boolean paid = plugin.onMain(() -> {
+        Boolean paid = plugin.onMain(charge.sender, () -> {
             if (!charge.money.has(charge.sender, charge.price) || !charge.money.withdraw(charge.sender, charge.price)) return false;
             outstanding.add(charge);
             return true;
@@ -146,7 +146,7 @@ final class ChatService {
         if (mute != null) return muted(mute, now);
 
         PlayerState state = plugin.states().get(id);
-        if (state == null) state = plugin.onMain(() -> plugin.states().join(sender), null);
+        if (state == null) state = plugin.onMain(sender, () -> plugin.states().join(sender), null);
         if (state == null) return new Denied("busy");
         if (channel == null) return new Denied("choose-focus");
         // a channel switched off by family-links names the switch (released behaviour, the admin needs to find it)
@@ -192,7 +192,7 @@ final class ChatService {
             return new Denied("channel-unavailable");
         double cost = cost(channel, sender, money);
         Showcase.Snapshot snapshot = item || inventory || position
-                ? plugin.onMain(() -> plugin.showcase().take(sender, item, inventory, position), null) : Showcase.Snapshot.NONE;
+                ? plugin.onMain(sender, () -> plugin.showcase().take(sender, item, inventory, position), null) : Showcase.Snapshot.NONE;
         if (snapshot == null) return new Denied("busy");
 
         String original = clean(input);
@@ -369,22 +369,23 @@ final class ChatService {
             long now = System.currentTimeMillis();
             List<UUID> targets = new ArrayList<>();
             for (UUID id : delivery.reach.keySet()) if (delivery.mentions(id)) targets.add(id);
-            if (!targets.isEmpty()) plugin.tasks().now(() -> {
-                for (UUID id : targets) {
-                    Player target = Bukkit.getPlayer(id);
-                    if (target == null) continue;
+            // Folia: each mentioned player gets his sound and action bar on his own thread
+            for (UUID id : targets) {
+                Player target = Bukkit.getPlayer(id);
+                if (target == null) continue;
+                plugin.tasks().entity(target, () -> {
                     Profile profile = plugin.profiles().cached(id);
                     Long last = lastMention.get(id);
-                    if (last != null && now - last < s.mentionCooldownMillis) continue;
+                    if (last != null && now - last < s.mentionCooldownMillis) return;
                     lastMention.put(id, now);
                     if (profile == null || profile.mentionSound()) play(plugin.core().compat().platform(), target, s.mentionSound, s.mentionVolume, s.mentionPitch);
                     if (s.mentionActionBar && (profile == null || profile.mentionBar())) lang().actionBar(target, "mentioned-by", "player", delivery.sender.getName(), "channel", delivery.channel.label(lang(), lang().language(target)));
-                }
-            });
+                });
+            }
         }
         if (s.notifyNobodyHeard && delivery.channel.scope() != Channel.Scope.GLOBAL
                 && unheardHint(sender, delivery.channel.id(), delivery.listeners().isEmpty(), System.currentTimeMillis())) {
-            plugin.tasks().later(1L, () -> {
+            plugin.tasks().entityLater(delivery.sender, 1L, () -> {
                 if (delivery.sender.isOnline()) lang().send(delivery.sender, "nobody-heard", "channel",
                         delivery.channel.label(lang(), lang().language(delivery.sender)));
             });

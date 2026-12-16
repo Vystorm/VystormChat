@@ -21,7 +21,7 @@ import org.bukkit.event.player.PlayerQuitEvent;
 final class SpeechBubbles implements Listener {
     static final String PREF = "bubbles";
     private final ChatPlugin plugin;
-    private final Map<UUID, UUID> bubbles = new HashMap<>();
+    private final Map<UUID, UUID> bubbles = new java.util.concurrent.ConcurrentHashMap<>();
 
     SpeechBubbles(ChatPlugin plugin) { this.plugin = plugin; }
 
@@ -45,7 +45,7 @@ final class SpeechBubbles implements Listener {
         String text = delivery.plain;
         Set<UUID> reach = new HashSet<>(delivery.reach.keySet());
         Player sender = delivery.sender;
-        Bukkit.getScheduler().runTask(plugin.owner(), () -> show(sender, text, reach));
+        plugin.tasks().entity(sender, () -> show(sender, text, reach));
     }
 
     void show(Player sender, String text, Set<UUID> reach) {
@@ -71,20 +71,25 @@ final class SpeechBubbles implements Listener {
         for (UUID id : reach) {
             Player viewer = Bukkit.getPlayer(id);
             if (viewer == null || viewer.equals(sender) || !viewer.getWorld().equals(sender.getWorld())) continue;
+            // Folia: a viewer in another region is not touched from here (far away anyway)
+            if (!Vystorm.vystorm_core.schedule.TaskGroup.owns(viewer)) continue;
             if (viewer.getLocation().distanceSquared(sender.getLocation()) > r2 || !wants(viewer)) continue;
             viewer.showEntity(plugin.owner(), display);
         }
         bubbles.put(sender.getUniqueId(), display.getUniqueId());
         UUID shown = display.getUniqueId();
-        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> {
+        plugin.tasks().entityLater(sender, seconds * 20L, () -> {
             if (shown.equals(bubbles.get(sender.getUniqueId()))) remove(sender.getUniqueId());
-        }, seconds * 20L);
+        });
     }
 
     private void remove(UUID player) {
         UUID id = bubbles.remove(player);
         Entity entity = id == null ? null : Bukkit.getEntity(id);
-        if (entity != null) entity.remove();
+        if (entity == null) return;
+        // Folia: the bubble rides on the player, so it is removed on the thread that owns it
+        if (Vystorm.vystorm_core.schedule.TaskGroup.owns(entity)) entity.remove();
+        else plugin.tasks().entity(entity, entity::remove);
     }
 
     void removeAll() { for (UUID player : List.copyOf(bubbles.keySet())) remove(player); }

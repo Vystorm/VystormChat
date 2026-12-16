@@ -5,7 +5,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** The plugin.yml main class: checks the Vystorm Core version, then starts {@link ChatPlugin}. */
 public final class ChatBootstrap extends JavaPlugin {
-    static final String MIN_CORE = "0.65.0";
+    static final String MIN_CORE = "0.88.0";
     private Object delegate;
     private Runnable stop;
 

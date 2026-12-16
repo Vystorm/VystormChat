@@ -57,10 +57,10 @@ final class Menu implements InventoryHolder {
     static List<Component> lines(List<Component> lines) { return lines.stream().map(Menu::plain).toList(); }
 
     static final class Clicks implements Listener {
-        private final Plugin plugin;
+        private final Vystorm.vystorm_core.schedule.TaskGroup tasks;
         private final InventoryCompatInterface inventories;
 
-        Clicks(Plugin plugin, InventoryCompatInterface inventories) { this.plugin = plugin; this.inventories = inventories; }
+        Clicks(Vystorm.vystorm_core.schedule.TaskGroup tasks, InventoryCompatInterface inventories) { this.tasks = tasks; this.inventories = inventories; }
 
         @EventHandler
         public void onClick(InventoryClickEvent event) {
@@ -69,7 +69,7 @@ final class Menu implements InventoryHolder {
             if (event.getClickedInventory() != inventories.top(event.getView()) || !(event.getWhoClicked() instanceof Player player)) return;
             BiConsumer<Player, ClickType> action = menu.actions.get(event.getSlot());
             ClickType click = event.getClick();
-            if (action != null) Bukkit.getScheduler().runTask(plugin, () -> { if (player.isOnline()) action.accept(player, click); });
+            if (action != null) tasks.entity(player, () -> { if (player.isOnline()) action.accept(player, click); });
         }
 
         @EventHandler

@@ -31,7 +31,7 @@ final class ChatHud {
     record View(String title, String value, String older, String newest, boolean highlight) {}
 
     private final ChatPlugin plugin;
-    private final Set<UUID> shown = new HashSet<>();
+    private final Set<UUID> shown = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private volatile int lines = 2, fadeSeconds = 8;
     private volatile boolean showTabs = true, available = true, failed;
     /** Core 0.82.0+: the HUD is a tile of Core's HUD dock instead of the single corner window. */
@@ -77,18 +77,20 @@ final class ChatHud {
             return;
         }
         long now = System.currentTimeMillis();
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        // Folia: each player's window is drawn on his own thread
+        plugin.tasks().eachPlayer(player -> {
+            if (failed) return;
             UUID id = player.getUniqueId();
             Profile profile = plugin.profiles().cached(id);
             if (profile == null || !profile.hud()) {
                 if (shown.remove(id)) hide(player);
-                continue;
+                return;
             }
-            if (!plugin.history().takeChanged(id)) continue;
+            if (!plugin.history().takeChanged(id)) return;
             long ticks = ChatHistory.remainingTicks(plugin.history().lastAt(id), now, fadeSeconds);
             if (ticks <= 0) {
                 if (shown.remove(id)) hide(player);
-                continue;
+                return;
             }
             View view = view(player, profile);
             HudCard card = card(view);
@@ -98,9 +100,8 @@ final class ChatHud {
             } catch (RuntimeException | LinkageError unavailable) {
                 failed = true;
                 plugin.getLogger().log(Level.WARNING, "The chat HUD needs Vystorm Core's HUD corner window; it stays off", unavailable);
-                return;
             }
-        }
+        });
     }
 
     /** Dock mode: Core asks {@link ChatDock#view} again only after a change or when the fade time ran out. */
@@ -116,16 +117,16 @@ final class ChatHud {
         long now = System.currentTimeMillis();
         ChatTabs tabs = plugin.tabs();
         boolean blinkNow = tabs != null && tabs.blink && (++blinkTick % 2 == 0);
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        plugin.tasks().eachPlayer(player -> {
             UUID id = player.getUniqueId();
-            if (plugin.history().takeChanged(id)) { shown.add(id); dock.update(player); continue; }
+            if (plugin.history().takeChanged(id)) { shown.add(id); dock.update(player); return; }
             // blinking tabs: the tile is drawn again every 10 ticks with the other colour (one boss bar title packet)
-            if (blinkNow && tabs.blinking(id)) { shown.add(id); dock.update(player); continue; }
+            if (blinkNow && tabs.blinking(id)) { shown.add(id); dock.update(player); return; }
             if (shown.contains(id) && ChatHistory.remainingTicks(plugin.history().lastAt(id), now, fadeSeconds) <= 0) {
                 shown.remove(id);
                 dock.update(player);
             }
-        }
+        });
     }
 
     static HudCard card(View view) {
@@ -223,7 +224,7 @@ final class ChatHud {
         }
         for (UUID id : shown) {
             Player player = Bukkit.getPlayer(id);
-            if (player != null) hide(player);
+            if (player != null) plugin.tasks().runFor(player, () -> hide(player));
         }
         shown.clear();
     }

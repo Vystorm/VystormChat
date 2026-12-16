@@ -27,8 +27,8 @@ final class ChatPanels {
     private final ChatPlugin plugin;
     private final Panels panels;
     private final Map<String, ChatPanel> screens = new HashMap<>();
-    private final Map<UUID, Map<String, String>> arguments = new HashMap<>();
-    private final Map<UUID, String> historyChannel = new HashMap<>();
+    private final Map<UUID, Map<String, String>> arguments = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, String> historyChannel = new java.util.concurrent.ConcurrentHashMap<>();
 
     ChatPanels(ChatPlugin plugin) { this(plugin, plugin.core().gui().panels().of(plugin.owner())); }
     ChatPanels(ChatPlugin plugin, Panels panels) {
@@ -63,7 +63,7 @@ final class ChatPanels {
         Settings.Feature feature = feature(name);
         if (feature != null && plugin.refuse(player, feature)) return true;
         if (!allowed(player, name)) { plugin.lang().send(player, "no-permission"); return true; }
-        arguments.computeIfAbsent(player.getUniqueId(), id -> new HashMap<>()).put(name, arg);
+        arguments.computeIfAbsent(player.getUniqueId(), id -> java.util.Collections.synchronizedMap(new HashMap<>())).put(name, arg);
         if (name.equals("reports")) screens.get(name).page(player.getUniqueId(), page(arg));
         // A new case/snapshot starts at its first page; selection cannot bleed into another case.
         if (name.equals("report") || name.equals("showcase")) screens.get(name).forget(player.getUniqueId());

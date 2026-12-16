@@ -127,6 +127,7 @@ class KeywordAlertsTest {
         Settings settings = new Settings(new YamlConfiguration(), Logger.getLogger("test"));
         when(service.settings()).thenReturn(settings);
         doAnswer(i -> { i.<Runnable>getArgument(0).run(); return null; }).when(tasks).now(any(Runnable.class));
+        doAnswer(i -> { i.<Runnable>getArgument(1).run(); return true; }).when(tasks).runFor(any(), any(Runnable.class));
         Player sender = mock(Player.class), normal = mock(Player.class), spy = mock(Player.class), absent = mock(Player.class);
         for (Player player : List.of(sender, normal, spy, absent)) {
             UUID id = UUID.randomUUID();

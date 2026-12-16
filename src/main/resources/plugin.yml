@@ -147,3 +147,4 @@ permissions:
       vystormchat.bypass.spam: true
       vystormchat.bypass.filter: true
       vystormchat.bypass.cost: true
+folia-supported: true

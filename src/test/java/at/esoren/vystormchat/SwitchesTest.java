@@ -141,7 +141,7 @@ class SwitchesTest {
         when(money.has(sender, 3)).thenReturn(true);
         when(money.withdraw(sender, 3)).thenReturn(true);
         when(money.refund(sender, 3)).thenReturn(true);
-        doAnswer(call -> call.<java.util.function.Supplier<?>>getArgument(0).get()).when(plugin).onMain(any(), isNull());
+        doAnswer(call -> call.<java.util.function.Supplier<?>>getArgument(1).get()).when(plugin).onMain(any(), any(), isNull());
         var tasks = plugin.tasks();
         doAnswer(call -> { call.<Runnable>getArgument(0).run(); return null; }).when(tasks).now(any());
         var channel = TestChannels.one("scope: global\ncost: 3");
@@ -180,21 +180,17 @@ class SwitchesTest {
 
     @Test void aTimedOutSchedulerRequestCannotRunItsWorkLater() throws Exception {
         ChatPlugin plugin = mock(ChatPlugin.class, CALLS_REAL_METHODS);
-        var server = mock(org.bukkit.Server.class);
-        var scheduler = mock(org.bukkit.scheduler.BukkitScheduler.class);
-        doReturn(server).when(plugin).getServer();
-        when(server.getScheduler()).thenReturn(scheduler);
+        Player player = mock(Player.class);
+        doReturn(false).when(plugin).ownsPlayer(player);
         field(plugin, "enabled", true);
-        var queued = new java.util.concurrent.atomic.AtomicReference<java.util.concurrent.Callable<Boolean>>();
+        var queued = new java.util.concurrent.atomic.AtomicReference<java.util.function.Supplier<Boolean>>();
         java.util.concurrent.Future<Boolean> future = mock(java.util.concurrent.Future.class);
         when(future.get(3, java.util.concurrent.TimeUnit.SECONDS)).thenThrow(new java.util.concurrent.TimeoutException());
-        when(scheduler.<Boolean>callSyncMethod(any(), any())).thenAnswer(call -> {
-            queued.set(call.getArgument(1)); return future;
-        });
+        doAnswer(call -> { queued.set(call.getArgument(1)); return future; }).when(plugin).callFor(eq(player), any());
         var debit = new java.util.concurrent.atomic.AtomicBoolean();
         try (var ignored = mockStatic(org.bukkit.Bukkit.class)) {
-            assertFalse(plugin.onMain(() -> { debit.set(true); return true; }, false));
-            assertFalse(queued.get().call());
+            assertFalse(plugin.onMain(player, () -> { debit.set(true); return true; }, false));
+            assertFalse(queued.get().get());
             assertFalse(debit.get());
             verify(future).cancel(false);
         }

@@ -43,9 +43,10 @@ final class TabList implements Listener {
     private volatile TabConfig config = TabConfig.defaults();
     private boolean active, dirty, loggedFallback;
     private long cycle;
-    private final Map<UUID, Component> listNames = new HashMap<>();
-    private final Map<UUID, Integer> orders = new HashMap<>();
-    private final Map<UUID, List<Component>> headerFooter = new HashMap<>();
+    // Folia: written from each viewer's own thread
+    private final Map<UUID, Component> listNames = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Integer> orders = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, List<Component>> headerFooter = new java.util.concurrent.ConcurrentHashMap<>();
 
     TabList(ChatPlugin plugin, TabNetwork.Link link, Supplier<FakeEntries> fakeSource) {
         this.plugin = plugin;
@@ -181,26 +182,31 @@ final class TabList implements Listener {
         }
         Map<UUID, Player> online = new HashMap<>();
         for (Player player : Bukkit.getOnlinePlayers()) online.put(player.getUniqueId(), player);
+        // Folia: the plan is made here; each player's list entry and view are sent on his own thread
+        var tasks = plugin.tasks();
         for (TabPlan.Local mark : plan.locals()) {
             Player player = online.get(mark.id());
             if (player == null) continue;
-            if (mark.name() != null && !mark.name().equals(listNames.get(mark.id()))) { listName(player, mark.name()); listNames.put(mark.id(), mark.name()); }
-            if (mark.order() >= 0 && !Integer.valueOf(mark.order()).equals(orders.get(mark.id()))) { order(player, mark.order()); orders.put(mark.id(), mark.order()); }
+            tasks.runFor(player, () -> {
+                if (mark.name() != null && !mark.name().equals(listNames.get(mark.id()))) { listName(player, mark.name()); listNames.put(mark.id(), mark.name()); }
+                if (mark.order() >= 0 && !Integer.valueOf(mark.order()).equals(orders.get(mark.id()))) { order(player, mark.order()); orders.put(mark.id(), mark.order()); }
+            });
         }
         if (!names) restoreNames(online);
-        for (Player viewer : online.values()) {
-            if (usable) sync.apply(viewer, plan.fakes());
-            else sync.clear(viewer);
+        TabSync currentSync = sync;
+        for (Player viewer : online.values()) tasks.runFor(viewer, () -> {
+            if (usable) currentSync.apply(viewer, plan.fakes());
+            else currentSync.clear(viewer);
             if (header) drawHeader(viewer, now, plan);
             else if (headerFooter.remove(viewer.getUniqueId()) != null) headerFooter(viewer, Component.empty(), Component.empty());
-        }
+        });
     }
 
     private void restoreNames(Map<UUID, Player> online) {
         for (UUID id : List.copyOf(listNames.keySet())) {
             Player player = online.get(id);
-            if (player != null) listName(player, null);
             listNames.remove(id);
+            if (player != null) plugin.tasks().runFor(player, () -> listName(player, null));
         }
     }
 

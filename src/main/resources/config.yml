@@ -485,6 +485,13 @@ rankings:
 tutorial:
   enabled: true
 
+# One console warning (never in the chat) when another plugin formats or re-sends chat too: at server start the
+# installed chat plugins and the plugins that change chat after Vystorm Chat, and once while running when another
+# plugin replaced Vystorm Chat's format. Two chat plugins on the same messages are the usual cause of lines that come
+# twice or in the wrong format.
+compatibility-check:
+  enabled: true
+
 bubbles:
   # Speech bubbles: public messages float above the writer's head for a few seconds. Only players who received the
   # message, are within the radius and did not switch bubbles off in /vsettings see them. Never saved with the world.

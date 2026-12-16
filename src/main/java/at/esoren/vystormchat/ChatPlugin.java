@@ -64,6 +64,7 @@ final class ChatPlugin {
     private ChatLog chatLog;
     private ChatService service;
     private PrivateMessages messages;
+    private ChatConflicts conflicts;
     private Showcase showcase;
     private ChatMenu menu;
     private ChatPanels panels;
@@ -103,6 +104,7 @@ final class ChatPlugin {
         chatLog = new ChatLog(getDataFolder().toPath().resolve("logs"), getLogger(), ZoneId.systemDefault());
         service = new ChatService(this);
         messages = new PrivateMessages(this);
+        conflicts = new ChatConflicts(getLogger());
         showcase = new Showcase();
         menu = new ChatMenu(this);
         reports = new Reports(this, new ReportStore(getDataFolder().toPath().resolve("reports.yml"), getLogger(), core.data().files()));
@@ -127,7 +129,7 @@ final class ChatPlugin {
         } catch (ClassNotFoundException spigot) {
             manager.registerEvents(new BukkitChatListener(this), owner);
         }
-        manager.registerEvents(new Menu.Clicks(owner, core.compat().inventory()), owner);
+        manager.registerEvents(new Menu.Clicks(tasks, core.compat().inventory()), owner);
         bubbles = new SpeechBubbles(this);
         manager.registerEvents(bubbles, owner);
         tabList = new TabList(this, new CoreLink(), () -> { var nms = NmsFakeEntries.create(getLogger()); return nms == null ? FakeEntries.NONE : nms; });
@@ -152,8 +154,9 @@ final class ChatPlugin {
         registerAliases();
 
         for (Player player : getServer().getOnlinePlayers()) join(player);
-        tasks.timer(10L, 10L, () -> states.fast(getServer().getOnlinePlayers()));
-        tasks.timer(40L, 100L, () -> states.slow(getServer().getOnlinePlayers()));
+        // Folia: the global timers hand each player to his own thread
+        tasks.timer(10L, 10L, () -> tasks.eachPlayer(p -> states.fast(List.of(p))));
+        tasks.timer(40L, 100L, () -> tasks.eachPlayer(p -> states.slow(List.of(p))));
         tasks.timer(100L, 100L, profiles::flush);
         tasks.timer(1200L, 1200L, showcase::cleanup);
         tasks.timer(1200L, 1200L, messageCounts::flush);   // message-counts.yml at most once a minute
@@ -411,7 +414,7 @@ final class ChatPlugin {
             for (var viewer : delivery.reach.entrySet())
                 if (viewer.getValue() == Visibility.Reach.NORMAL)
                     chatTabs.arrived(viewer.getKey(), keys, false, delivery.mentions(viewer.getKey()), viewer.getKey().equals(sender));
-            tasks.now(() -> { for (UUID id : delivery.reach.keySet()) { Player p = getServer().getPlayer(id); if (p != null) tabsChanged(p); } });
+            for (UUID id : delivery.reach.keySet()) { Player p = getServer().getPlayer(id); if (p != null) tasks.entity(p, () -> tabsChanged(p)); }
         }
         ChatHistory store = history;
         Settings current = service == null ? null : service.settings();
@@ -474,16 +477,16 @@ final class ChatPlugin {
     Announcements announcements() { return announcements; }
 
     /**
-     * Runs {@code work} on the server thread and waits for it (at most 3 seconds). On the server thread it runs
-     * directly. Returns {@code fallback} when the server is stopping or too slow.
+     * Runs {@code work} on the thread that owns {@code player} (the server thread; Folia: the player's region) and
+     * waits for it (at most 3 seconds). On that thread it runs directly. Returns {@code fallback} when the server is
+     * stopping, the player left or the thread is too slow.
      */
-    <T> T onMain(Supplier<T> work, T fallback) {
-        if (Bukkit.isPrimaryThread()) return work.get();
+    <T> T onMain(Player player, Supplier<T> work, T fallback) {
+        if (ownsPlayer(player)) return work.get();
         if (!enabled) return fallback;
         try {
             var started = new java.util.concurrent.atomic.AtomicBoolean();
-            Future<T> future = getServer().getScheduler().callSyncMethod(owner, () ->
-                    started.compareAndSet(false, true) ? work.get() : fallback);
+            Future<T> future = callFor(player, () -> started.compareAndSet(false, true) ? work.get() : fallback);
             try { return future.get(3, TimeUnit.SECONDS); }
             catch (java.util.concurrent.TimeoutException | InterruptedException stopped) {
                 boolean interrupted = stopped instanceof InterruptedException;
@@ -502,9 +505,17 @@ final class ChatPlugin {
         }
     }
 
+    /** Whether the current thread may touch the player (always the server thread outside Folia). */
+    boolean ownsPlayer(Player player) { return Vystorm.vystorm_core.schedule.TaskGroup.owns(player); }
+
+    /** {@code work} on the player's thread through Core's task group (replaces callSyncMethod, Folia-safe). */
+    <T> Future<T> callFor(Player player, Supplier<T> work) { return tasks.call(player, work); }
+
     // ------------------------------------------------------------------ feature switches
 
     /** Whether the feature is switched off in config.yml (read on every call, so a reload applies at once). */
+    ChatConflicts conflicts() { return conflicts; }
+
     boolean off(Settings.Feature feature) { return !service.settings().enabled(feature); }
 
     /** True when the feature is switched off; the sender is told so. */
