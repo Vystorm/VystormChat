@@ -3,7 +3,7 @@ package at.esoren.vystormchat;
 import Vystorm.vystorm_core.CoreApi;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** The plugin.yml main class: checks the Vystorm Core version, then starts {@link ChatPlugin}. */
+/** The plugin.yml main class: checks the Vystorm Core version, then starts {@link ChatPlugin}. Server thread only. */
 public final class ChatBootstrap extends JavaPlugin {
     static final String MIN_CORE = "0.88.0";
     private Object delegate;

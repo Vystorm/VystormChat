@@ -1,5 +1,26 @@
 package at.esoren.vystormchat;
 
+import at.esoren.vystormchat.chat.BukkitChatListener;
+import at.esoren.vystormchat.chat.Channel;
+import at.esoren.vystormchat.chat.ChatService;
+import at.esoren.vystormchat.chat.Delivery;
+import at.esoren.vystormchat.chat.storage.ChatLog;
+import at.esoren.vystormchat.command.ChannelAliases;
+import at.esoren.vystormchat.command.Commands;
+import at.esoren.vystormchat.format.internal.PlayerText;
+import at.esoren.vystormchat.integrations.Money;
+import at.esoren.vystormchat.messaging.PrivateMessages;
+import at.esoren.vystormchat.moderation.Reports;
+import at.esoren.vystormchat.moderation.storage.MuteStore;
+import at.esoren.vystormchat.profile.PlayerState;
+import at.esoren.vystormchat.profile.Profile;
+import at.esoren.vystormchat.profile.States;
+import at.esoren.vystormchat.profile.storage.ProfileStore;
+import at.esoren.vystormchat.rankings.ChatPlaceholders;
+import at.esoren.vystormchat.showcase.Showcase;
+import at.esoren.vystormchat.testing.TestChannels;
+import at.esoren.vystormchat.testing.TestCore;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -30,6 +51,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Every feature has a switch (1.17.0): off stops the feature and answers the one shared message, on behaves as before,
  * an old config.yml gains the new keys, and the placeholders resolve (also off the server thread) and are empty while
  * their feature is off.
+ * Runs on any thread with isolated fixtures.
  */
 class SwitchesTest {
     private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
@@ -104,7 +126,7 @@ class SwitchesTest {
     // ------------------------------------------------------------------ pipeline
 
     private ChatPlugin plugin(Settings settings) throws Exception {
-        ChatPlugin plugin = mock(ChatPlugin.class, CALLS_REAL_METHODS);
+        ChatPlugin plugin = mock(ChatPlugin.class, withSettings().useConstructor((Object) null).defaultAnswer(CALLS_REAL_METHODS));
         ChatService service = new ChatService(plugin);
         service.configure(settings);
         field(plugin, "service", service);
@@ -179,7 +201,7 @@ class SwitchesTest {
     }
 
     @Test void aTimedOutSchedulerRequestCannotRunItsWorkLater() throws Exception {
-        ChatPlugin plugin = mock(ChatPlugin.class, CALLS_REAL_METHODS);
+        ChatPlugin plugin = mock(ChatPlugin.class, withSettings().useConstructor((Object) null).defaultAnswer(CALLS_REAL_METHODS));
         Player player = mock(Player.class);
         doReturn(false).when(plugin).ownsPlayer(player);
         field(plugin, "enabled", true);
@@ -451,7 +473,11 @@ class SwitchesTest {
         var first = mock(org.bukkit.command.Command.class);
         var second = mock(org.bukkit.command.Command.class);
         var foreign = mock(org.bukkit.command.Command.class);
-        field(plugin, "aliasCommands", Map.of("g", first, "public", second));
+        var aliases = new ChannelAliases(plugin);
+        Field registered = ChannelAliases.class.getDeclaredField("aliasCommands");
+        registered.setAccessible(true);
+        registered.set(aliases, Map.of("g", first, "public", second));
+        field(plugin, "aliases", aliases);
         var map = core.compat().platform().getCommandMap();
         when(map.getCommand("g")).thenReturn(foreign);
         when(map.getCommand("public")).thenReturn(second);
@@ -466,7 +492,6 @@ class SwitchesTest {
         var commands = mock(Vystorm.vystorm_core._uiMethods.commands.CommandInterface.class);
         when(core.command()).thenReturn(commands);
         field(plugin, "core", core);
-        field(plugin, "aliasCommands", new HashMap<>());
         doReturn(Logger.getLogger("test")).when(plugin).getLogger();
         var owner = mock(org.bukkit.plugin.java.JavaPlugin.class);
         field(plugin, "owner", owner);

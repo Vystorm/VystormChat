@@ -1,5 +1,13 @@
 package at.esoren.vystormchat;
 
+import at.esoren.vystormchat.alerts.KeywordAlerts;
+import at.esoren.vystormchat.chat.Channel;
+import at.esoren.vystormchat.discord.DiscordConfig;
+import at.esoren.vystormchat.format.Emojis;
+import at.esoren.vystormchat.format.Formats;
+import at.esoren.vystormchat.moderation.internal.SpamGuard;
+import at.esoren.vystormchat.moderation.internal.WordFilter;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -10,17 +18,19 @@ import java.util.logging.Logger;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
 
-/** Everything read from {@code config.yml}; a reload builds a new instance, so readers always see one consistent set. */
-final class Settings {
-    enum FilterAction { CENSOR, BLOCK }
+/** Everything read from {@code config.yml}; a reload builds a new instance, so readers always see one consistent set. Server thread only for Bukkit operations. Snapshot reads may run on any thread. Internal, not API. */
+public final class Settings {
+    /** Internal, not API. */
+    public enum FilterAction { CENSOR, BLOCK }
 
     /**
      * Every feature with its on/off key in config.yml (on by default except the Discord bridge; a missing key counts as
      * its default). Features with {@code needs} do nothing while one of those is off ({@link #active}). The description
      * in {@code /vadmin features} is the language key {@code switches.<id>}. Keys that existed before 1.17.0 keep
      * their names. While {@link #CHAT} is off every other feature counts as off too.
+     * Internal, not API.
      */
-    enum Feature {
+    public enum Feature {
         /** Master switch: Vystorm Chat leaves the server chat alone and its commands are switched off. */
         CHAT("chat.enabled"),
         QUICK_PREFIXES("quick-prefixes.enabled"),
@@ -101,9 +111,10 @@ final class Settings {
         DISCORD_INVITE("discord.invite.enabled", false, DISCORD),
         DISCORD_REPORTS("discord.reports.enabled", false, DISCORD, REPORTS);
 
-        final String path;
-        /** The value of a missing key. */
-        final boolean defaultOn;
+        /** Internal, not API. */
+        public final String path;
+        /** The value of a missing key. Internal, not API. */
+        public final boolean defaultOn;
         /** Switches this one needs; while one of them is off this one does nothing. */
         final List<Feature> needs;
 
@@ -115,68 +126,105 @@ final class Settings {
             this.needs = List.of(needs);
         }
 
-        /** Language key of the one-line description. */
-        String description() { return "switches." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
+        /** Language key of the one-line description. Internal, not API. */
+        public String description() { return "switches." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
 
-        /** Language key of the readable name shown in {@code /vadmin features}. */
-        String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
+        /** Language key of the readable name shown in {@code /vadmin features}. Internal, not API. */
+        public String label() { return "switch-names." + name().toLowerCase(Locale.ROOT).replace('_', '-'); }
 
-        boolean needsRestart() { return this == TUTORIAL; }
+        /** Internal, not API. */
+        public boolean needsRestart() { return this == TUTORIAL; }
     }
 
     /** Switched-off features as written in config.yml (without the master rule). */
     final Set<Feature> off;
 
-    final Map<String, Channel> channels;
-    final String defaultChannel;
-    final Formats formats;
-    final List<String> hoverCard;
-    final String timestampFormat;
-    final boolean notifyNobodyHeard, consoleLog, placeholderApi, clientTabs;
-    final int maxLength;
+    /** Internal, not API. */
+    public final Map<String, Channel> channels;
+    /** Internal, not API. */
+    public final String defaultChannel;
+    /** Internal, not API. */
+    public final Formats formats;
+    /** Internal, not API. */
+    public final List<String> hoverCard;
+    /** Internal, not API. */
+    public final String timestampFormat;
+    /** Internal, not API. */
+    public final boolean notifyNobodyHeard, consoleLog, placeholderApi, clientTabs;
+    /** Internal, not API. */
+    public final int maxLength;
 
-    final boolean mentionsEnabled, mentionsPlainNames, mentionActionBar;
-    final String mentionHighlight, mentionHighlightSelf, mentionSound;
-    final float mentionVolume, mentionPitch;
-    final long mentionCooldownMillis;
+    /** Internal, not API. */
+    public final boolean mentionsEnabled, mentionsPlainNames, mentionActionBar;
+    /** Internal, not API. */
+    public final String mentionHighlight, mentionHighlightSelf, mentionSound;
+    /** Internal, not API. */
+    public final float mentionVolume, mentionPitch;
+    /** Internal, not API. */
+    public final long mentionCooldownMillis;
 
-    final boolean showcaseEnabled;
-    final boolean emojisEnabled;
-    final Map<String, String> emojis;
-    final Set<String> itemTokens, inventoryTokens, positionTokens;
+    /** Internal, not API. */
+    public final boolean showcaseEnabled;
+    /** Internal, not API. */
+    public final boolean emojisEnabled;
+    /** Internal, not API. */
+    public final Map<String, String> emojis;
+    /** Internal, not API. */
+    public final Set<String> itemTokens, inventoryTokens, positionTokens;
 
-    final String linkFormat;
-    final FilterAction linkAction;
-    final Set<String> allowedDomains;
-    final String linkReplacement;
+    /** Internal, not API. */
+    public final String linkFormat;
+    /** Internal, not API. */
+    public final FilterAction linkAction;
+    /** Internal, not API. */
+    public final Set<String> allowedDomains;
+    /** Internal, not API. */
+    public final String linkReplacement;
 
-    final SpamGuard.Settings spam;
-    final WordFilter filter;
-    final FilterAction filterAction;
-    final boolean notifyStaffOnBlock;
-    final Set<String> mutedCommands;
-    final int clearLines;
+    /** Internal, not API. */
+    public final SpamGuard.Settings spam;
+    /** Internal, not API. */
+    public final WordFilter filter;
+    /** Internal, not API. */
+    public final FilterAction filterAction;
+    /** Internal, not API. */
+    public final boolean notifyStaffOnBlock;
+    /** Internal, not API. */
+    public final Set<String> mutedCommands;
+    /** Internal, not API. */
+    public final int clearLines;
 
-    final boolean reportsEnabled, privateMessagesEnabled, ignoreEnabled, mutesEnabled;
+    /** Internal, not API. */
+    public final boolean reportsEnabled, privateMessagesEnabled, ignoreEnabled, mutesEnabled;
 
-    final String pmTo, pmFrom, pmSpy, pmSound;
-    final float pmVolume, pmPitch;
+    /** Internal, not API. */
+    public final String pmTo, pmFrom, pmSpy, pmSound;
+    /** Internal, not API. */
+    public final float pmVolume, pmPitch;
 
-    final boolean logEnabled;
-    final double logMaxMegabytes;
-    final int logKeepDays;
+    /** Internal, not API. */
+    public final boolean logEnabled;
+    /** Internal, not API. */
+    public final double logMaxMegabytes;
+    /** Internal, not API. */
+    public final int logKeepDays;
 
-    final boolean regionLookup;
-    final boolean keywordsEnabled;
-    final int keywordLimit;
-    final long keywordCooldownMillis;
+    /** Internal, not API. */
+    public final boolean regionLookup;
+    /** Internal, not API. */
+    public final boolean keywordsEnabled;
+    /** Internal, not API. */
+    public final int keywordLimit;
+    /** Internal, not API. */
+    public final long keywordCooldownMillis;
 
     /** Lower-case PlaceholderAPI tokens without %, whose results keep their colours and tags. */
     final Set<String> trustedPlaceholders;
     /** Channel ids whose chat stays in the server chat for other plugins; "*" = all. */
     final Set<String> relayChannels;
 
-    Settings(FileConfiguration config, Logger log) {
+    /** Internal, not API. */
+    public Settings(FileConfiguration config, Logger log) {
         Set<Feature> switchedOff = java.util.EnumSet.noneOf(Feature.class);
         for (Feature feature : Feature.values()) if (!config.getBoolean(feature.path, feature.defaultOn)) switchedOff.add(feature);
         off = java.util.Collections.unmodifiableSet(switchedOff);
@@ -287,16 +335,16 @@ final class Settings {
         discord = new DiscordConfig(config.getConfigurationSection("discord"), log, DiscordConfig.allowLocalForTests);
     }
 
-    /** The Discord bridge's channels, webhooks and texts (the token is read by the bridge itself). */
-    final DiscordConfig discord;
+    /** The Discord bridge's channels, webhooks and texts (the token is read by the bridge itself). Internal, not API. */
+    public final DiscordConfig discord;
 
-    /** Switched on and every switch it needs switched on too. */
-    boolean active(Feature feature) {
+    /** Switched on and every switch it needs switched on too. Internal, not API. */
+    public boolean active(Feature feature) {
         return enabled(feature) && missing(feature) == null;
     }
 
-    /** The first switch {@code feature} needs that is off (deepest first), or null. */
-    Feature missing(Feature feature) {
+    /** The first switch {@code feature} needs that is off (deepest first), or null. Internal, not API. */
+    public Feature missing(Feature feature) {
         for (Feature need : feature.needs) {
             Feature deeper = missing(need);
             if (deeper != null) return deeper;
@@ -305,8 +353,8 @@ final class Settings {
         return null;
     }
 
-    /** Add only the new section's missing leaves, preserving existing owner settings. */
-    static boolean addKeywordDefaults(FileConfiguration config) {
+    /** Add only the new section's missing leaves, preserving existing owner settings. Internal, not API. */
+    public static boolean addKeywordDefaults(FileConfiguration config) {
         boolean changed = false;
         for (var entry : Map.<String, Object>of("enabled", true, "max-keywords", 10, "cooldown-seconds", 10).entrySet()) {
             String key = "keyword-alerts." + entry.getKey();
@@ -333,8 +381,9 @@ final class Settings {
     /**
      * Channels whose forward command does not exist (e.g. partychat without Vystorm Parties) deliver their messages
      * themselves instead. Call before the settings are used.
+     * Internal, not API.
      */
-    void dropMissingForwards(java.util.function.Predicate<String> commandExists, Logger log) {
+    public void dropMissingForwards(java.util.function.Predicate<String> commandExists, Logger log) {
         channels.replaceAll((id, channel) -> {
             if (channel.forwardCommand().isEmpty()) return channel;
             String command = channel.forwardCommand().split(" ", 2)[0];
@@ -344,32 +393,34 @@ final class Settings {
         });
     }
 
-    /** Whether messages of this channel stay in the server chat, where other plugins (DiscordSRV ...) see them. */
-    boolean relayed(Channel channel) {
+    /** Whether messages of this channel stay in the server chat, where other plugins (DiscordSRV ...) see them. Internal, not API. */
+    public boolean relayed(Channel channel) {
         // relay.enabled off: no message stays in the server chat, so no other plugin sees any of them
         if (!enabled(Feature.RELAY)) return false;
         return relayChannels.contains("*") || relayChannels.contains(channel.id().toLowerCase(Locale.ROOT));
     }
 
-    /** Whether a PlaceholderAPI token (with or without %) may keep its colours and tags. */
-    boolean trustedPlaceholder(String token) { return trustedPlaceholders.contains(placeholderKey(token)); }
+    /** Whether a PlaceholderAPI token (with or without %) may keep its colours and tags. Internal, not API. */
+    public boolean trustedPlaceholder(String token) { return trustedPlaceholders.contains(placeholderKey(token)); }
 
-    static String placeholderKey(String token) {
+    /** Internal, not API. */
+    public static String placeholderKey(String token) {
         String key = token == null ? "" : token.trim().toLowerCase(Locale.ROOT);
         if (key.startsWith("%")) key = key.substring(1);
         if (key.endsWith("%")) key = key.substring(0, key.length() - 1);
         return key;
     }
 
-    /** Whether the feature is switched on in config.yml (every feature is off while chat.enabled is off). */
-    boolean enabled(Feature feature) {
+    /** Whether the feature is switched on in config.yml (every feature is off while chat.enabled is off). Internal, not API. */
+    public boolean enabled(Feature feature) {
         return !off.contains(feature) && (feature == Feature.CHAT || !off.contains(Feature.CHAT));
     }
 
-    Channel channel(String id) { return id == null ? null : channels.get(id.toLowerCase(Locale.ROOT)); }
+    /** Internal, not API. */
+    public Channel channel(String id) { return id == null ? null : channels.get(id.toLowerCase(Locale.ROOT)); }
 
-    /** A channel typed by a player: its id or one of its {@code aliases} (as in {@code /channel g}), any case; or null. */
-    Channel find(String name) {
+    /** A channel typed by a player: its id or one of its {@code aliases} (as in {@code /channel g}), any case; or null. Internal, not API. */
+    public Channel find(String name) {
         Channel channel = channel(name);
         if (channel != null || name == null) return channel;
         String alias = name.toLowerCase(Locale.ROOT);
@@ -377,10 +428,11 @@ final class Settings {
         return null;
     }
 
-    Channel defaultChannel() { return channels.get(defaultChannel); }
+    /** Internal, not API. */
+    public Channel defaultChannel() { return channels.get(defaultChannel); }
 
-    /** The channel {@code /vtrade} is bridged into, or null. */
-    Channel coreTrade() {
+    /** The channel {@code /vtrade} is bridged into, or null. Internal, not API. */
+    public Channel coreTrade() {
         for (Channel channel : channels.values()) if (channel.coreTrade()) return channel;
         return null;
     }

@@ -7,6 +7,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+/** Verifies full bootstrap behavior. Runs on any thread with isolated fixtures. */
 class FullBootstrapTest {
     @Test void exposesTheActiveImplementation(@org.junit.jupiter.api.io.TempDir java.nio.file.Path folder) {
         var host = mock(ChatBootstrap.class, CALLS_REAL_METHODS);

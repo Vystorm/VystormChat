@@ -1,3 +1,8 @@
+## 1.28.1 — 2026-12-17
+
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Commands, permissions, configs and saved data stay exactly the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 1.28.0 — 2026-12-16
 
 - Runs on Folia: menus, speech bubbles, mentions, keyword alerts, the chat HUD, chat tabs, the tab list and paid channels work on the thread of each player, and messages that run a command (`/msg` forwards) run on the writer's own thread. It still runs on Paper, Purpur and Spigot as before.

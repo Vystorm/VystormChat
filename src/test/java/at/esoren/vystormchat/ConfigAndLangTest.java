@@ -1,5 +1,7 @@
 package at.esoren.vystormchat;
 
+import at.esoren.vystormchat.chat.Channel;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -19,7 +21,7 @@ import java.util.stream.Stream;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
-/** The shipped config.yml and the language files. */
+/** The shipped config.yml and the language files. Runs on any thread with isolated fixtures. */
 class ConfigAndLangTest {
     private static YamlConfiguration lang(String name) { return YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + name)); }
 

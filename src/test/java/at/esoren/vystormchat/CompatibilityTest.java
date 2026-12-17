@@ -1,5 +1,7 @@
 package at.esoren.vystormchat;
 
+import at.esoren.vystormchat.showcase.Showcase;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -11,6 +13,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 import org.junit.jupiter.api.Test;
 
+/** Verifies compatibility behavior. Runs on any thread with isolated fixtures. */
 class CompatibilityTest {
     @Test
     void givenCoreWithoutPanelClasses_whenPluginAndChestMenusLoad_thenTheirSignaturesStillLink() throws Exception {
@@ -29,7 +32,7 @@ class CompatibilityTest {
                 return super.loadClass(name, resolve);
             }
         }) {
-            for (String name : java.util.List.of("ChatPlugin", "ChatMenu", "Reports", "Showcase", "Menu")) {
+            for (String name : java.util.List.of("ChatPlugin", "ui.ChatMenu", "moderation.Reports", "showcase.Showcase", "ui.Menu")) {
                 Class<?> type = Class.forName("at.esoren.vystormchat." + name, true, loader);
                 assertSame(loader, type.getClassLoader());
                 assertTrue(type.getDeclaredMethods().length > 0);
