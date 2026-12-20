@@ -60,8 +60,9 @@ final class ChatPanelData {
             int slow = plugin.service().slowMode(c.id());
             if (slow > 0) fields.add(new Field(text(p, "panel.slow"), Durations.format(slow * 1000L)));
             List<Control> controls = new ArrayList<>();
-            if (c.writable(p::hasPermission)) controls.add(button(p, "send-once", "send-once", Material.WRITABLE_BOOK, c.id(), true));
+            // "Write here" (switch the channel) is the main action; "Send once" follows
             if (!focused && c.writable(p::hasPermission)) controls.add(button(p, "focus", "panel.focus", Material.FEATHER, c.id(), false));
+            if (c.writable(p::hasPermission)) controls.add(button(p, "send-once", "send-once", Material.WRITABLE_BOOK, c.id(), true));
             if (c.readable(p::hasPermission) && c.leavable() && !off(Settings.Feature.CHANNEL_CHOICE)) controls.add(new Control("listen", text(p, "panel.listen"), Material.OAK_SIGN, c.id(), Kind.TOGGLE, profile.listening(c), false, null));
             Material icon = Material.matchMaterial(c.icon());
             rows.add(new Row(c.id(), c.label(plugin.lang(), plugin.lang().language(p)), text(p, "menu.state-" + state), Ui.item(icon == null ? Material.OAK_SIGN : icon), fields, controls));
@@ -78,15 +79,24 @@ final class ChatPanelData {
                         Material.TRIPWIRE_HOOK, partner.toString(), Kind.TOGGLE, locked, false, null));
             }
         }
+        // player actions first, staff tools (announcements, social spy) last
+        controls.add(button(p, "settings", "menu.settings", Material.COMPARATOR, "", true));
+        if (emojis(p)) controls.add(button(p, "emojis", "panel.emojis", Material.SUNFLOWER, "", true));
+        if (!off(Settings.Feature.REPORTS)) controls.add(button(p, "submit", "reports.submit", Material.WRITABLE_BOOK, "", true));
         if (permission(p, "announce") && !off(Settings.Feature.ANNOUNCEMENTS)) controls.add(button(p, "announcements", "announce.title", Material.BELL, "", true));
         if (permission(p, "spy") && !off(Settings.Feature.SOCIAL_SPY)) controls.add(new Control("spy", text(p, "settings.spy"), Material.ENDER_EYE, "", Kind.TOGGLE, profile.spy(), false, null));
-        controls.add(button(p, "settings", "menu.settings", Material.COMPARATOR, "", true));
-        if (!off(Settings.Feature.REPORTS)) controls.add(button(p, "submit", "reports.submit", Material.WRITABLE_BOOK, "", true));
         if (!off(Settings.Feature.CHAT_HISTORY)) footer.add(button(p, "history", "history.open", Material.BOOKSHELF, "", true));
         if (permission(p, "ignore") && !off(Settings.Feature.IGNORE)) footer.add(button(p, "ignored", "menu.ignored-title", Material.STRUCTURE_VOID, "", true));
         if (permission(p, "keywords") && !off(Settings.Feature.KEYWORDS)) footer.add(button(p, "keywords", "panel.keywords", Material.NAME_TAG, "", true));
         if (permission(p, "moderate")) footer.add(button(p, "moderation", "menu.moderation-title", Material.IRON_BARS, "", true));
-        return new Data(text(p, "menu.title"), text(p, "vmenu-chat-desc"), Material.WRITABLE_BOOK, true, rows, List.of(), controls, footer, true);
+        // no subtitle: the tabs already name channels and personal tools
+        return new Data(text(p, "menu.title"), "", Material.WRITABLE_BOOK, true, rows, List.of(), controls, footer, true);
+    }
+
+    /** True when the emoji list (/vchat emojis) has something to show this player. */
+    boolean emojis(Player p) {
+        Settings settings = plugin.service().settings();
+        return !off(Settings.Feature.EMOJIS) && settings.emojisEnabled && !settings.emojis.isEmpty() && permission(p, "emoji");
     }
 
     /** Ids the history screen can show for this player: readable channels, and the private tab when messages are on. */
@@ -112,7 +122,6 @@ final class ChatPanelData {
         store.markRead(id, chosen);
         List<Row> rows = new ArrayList<>();
         java.util.Set<String> keys = new java.util.HashSet<>();
-        String chosenLabel = label(p, chosen, language);
         java.time.format.DateTimeFormatter clock = java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss", Locale.ROOT).withZone(java.time.ZoneId.systemDefault());
         for (ChatHistory.Entry entry : store.channel(id, chosen, store.size())) {
             // keys come from time and text, never the position: new lines must not move the selection
@@ -123,8 +132,8 @@ final class ChatPanelData {
             String title = (entry.mention() ? "@ " : "") + who + ": " + entry.text();
             Material icon = entry.mention() ? Material.BELL : entry.own() ? Material.FEATHER : Material.PAPER;
             rows.add(new Row(key, title.length() > 80 ? title.substring(0, 79) + "…" : title, at, Ui.item(icon),
-                    List.of(new Field(text(p, "history.channel"), chosenLabel), new Field(text(p, "history.from"), who),
-                            new Field(text(p, "history.time"), at), new Field(text(p, "history.message"), entry.text())), List.of()));
+                    // channel = the open tab, time = the badge: only sender and the full (untruncated) text remain
+                    List.of(new Field(text(p, "history.from"), who), new Field(text(p, "history.message"), entry.text())), List.of()));
         }
         List<Control> controls = new ArrayList<>(), tabsBar = new ArrayList<>();
         for (String choice : choices) {
@@ -141,7 +150,7 @@ final class ChatPanelData {
         List<Control> footer = new ArrayList<>();
         if (writable) footer.add(new Control("history-write", text(p, "history.write"), Material.FEATHER, chosen, Kind.BUTTON, null, true, null));
         footer.add(back(p, "chat"));
-        return new Data(text(p, "history.title"), text(p, "history.subtitle", "channel", chosenLabel), Material.BOOKSHELF, true, rows, List.of(),
+        return new Data(text(p, "history.title"), "", Material.BOOKSHELF, true, rows, List.of(),
                 controls, footer, false, tabsBar, chosen);
     }
 
@@ -163,21 +172,22 @@ final class ChatPanelData {
             Control remove = new Control("unignore", text(p, "player-menu.unignore", "player", name), Material.LIME_DYE, id.toString(), Kind.BUTTON, null, false, null);
             return new Row(id.toString(), name, "", Ui.item(Material.PLAYER_HEAD), List.of(), List.of(remove));
         }).toList();
-        return new Data(text(p, "menu.ignored-title"), text(p, "panel.select"), Material.STRUCTURE_VOID, true, rows, List.of(),
+        return new Data(text(p, "menu.ignored-title"), "", Material.STRUCTURE_VOID, true, rows, List.of(),
                 List.of(button(p, "add-ignore", "menu.ignore-add", Material.NAME_TAG, "", true)), List.of(back(p, "chat")), false);
     }
 
     Data moderation(Player p) {
         List<Control> controls = new ArrayList<>(), footer = new ArrayList<>();
-        if (permission(p, "clearchat") && !off(Settings.Feature.CLEAR_CHAT)) controls.add(new Control("clear", text(p, "menu.clear"), Material.SPONGE, "", Kind.BUTTON, null, false, text(p, "dialog.clear-question")));
-        if (permission(p, "slowmode") && !off(Settings.Feature.SLOW_MODE)) controls.add(new Control("slow", text(p, "panel.slow-seconds"), Material.CLOCK, "", Kind.NUMBER, plugin.service().slowMode(null), false, null));
+        // most used first: mute a player, then slow mode; clearing the whole chat (destructive) last
         if (permission(p, "mute") && !off(Settings.Feature.MUTES)) {
             footer.add(button(p, "mutes", "menu.mutes-title", Material.PAPER, "", true));
             controls.add(button(p, "mute-player", "menu.mute-player", Material.LEAD, "", true));
         }
+        if (permission(p, "slowmode") && !off(Settings.Feature.SLOW_MODE)) controls.add(new Control("slow", text(p, "panel.slow-seconds"), Material.CLOCK, "", Kind.NUMBER, plugin.service().slowMode(null), false, null));
+        if (permission(p, "clearchat") && !off(Settings.Feature.CLEAR_CHAT)) controls.add(new Control("clear", text(p, "menu.clear"), Material.SPONGE, "", Kind.BUTTON, null, false, text(p, "dialog.clear-question")));
         if (permission(p, "use") && !off(Settings.Feature.REPORTS)) footer.add(button(p, "reports", "reports.title", Material.WRITABLE_BOOK, "", true));
         footer.add(back(p, "chat"));
-        return new Data(text(p, "menu.moderation-title"), text(p, "panel.moderation"), Material.IRON_BARS, false, List.of(), List.of(), controls, footer, false);
+        return new Data(text(p, "menu.moderation-title"), "", Material.IRON_BARS, false, List.of(), List.of(), controls, footer, false);
     }
 
     Data mutes(Player p, boolean fromModeration) {
@@ -186,7 +196,7 @@ final class ChatPanelData {
                 m.permanent() ? text(p, "permanent") : Durations.format(m.remaining(now)), Ui.item(Material.PLAYER_HEAD),
                 List.of(new Field(text(p, "dialog.mute-reason"), m.reason().isBlank() ? text(p, "reports.none") : m.reason()), new Field(text(p, "panel.by"), m.by())),
                 List.of(new Control("unmute", text(p, "dialog.unmute-title"), Material.SHEARS, m.player().toString(), Kind.BUTTON, null, false, text(p, "dialog.unmute-question"))))).toList();
-        return new Data(text(p, "menu.mutes-title"), text(p, "panel.select"), Material.PAPER, true, rows, List.of(),
+        return new Data(text(p, "menu.mutes-title"), "", Material.PAPER, true, rows, List.of(),
                 List.of(button(p, "mute-player", "menu.mute-player", Material.LEAD, "", true)), List.of(fromModeration ? back(p, "moderation") : button(p, "close", "chat-close", Material.BARRIER, "", true)), false);
     }
 
@@ -225,7 +235,7 @@ final class ChatPanelData {
         if (plugin.reports().store().unavailable()) return empty(p, "reports", "reports.result-unavailable");
         List<Row> rows = plugin.reports().store().list(System.currentTimeMillis()).stream().map(r -> new Row(r.id().toString(), r.targetName(), status(p, r),
                 Ui.item(Material.WRITABLE_BOOK), reportFields(p, r), List.of(button(p, "case", "panel.open-case", Material.BOOK, r.id().toString(), true)))).toList();
-        return new Data(text(p, "reports.title"), text(p, "panel.select"), Material.WRITABLE_BOOK, true, rows, List.of(), List.of(), List.of(back(p, "moderation")), false);
+        return new Data(text(p, "reports.title"), "", Material.WRITABLE_BOOK, true, rows, List.of(), List.of(), List.of(back(p, "moderation")), false);
     }
 
     Data report(Player p, UUID id) {
@@ -234,7 +244,7 @@ final class ChatPanelData {
         List<Field> fields = new ArrayList<>(reportFields(p, r));
         fields.add(new Field(text(p, "panel.state"), status(p, r)));
         MuteStore.Mute mute = plugin.mutes().active(r.target(), System.currentTimeMillis());
-        fields.add(new Field(text(p, "reports.current-mute"), mute == null ? text(p, "reports.none") : mute.permanent() ? text(p, "permanent") : Durations.format(mute.remaining(System.currentTimeMillis()))));
+        fields.add(new Field(text(p, "panel.muted"), mute == null ? text(p, "reports.none") : mute.permanent() ? text(p, "permanent") : Durations.format(mute.remaining(System.currentTimeMillis()))));
         List<Row> rows = new ArrayList<>();
         var timeline = plugin.mutes().timeline(r);
         for (int i = timeline.size() - 1; i >= 0; i--) {
@@ -243,8 +253,9 @@ final class ChatPanelData {
                     List.of(new Field(text(p, "panel.by"), ChatMenu.name(e.actor())), new Field(text(p, "panel.note"), e.text())), List.of()));
         }
         List<Control> controls = new ArrayList<>();
-        controls.add(button(p, "note", "reports.note", Material.FEATHER, id.toString(), true));
+        // resolving (or reopening) the case is the main action
         controls.add(button(p, "status", !r.open(System.currentTimeMillis()) ? "reports.reopen" : "reports.resolve", Material.EMERALD, id.toString(), true));
+        controls.add(button(p, "note", "reports.note", Material.FEATHER, id.toString(), true));
         if (permission(p, "mute") && !off(Settings.Feature.MUTES)) {
             controls.add(button(p, "case-mute", "reports.mute", Material.LEAD, id.toString(), true));
             if (mute != null) controls.add(button(p, "case-unmute", "reports.unmute", Material.SHEARS, id.toString(), true));

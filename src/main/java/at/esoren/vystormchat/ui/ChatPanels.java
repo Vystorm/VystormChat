@@ -160,6 +160,7 @@ public final class ChatPanels {
             case "clear" -> Settings.Feature.CLEAR_CHAT;
             case "slow" -> Settings.Feature.SLOW_MODE;
             case "settings" -> Settings.Feature.CHAT_MENU;
+            case "emojis" -> Settings.Feature.EMOJIS;
             case "keywords", "keyword-add", "keyword-remove", "keyword-alerts", "keyword-test" -> Settings.Feature.KEYWORDS;
             case "history", "history-channel", "history-write" -> Settings.Feature.CHAT_HISTORY;
             default -> null;
@@ -286,6 +287,13 @@ public final class ChatPanels {
             case "settings" -> {
                 if (!permission(p, "use")) return error(p, "no-permission");
                 plugin.openSettings(p);
+            }
+            case "emojis" -> {
+                // the same list as /vchat emojis, in chat after the screen closed
+                if (!views.emojis(p)) return error(p, "emojis-off");
+                StringBuilder list = new StringBuilder();
+                plugin.service().settings().emojis.forEach((code, symbol) -> list.append(list.isEmpty() ? "" : "  ").append(":").append(code).append(": ").append(symbol));
+                plugin.lang().send(p, "emojis-list", "list", list.toString());
             }
             case "inventory-view" -> {
                 UUID id = uuid(target);

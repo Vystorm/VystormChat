@@ -214,7 +214,7 @@ class ChatPanelsTest {
         JsonObject doc = render("report", id.toString());
         assertNull(PanelTesting.find(doc, "case-unmute"));
         assertTrue(PanelTesting.ids(doc).containsAll(List.of("summary", "entries", "note", "status", "case-mute", "reports")));
-        assertTrue(doc.toString().contains("Reopen report") && doc.toString().contains("Current chat restriction"));
+        assertTrue(doc.toString().contains("Reopen report") && doc.toString().contains("Muted"));
         deny("mute");
         assertNull(PanelTesting.find(render("report", id.toString()), "case-mute"));
         assertNull(PanelTesting.find(render("report", id.toString()), "case-unmute"));
@@ -404,6 +404,46 @@ class ChatPanelsTest {
             assertFalse(text.isBlank() || text.equals(key), code + " " + key);
             assertTrue(text.codePointCount(0, text.length()) <= 14, code + " " + key + ": " + text);
         }
+    }
+
+    @Test void givenFieldLabelsAndTabs_whenTranslated_thenTheyFitTheirScreenCells() {
+        // Core screens cut key/value labels above ~11 letters and tab captions must stay short
+        List<String> fields = List.of("panel.audience", "panel.shortcut", "panel.command", "panel.cost", "panel.slow", "history.from",
+                "history.message", "dialog.mute-reason", "panel.by", "panel.case-id", "panel.reporter", "panel.created", "panel.state",
+                "panel.muted", "panel.note", "panel.item", "panel.amount", "panel.keyword-count");
+        for (String code : ChatPanelTest.LANGUAGES) {
+            for (String key : fields) {
+                String text = lang.plain(code, key);
+                assertFalse(text.isBlank() || text.equals(key), code + " " + key);
+                assertTrue(text.codePointCount(0, text.length()) <= 11, code + " " + key + ": " + text);
+            }
+            for (String key : List.of("panel.channels", "panel.personal", "chat-hub")) {
+                String text = lang.plain(code, key);
+                assertTrue(!text.equals(key) && text.codePointCount(0, text.length()) <= 10, code + " " + key + ": " + text);
+            }
+        }
+    }
+
+    @Test void givenScreens_whenRendered_thenOnlyTheMainActionIsPrimaryAndDestructiveOnesAreDanger() {
+        JsonObject chat = render("chat", "");
+        assertEquals("primary", PanelTesting.find(chat, "message").get("style").getAsString());
+        assertFalse(PanelTesting.find(chat, "settings").has("style") && "primary".equals(PanelTesting.find(chat, "settings").get("style").getAsString()));
+        assertTrue(PanelTesting.ids(chat).indexOf("settings") < PanelTesting.ids(chat).indexOf("announcements"), "staff tools come last");
+        assertFalse(chat.toString().contains("Channels, private messages"), "no subtitle repeating the tabs");
+        JsonObject moderation = render("moderation", "");
+        var ids = PanelTesting.ids(moderation);
+        assertTrue(ids.indexOf("mute-player") < ids.indexOf("slow") && ids.indexOf("slow") < ids.indexOf("clear"), ids.toString());
+        assertEquals("primary", PanelTesting.find(moderation, "mute-player").get("style").getAsString());
+        assertEquals("danger", PanelTesting.find(moderation, "clear").get("style").getAsString());
+        assertFalse(moderation.toString().contains("Manage chat and review"));
+    }
+
+    @Test void givenEmojis_whenButtonPressed_thenTheListIsSentAndItHidesWhenSwitchedOff() {
+        assertTrue(PanelTesting.ids(render("chat", "")).contains("emojis"));
+        assertTrue(panels.actions("chat").run(player, "emojis", "", null).success());
+        deny("emoji");
+        assertFalse(PanelTesting.ids(render("chat", "")).contains("emojis"));
+        assertFalse(panels.actions("chat").run(player, "emojis", "", null).success());
     }
 
     @Test void givenDeniedScreen_whenOpened_thenNoPanelOrFallbackIsRequested() {

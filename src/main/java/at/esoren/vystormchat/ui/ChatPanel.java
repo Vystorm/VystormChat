@@ -77,19 +77,20 @@ final class ChatPanel {
                 if (chosen.icon() instanceof Ui.ItemIcon icon) detail.child(icon.id("detail-item").size(32));
                 detail.child(Ui.heading(chosen.title()).level(2).id("detail-title"));
                 if (!chosen.subtitle().isBlank()) detail.child(Ui.badge(chosen.subtitle()).id("detail-state"));
-                detail.child(fields(chosen.fields()).id("detail-fields"));
-                for (Control control : chosen.controls()) detail.child(control(control, ctx, actions));
+                if (!chosen.fields().isEmpty()) detail.child(fields(chosen.fields()).id("detail-fields"));
+                addControls(detail, chosen.controls(), ctx, actions);
             }
             content.child(Ui.row().gap(8).children(list, detail));
             if (count > 1) content.child(Ui.text(ctx.text("panel.page", "page", page + 1, "pages", count)).id("page"));
         }
         Ui.Box controls = Ui.col().gap(6);
-        for (Control control : data.controls()) controls.child(control(control, ctx, actions));
-        Panel panel = Panel.page(data.title()).subtitle(data.subtitle()).icon(Ui.item(data.icon()))
+        addControls(controls, data.controls(), ctx, actions);
+        Panel panel = Panel.page(data.title()).icon(Ui.item(data.icon()))
                 .size(data.collection() ? Panel.Size.LARGE : Panel.Size.MEDIUM);
+        if (!data.subtitle().isBlank()) panel.subtitle(data.subtitle());
         if (data.tabs()) {
             panel.child(Ui.tabs("chat-tabs").tab("channels", ctx.text("panel.channels"), content)
-                    .tab("personal", ctx.text("menu.settings"), controls)
+                    .tab("personal", ctx.text("panel.personal"), controls)
                     .lazyTab("hub", ctx.text("chat-hub"))
                     .select(tabs.getOrDefault(player, "channels"))
                     .onTab((a, id) -> {
@@ -148,6 +149,17 @@ final class ChatPanel {
         return kv;
     }
 
+    /** Adds the controls in order; only the first plain button (the main action) is drawn as primary. */
+    private void addControls(Ui.Box box, List<Control> list, PanelContext ctx, Actions actions) {
+        boolean primary = true;
+        for (Control control : list) {
+            if (control.kind() == Kind.BUTTON && control.confirmation() == null && primary) {
+                box.child(button(control, ctx, actions).primary());
+                primary = false;
+            } else box.child(control(control, ctx, actions));
+        }
+    }
+
     private Ui.Element<?> control(Control c, PanelContext ctx, Actions actions) {
         return switch (c.kind()) {
             case BUTTON -> button(c, ctx, actions);
@@ -161,7 +173,7 @@ final class ChatPanel {
     }
 
     private Ui.Button button(Control c, PanelContext ctx, Actions actions) {
-        Ui.Button button = Ui.button(c.id()).label(c.label()).icon(Ui.item(c.icon())).primary()
+        Ui.Button button = Ui.button(c.id()).label(c.label()).icon(Ui.item(c.icon()))
                 .onClick(a -> run(a, c, null, ctx, actions));
         if (c.confirmation() != null) button.danger().confirm(c.label(), c.confirmation());
         return button;

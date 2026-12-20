@@ -539,7 +539,7 @@ panel:
   audience: "接收范围"
   shortcut: "快捷前缀"
   command: "命令"
-  cost: "每条消息费用"
+  cost: "费用"
   slow: "慢速模式"
   focus: "在此发言"
   listen: "显示此频道"
@@ -570,6 +570,9 @@ panel:
   keyword-alerts: "提醒开启"
   keyword-test: "测试"
   keyword-sample: "示例消息"
+  personal: "个人"
+  emojis: "表情"
+  muted: "禁言"
 switches:
   free-fallback: "经济服务不可用时允许免费发送"
   pm-log: "记录私信"

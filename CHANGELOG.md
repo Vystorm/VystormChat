@@ -1,3 +1,15 @@
+## 1.29.0 — 2026-12-20
+
+- Chat menu (/vchat): the second tab is called "Personal" instead of repeating "Chat settings", which is also a button inside it. Private message comes first and is the one highlighted button; chat settings, the new Emojis button and Report a player follow; staff tools (announcements, social spy) are at the end. The line under the title that only repeated the tabs is gone.
+- New Emojis button in the Personal tab: closes the menu and lists the emoji codes in chat, the same as /vchat emojis (only shown when emojis are on and the player may use them).
+- Channel details: "Write here" (switch to the channel) is the first, highlighted button, "Send once" follows.
+- Moderation menu: Mute a player first, then slow mode, then Clear chat (red, still asks first). The description line under the title is gone.
+- Report case: Resolve / Reopen comes first and is highlighted. The mute row is labelled "Muted" instead of "Current chat restriction", which was cut off on screens.
+- Chat history: the line "Reading: <channel>" is gone (the open tab already shows it) and a selected line lists only sender and full message; the time stays in its badge.
+- Ignored players, Muted players and Player reports no longer show the hint "Select an entry to see its details".
+- Shorter labels where screens cut them: "Price" instead of "Cost per message", "Phrases" instead of "Saved phrases", and shorter words in German, French, Italian, Portuguese and Russian (for example the "Menu" tab in French, Italian, Portuguese and Russian).
+- Buttons follow the other Vystorm plugins: one highlighted main action per screen, red only for actions that ask before they act (Clear chat, Unmute).
+
 ## 1.28.1 — 2026-12-17
 
 - Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Commands, permissions, configs and saved data stay exactly the same.
