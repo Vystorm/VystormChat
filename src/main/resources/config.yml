@@ -326,10 +326,13 @@ mentions:
   action-bar: true
   # How mentions look for everyone else and for the mentioned player (<mention> = the written name).
   highlight: "<aqua><mention></aqua>"
+  # How the mentioned player sees it.
   highlight-self: "<yellow><bold><mention></bold></yellow>"
   # Sound for the mentioned player (players can switch it off in /vsettings); empty = no sound.
   sound: "entity.experience_orb.pickup"
+  # Loudness, 1.0 = normal, 0.5 = half as loud.
   volume: 0.8
+  # Pitch of the sound, 0.5 = low, 1.0 = normal, 2.0 = high.
   pitch: 1.4
   # One player's mentions ping at most once in this many seconds.
   cooldown-seconds: 3
@@ -337,14 +340,18 @@ mentions:
 showcase:
   # [item] shows the item in hand with its tooltip, [inv] a button to view the inventory, [pos] the position.
   enabled: true
+  # Texts players type to show the item in hand.
   item: ["[item]", "[i]"]
+  # Texts for the inventory button.
   inventory: ["[inv]", "[inventory]"]
+  # Texts for the position.
   position: ["[pos]", "[loc]"]
 
 emojis:
   # :code: in chat and private messages becomes the symbol (any letter case). /vchat emojis lists them.
   # Permission vystormchat.emoji (default: everyone).
   enabled: true
+  # Code without the colons: symbol. Add your own lines, for example  fire: "🔥"  for :fire:
   codes:
     heart: "❤"
     star: "★"
@@ -406,6 +413,7 @@ moderation:
     words: [fuck, shit, bitch, asshole, cunt, nigger, faggot, wichser, hurensohn, fotze, schlampe, missgeburt]
     # Optional language lists, added to your own words above, for example [fr, it].
     languages: []
+    # The words behind each language code above. A list only works when its code is in "languages".
     lists:
       en: [fuck, shit, asshole]
       de: [wichser, hurensohn, fotze]
@@ -438,11 +446,15 @@ private-messages:
   enabled: true
   # Line for the sender, the receiver and staff with /socialspy. <name> = the other player, <message> = the text.
   format-to: "<gray>[<white>me</white> <dark_gray>→</dark_gray> <name>]</gray> <white><message>"
+  # Line the receiver sees.
   format-from: "<gray>[<name> <dark_gray>→</dark_gray> <white>me</white>]</gray> <white><message>"
+  # Line staff see. <sender> and <receiver> = the two players.
   format-spy: "<dark_gray>[Spy]</dark_gray> <gray><sender> → <receiver>:</gray> <message>"
   # Sound for the receiver (players can switch it off in /vsettings); empty = none.
   sound: "block.note_block.pling"
+  # Loudness, 1.0 = normal.
   volume: 0.6
+  # Pitch, 0.5 = low, 1.0 = normal, 2.0 = high.
   pitch: 1.6
 
 ignore:
@@ -451,6 +463,7 @@ ignore:
   enabled: true
 
 log:
+  # Also write private messages to the log file. Off by default: tell your players if you turn it on.
   private-messages: false
   # Write chat, private messages and moderation to plugins/VystormChat/logs/chat-DATE.log.
   enabled: true
@@ -663,6 +676,7 @@ chat-look:
   enabled: true
 
 chat-tabs:
+  # Tabs in the chat (All, channels, private): a clickable line switches between them.
   enabled: true
   # Another tab than All shows only its own lines (plus your own, private messages and mentions); the rest waits as unread.
   filter: true

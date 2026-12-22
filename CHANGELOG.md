@@ -1,3 +1,7 @@
+## 1.29.1 — 2026-12-22
+
+- config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. No setting, default or behaviour changed, and an existing config.yml is kept as it is.
+
 ## 1.29.0 — 2026-12-20
 
 - Chat menu (/vchat): the second tab is called "Personal" instead of repeating "Chat settings", which is also a button inside it. Private message comes first and is the one highlighted button; chat settings, the new Emojis button and Report a player follow; staff tools (announcements, social spy) are at the end. The line under the title that only repeated the tabs is gone.
