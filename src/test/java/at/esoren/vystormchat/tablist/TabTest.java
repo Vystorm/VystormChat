@@ -577,7 +577,7 @@ class TabTest {
         }
 
         @Test void givenEveryLanguage_whenRead_thenTheDefaultTextsExistAndTheirPlaceholdersAreKnown() {
-            for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+            for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
                 YamlConfiguration lang = YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + code + ".yml"));
                 for (String key : List.of("tablist.header", "tablist.footer", "tablist.network-line")) {
                     String text = lang.getString(key, "");

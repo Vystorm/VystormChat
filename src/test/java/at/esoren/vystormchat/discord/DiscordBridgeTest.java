@@ -267,7 +267,7 @@ class DiscordBridgeTest {
     }
 
     @Test void givenEveryLanguage_whenRead_thenTheDiscordTextsAndConfigRowsExist() {
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             YamlConfiguration lang = YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + code + ".yml"));
             for (String[] row : ConfigRegistration.DISCORD_ROWS) {
                 assertFalse(lang.getString("discord.config." + row[1], "").isBlank(), code + " " + row[1]);

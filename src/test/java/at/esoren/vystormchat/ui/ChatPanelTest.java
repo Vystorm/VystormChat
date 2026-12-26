@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
 
 /** Verifies chat panel behavior. Runs on any thread with isolated fixtures. Internal, not API. */
 public class ChatPanelTest {
-    static final List<String> LANGUAGES = List.of("de", "en", "fr", "it", "pt_br", "ru", "zh_cn");
+    static final List<String> LANGUAGES = List.of("de", "en", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     /** Internal, not API. */
     public static Lang language() throws Exception {
         Map<String, String> files = new HashMap<>();

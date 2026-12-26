@@ -3,7 +3,6 @@ package at.esoren.vystormchat.announcements;
 import at.esoren.vystormchat.ChatPlugin;
 import at.esoren.vystormchat.Settings;
 import at.esoren.vystormchat.format.Formats;
-import at.esoren.vystormchat.storage.YamlCheck;
 
 import Vystorm.vystorm_core.compat.dialog.DialogBody;
 import Vystorm.vystorm_core.compat.dialog.DialogButton;
@@ -57,7 +56,7 @@ public final class Announcements {
         this.plugin = plugin;
         this.file = file;
         if (!Files.exists(file)) return;
-        problem = YamlCheck.problem(file.toFile());
+        problem = plugin.core().data().yaml().problem(file.toFile());
         if (problem != null) {
             plugin.getLogger().severe("announcements.yml has a YAML error at " + problem
                     + "; its announcements are not loaded. The file stays as it is until an announcement changes, then it is copied aside first.");
@@ -113,7 +112,12 @@ public final class Announcements {
         }
         try {
             Files.createDirectories(file.getParent());
-            if (problem != null && Files.exists(file)) YamlCheck.backup(file.toFile(), plugin.getLogger());
+            if (problem != null && Files.exists(file)) {
+                var yaml = plugin.core().data().yaml();
+                // never write over the broken file unless its copy exists (Core logs the copy or why it failed)
+                if (yaml.backupBroken(file.toFile(), plugin.getLogger()) == null && yaml.problem(file.toFile()) != null)
+                    throw new IOException("the broken file could not be copied aside");
+            }
             problem = null;
             plugin.core().data().files().write(file, y.saveToString().getBytes(StandardCharsets.UTF_8)); return true; }
         catch (IOException failure) { plugin.getLogger().warning("announcements.yml not saved: " + failure.getMessage()); return false; }

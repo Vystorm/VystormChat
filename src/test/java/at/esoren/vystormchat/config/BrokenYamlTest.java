@@ -3,13 +3,11 @@ package at.esoren.vystormchat.config;
 import at.esoren.vystormchat.ChatPlugin;
 import at.esoren.vystormchat.Settings;
 import at.esoren.vystormchat.announcements.Announcements;
+import at.esoren.vystormchat.testing.TestCore;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
-import Vystorm.vystorm_core.API;
-import Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFilesInterface;
-import Vystorm.vystorm_core._coreMethods.dataStorage.DataStorageInterface;
 import java.io.File;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
@@ -47,6 +45,7 @@ class BrokenYamlTest {
         doAnswer(call -> config.get()).when(plugin).getConfig();
         doAnswer(call -> { config.set(bukkitLoad(configFile)); return null; }).when(plugin).reloadConfig();
         doAnswer(call -> { config.get().save(configFile); return null; }).when(plugin).saveConfig();
+        doReturn(TestCore.api()).when(plugin).core();
         return plugin;
     }
 
@@ -109,16 +108,24 @@ class BrokenYamlTest {
         String broken = "announcements:\n  1:\n    text: [Vote\n";
         Path file = Files.writeString(dir.resolve("announcements.yml"), broken);
         ChatPlugin plugin = plugin();
-        API core = mock(API.class);
-        DataStorageInterface data = mock(DataStorageInterface.class);
-        when(core.data()).thenReturn(data);
-        when(data.files()).thenReturn(AtomicFilesInterface.DEFAULT);
-        doReturn(core).when(plugin).core();
         Announcements announcements = new Announcements(plugin, file);
         assertArrayEquals(broken.getBytes(), Files.readAllBytes(file), "start path");
         assertTrue(announcements.put(new Announcements.Announcement(1, "Vote for us!", 10, "", true)));
         File[] copies = dir.toFile().listFiles((d, name) -> name.startsWith("announcements.yml.broken-"));
         assertEquals(1, copies.length);
         assertArrayEquals(broken.getBytes(), Files.readAllBytes(copies[0].toPath()));
+    }
+
+    @Test void givenABrokenAnnouncementsFileThatCannotBeCopied_whenChanged_thenItIsNotWritten() throws Exception {
+        String broken = "announcements:\n  1:\n    text: [Vote\n";
+        Path file = Files.writeString(dir.resolve("announcements.yml"), broken);
+        ChatPlugin plugin = plugin();
+        Announcements announcements = new Announcements(plugin, file);
+        var yaml = mock(Vystorm.vystorm_core.config.YamlFilesInterface.class);
+        when(yaml.backupBroken(any(), any())).thenReturn(null);
+        when(yaml.problem(any())).thenReturn("line 3, column 11: broken");
+        when(plugin.core().data().yaml()).thenReturn(yaml);
+        assertFalse(announcements.put(new Announcements.Announcement(1, "Vote for us!", 10, "", true)));
+        assertArrayEquals(broken.getBytes(), Files.readAllBytes(file), "never written without its copy");
     }
 }

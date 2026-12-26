@@ -54,7 +54,7 @@ import org.junit.jupiter.api.io.TempDir;
  * Runs on any thread with isolated fixtures.
  */
 class SwitchesTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final List<String> PLACEHOLDERS = List.of("channel", "channel_name", "muted", "mute_remaining", "party_name", "city_name",
             "faction_name", "prefix", "suffix", "group", "ignored_count", "spy", "reply_partner");
     @TempDir Path dir;

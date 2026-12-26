@@ -55,7 +55,7 @@ class SpeechBubblesTest {
 
     @Test
     void allLanguagesContainTheRegisteredFlagLabelAndDescription() {
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             var yaml = YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + code + ".yml"));
             var flags = yaml.getConfigurationSection("area-flag");
             assertNotNull(flags, code);

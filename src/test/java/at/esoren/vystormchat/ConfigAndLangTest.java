@@ -202,7 +202,7 @@ class ConfigAndLangTest {
 
     @Test
     void givenFeatureOffText_whenRead_thenEveryLanguageHasIt() {
-        for (String file : new String[] {"en.yml", "de.yml", "zh_cn.yml", "fr.yml", "it.yml", "pt_br.yml", "ru.yml"})
+        for (String file : new String[] {"en.yml", "de.yml", "zh_cn.yml", "fr.yml", "es.yml", "it.yml", "pt_br.yml", "ru.yml"})
             assertFalse(lang(file).getString("feature-off", "").isBlank(), file);
         assertEquals("<red>Dieses Feature ist auf diesem Server ausgeschaltet.", lang("de.yml").getString("feature-off"));
     }

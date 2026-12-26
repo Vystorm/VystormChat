@@ -20,6 +20,7 @@ public final class TestCore {
         when(gui.panels()).thenReturn(PanelsInterface.DEFAULT);
         DataStorageInterface data = mock(DataStorageInterface.class);
         when(data.files()).thenReturn(AtomicFilesInterface.DEFAULT);
+        when(data.yaml()).thenReturn(Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         when(core.compat()).thenReturn(new CompatInterface() {});
         when(core.gui()).thenReturn(gui);
         when(core.data()).thenReturn(data);

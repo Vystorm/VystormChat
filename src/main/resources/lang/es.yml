@@ -1,0 +1,868 @@
+# Vystorm Chat - Español. Formato MiniMessage, marcadores entre {llaves}.
+
+area-flag:
+  speech-bubbles: "Bocadillos de chat"
+  speech-bubbles-desc: "Deniega esta bandera para ocultar los bocadillos sobre los jugadores que escriben en esta zona."
+
+vmenu-chat: "Chat"
+vmenu-chat-desc: "Canales, mensajes privados, lista de ignorados y ajustes del chat"
+
+# ---------------------------------------------------------------- general
+no-permission: "<red>No puedes hacer eso."
+player-only: "<red>Solo los jugadores pueden hacer eso."
+player-not-found: "<red>{player} no está conectado."
+player-unknown: "<red>{player} nunca ha jugado en este servidor."
+invalid-duration: "<red>'{input}' no es una duración. Ejemplos: 30s, 10m, 2h, 7d, 1h30m."
+permanent: "hasta que se quite el silencio"
+all-channels: "todos los canales"
+busy: "<red>El servidor está ocupado, envía tu mensaje otra vez."
+chat-failed: "<red>Tu mensaje no se pudo enviar por un error. Nadie más lo vio; inténtalo de nuevo o avisa al staff."
+settings-unavailable: "<red>Los ajustes del chat no se pueden abrir ahora."
+reloaded: "<green>Vystorm Chat recargado: {channels} canales, hooks: {hooks}."
+emojis-list: "<gold>Emojis <gray>– escribe el código en el chat o en un mensaje privado: <white>{list}"
+emojis-off: "<gray>Los códigos de emoji están desactivados."
+feature-off: "<red>Esta función está desactivada en este servidor."
+
+usage-msg: "<gray>Uso: <yellow>/vchat msg PLAYER MESSAGE</yellow>"
+usage-reply: "<gray>Uso: <yellow>/r MESSAGE</yellow>"
+usage-unmute: "<gray>Uso: <yellow>/unmute PLAYER</yellow>"
+usage-mute: "<gray>Uso: <yellow>/mute PLAYER TIME [REASON]</yellow> <gray>con un tiempo como 30m, 2h, 7d o <yellow>perm</yellow>"
+usage-slowmode: "<gray>Uso: <yellow>/slowmode SECONDS [CHANNEL]</yellow> <gray>o</gray> <yellow>/slowmode off [CHANNEL]</yellow>"
+
+# ---------------------------------------------------------------- canales
+channel-unknown: "<red>No existe el canal '{channel}'. <gray>/channel list"
+channel-focused: "<green>Ahora escribes en <white>{channel}</white>."
+channel-no-write: "<red>No puedes escribir en {channel}."
+channel-no-read: "<red>No puedes leer {channel}."
+channel-not-leavable: "<red>{channel} no se puede ocultar."
+channel-shown: "<green>Vuelves a ver {channel}."
+channel-hidden: "<gray>{channel} está oculto. Vuelve a mostrarlo en el menú del chat o con /channel join."
+channel-wrong-world: "<red>{channel} no está disponible en este mundo."
+channel-no-party: "<red>No estás en un grupo."
+channel-no-city: "<red>No eres miembro de una ciudad."
+channel-no-faction: "<red>No perteneces a ninguna facción."
+channel-no-region: "<red>No estás en una zona con chat propio."
+nobody-heard: "Ningún otro miembro del canal recibió esto en {channel}."
+channel-list-header: "<gold>Canales <gray>(haz clic para escribir ahí)"
+channel-list-entry: "<gray>- <white>{channel}</white> {state} <dark_gray>prefijo {prefix}"
+channel-list-focus: "<green>(escribes aquí)"
+channel-list-listening: "<gray>(escuchando)"
+channel-list-hidden: "<dark_gray>(oculto)"
+channel-list-hover: "<gray>Haz clic para escribir en {channel}"
+
+# ---------------------------------------------------------------- envío
+too-long: "<red>Tu mensaje es demasiado largo (máximo {max} caracteres)."
+cooldown: "<red>Espera {time} antes de volver a escribir aquí."
+slow-mode-wait: "<red>El modo lento está activo: puedes volver a escribir en {time}."
+spam-repeat: "Ya enviaste esto aquí. Inténtalo de nuevo en {time}."
+spam-flood: "<red>Más despacio, estás escribiendo demasiado rápido."
+spam-caps: "<red>No grites, por favor (demasiadas mayúsculas)."
+filter-blocked: "<red>Tu mensaje contiene una palabra que no está permitida aquí."
+link-blocked: "<red>No puedes publicar enlaces aquí."
+cost-too-poor: "<red>Un mensaje en {channel} cuesta {price} y no lo tienes."
+muted: "<red>Estás silenciado durante {time}. Motivo: <gray>{reason}"
+muted-permanent: "<red>Estás silenciado. Motivo: <gray>{reason}"
+mentioned-by: "<yellow>{player} te mencionó en {channel}"
+spy-prefix: "<dark_gray>[Espía] "
+timestamp-hover: "<gray>Enviado a las <white>{time}"
+link-hover: "<gray>Haz clic para abrir\n<dark_gray>{url}"
+
+hover-card:
+  name: "<gold>{name}"
+  rank: "<gray>Rango: <white>{rank}"
+  world: "<gray>Mundo: <white>{world}"
+  playtime: "<gray>Tiempo de juego: <white>{time}"
+  party: "<gray>Grupo: <light_purple>{party}"
+  city: "<gray>Ciudad: <yellow>{city}"
+  faction: "<gray>Facción: <aqua>{faction}"
+  click: "<yellow>Haz clic para enviar un mensaje a {player}"
+
+showcase-empty-hand: "<gray>[mano vacía]"
+showcase-inventory: "<aqua>[Inventario de {player}]"
+showcase-inventory-hover: "Ver el inventario de {player} hasta {time}."
+showcase-inventory-title: "Inventario de {player}"
+showcase-expired: "El inventario caducó. Pide al jugador que lo vuelva a compartir."
+
+# ---------------------------------------------------------------- mensajes privados
+msg-self: "<red>No puedes enviarte mensajes a ti mismo."
+msg-you-ignore: "<red>Ignoras a {player}. Deja de ignorarlo primero con /unignore {player}."
+msg-not-accepted: "<red>{player} no acepta tus mensajes privados."
+msg-name-hover: "<gray>Haz clic para responder a {player}"
+reply-nobody: "<red>Nadie te ha escrito todavía."
+reply-offline: "<red>El último jugador con el que hablaste ya no está conectado."
+spy-on: "<green>Espía social activado: ves los mensajes privados y los canales espiados."
+spy-off: "<gray>Espía social desactivado."
+
+# ---------------------------------------------------------------- ignorar
+ignore-self: "<red>No puedes ignorarte a ti mismo."
+ignore-exempt: "<red>{player} no puede ser ignorado."
+ignore-on: "<gray>Ahora ignoras a {player}: ni chat ni mensajes privados suyos."
+ignore-off: "<green>Ya no ignoras a {player}."
+ignore-list-empty: "<gray>No ignoras a nadie."
+ignore-list: "<gray>Ignoras a: <white>{players}"
+
+# ---------------------------------------------------------------- moderación
+chat-cleared: "<gray>{player} ha limpiado el chat."
+slow-mode-on: "<gold>Modo lento: un mensaje cada {time} ({channel})."
+slow-mode-off: "<green>El modo lento está desactivado ({channel})."
+slow-mode-status: "<gray>Modo lento para todos los canales: <white>{time}"
+slow-mode-status-off: "<gray>El modo lento para todos los canales está desactivado."
+mute-done: "<green>{player} está silenciado ({time}). Motivo: <gray>{reason}"
+mute-exempt: "<red>{player} no puede ser silenciado."
+staff-muted: "<gray>{by} silenció a {player} ({time}): {reason}"
+not-muted: "<red>{player} no está silenciado."
+unmute-done: "<green>{player} puede volver a escribir."
+unmuted: "<green>Puedes volver a escribir en el chat."
+staff-filter-blocked: "<gray>[Filtro] Mensaje bloqueado de {player}: <white>{message}"
+mute-list-header: "<gold>Jugadores silenciados ({count}):"
+mute-list-entry: "<gray>- <white>{player}</white> {time}, por {by}: {reason}"
+
+# ---------------------------------------------------------------- menús
+menu:
+  title: "Chat"
+  channel: "<white>{channel}"
+  state-focus: "<green>Escribes aquí"
+  state-listening: "<gray>Lees este canal"
+  state-hidden: "<dark_gray>Oculto"
+  state-not-joined: "<dark_gray>Sin unirte"
+  state-write-only: "<gray>Aquí solo puedes escribir"
+  scope-global: "<gray>Todos en el servidor"
+  scope-world: "<gray>Todos en tu mundo"
+  scope-local: "<gray>Jugadores a menos de {radius} bloques"
+  scope-region: "<gray>Jugadores en la misma zona"
+  scope-party: "<gray>Tu grupo"
+  scope-city: "<gray>Tu ciudad"
+  scope-faction: "<gray>Tu facción"
+  channel-prefix: "<gray>Rápido: empieza un mensaje con <yellow>{prefix}</yellow>"
+  channel-command: "<gray>Comando: <yellow>{command}</yellow>"
+  channel-cost: "<gray>Cuesta <gold>{price}</gold> por mensaje"
+  channel-slow: "<gold>Modo lento: {time}"
+  click-focus: "<yellow>Clic izquierdo: escribir aquí"
+  cannot-write: "<red>No puedes escribir aquí"
+  click-hide: "<yellow>Clic derecho: ocultar"
+  click-show: "<yellow>Clic derecho: mostrar otra vez"
+  message: "<green>Mensaje privado"
+  message-lore: "<gray>Escribe a un jugador conectado"
+  reply: "<green>Responder a {player}"
+  reply-lore: "<gray>Tu última conversación"
+  ignored: "<gold>Jugadores ignorados"
+  ignored-lore: "<gray>Ignoras a {count} jugadores\n<yellow>Haz clic para gestionar"
+  settings: "<gold>Ajustes del chat"
+  settings-lore: "<gray>Sonidos, horas, mensajes privados\n<gray>y qué canales ves"
+  spy-on: "<green>Espía social: activado"
+  spy-off: "<gray>Espía social: desactivado"
+  spy-lore: "<gray>Ver mensajes privados y canales espiados\n<yellow>Haz clic para cambiar"
+  moderation: "<red>Moderación"
+  moderation-lore: "<gray>Limpiar chat, modo lento, silencios"
+  back: "<gray>Volver"
+  ignored-title: "Jugadores ignorados"
+  ignored-entry: "<white>{player}"
+  ignored-entry-lore: "<yellow>Haz clic para dejar de ignorar"
+  ignore-add: "<gold>Ignorar a un jugador"
+  ignore-add-lore: "<gray>Escribe un nombre"
+  moderation-title: "Moderación del chat"
+  clear: "<red>Limpiar chat"
+  clear-lore: "<gray>Vacía el chat de todos los jugadores\n<gray>(el staff conserva el suyo)"
+  slow-on: "<gold>Modo lento: {time}"
+  slow-off: "<gray>Modo lento: desactivado"
+  slow-lore: "<gray>Un mensaje por jugador en este tiempo\n<yellow>Clic izquierdo: más, clic derecho: menos"
+  mutes: "<gold>Jugadores silenciados ({count})"
+  mutes-lore: "<gray>Haz clic para ver y quitar silencios"
+  mute-player: "<red>Silenciar a un jugador"
+  mute-player-lore: "<gray>Nombre, tiempo y motivo"
+  mutes-title: "Jugadores silenciados"
+  mute-entry: "<white>{player}"
+  mute-entry-lore: "<gray>Tiempo restante: <white>{time}\n<gray>Motivo: <white>{reason}\n<gray>Por: <white>{by}\n<yellow>Haz clic para quitar el silencio"
+  keywords: "<gold>Palabras clave"
+  keywords-lore: "<gray>Frases guardadas: {count}/{limit}\n<yellow>Haz clic para gestionar"
+  keywords-title: "Alertas de palabras clave"
+  keyword-entry: "<white>{keyword}"
+  keyword-entry-lore: "<yellow>Haz clic para quitar"
+  keyword-add: "<gold>Añadir frase"
+  keyword-add-lore: "<gray>Escribe una palabra o frase"
+  keyword-alerts-on: "<green>Alertas: sí"
+  keyword-alerts-off: "<gray>Alertas: pausa"
+  keyword-alerts-lore: "<gray>Las frases siguen guardadas\n<yellow>Haz clic para cambiar"
+  keyword-test: "<aqua>Probar mensaje"
+  keyword-test-lore: "<gray>Solo tú ves el resultado"
+
+announce:
+  prefix: "<gold>📢 </gold>"
+  disabled: "<gray>Los anuncios están desactivados en este servidor."
+  title: "📢 Anuncios"
+  title-new: "Nuevo anuncio"
+  title-edit: "Anuncio #{id}"
+  intro: "Mensajes programados. Haz clic en uno para editarlo, pausarlo, enviarlo o borrarlo."
+  empty: "Aún no hay anuncios. Crea el primero."
+  row: "#{id} · cada {minutes} min · {text}"
+  row-off: "#{id} · en pausa · {text}"
+  new: "＋ Nuevo anuncio"
+  help: "Texto: MiniMessage o códigos &. Intervalo 1–10080 minutos. Mundo: vacío = todos."
+  input-text: "Texto"
+  input-minutes: "Cada … minutos"
+  input-world: "Mundo (vacío = todos)"
+  save: "Guardar"
+  pause: "Pausar"
+  resume: "Reanudar"
+  send-now: "Enviar ahora"
+  delete: "Borrar"
+  saved: "<green>Anuncio #{id} guardado."
+  deleted: "<green>Anuncio #{id} borrado."
+  error-text: "<red>Escribe un texto (hasta 256 caracteres)."
+  error-minutes: "<red>El intervalo debe ser de 1 a 10080 minutos."
+  error-world: "<red>No existe ningún mundo llamado {world}."
+  error-storage: "<red>No se pudieron guardar los anuncios."
+dialog:
+  keyword-add-title: "Añadir palabra clave"
+  keyword-add-question: "Palabra o frase, de 2 a 48 caracteres. Las mayúsculas no importan."
+  keyword-test-title: "Probar palabras clave"
+  keyword-test-question: "Escribe un mensaje de ejemplo. No se envía al chat."
+  cancel: "Cancelar"
+  send: "Enviar"
+  message-title: "Mensaje privado"
+  message-player: "Jugador"
+  message-text: "Mensaje"
+  ignore-title: "Ignorar a un jugador"
+  ignore-question: "¿A quién quieres ignorar?"
+  clear-title: "Limpiar chat"
+  clear-question: "¿Limpiar el chat de todos los jugadores?"
+  unmute-title: "Quitar silencio"
+  unmute-question: "¿Dejar que este jugador vuelva a escribir?"
+  mute-title: "Silenciar a un jugador"
+  mute-help: "Escribe una duración como 30m o escribe perm para un silencio permanente."
+  mute-player: "Jugador"
+  mute-time: "Tiempo"
+  mute-reason: "Motivo"
+  mute: "Silenciar"
+
+player-menu:
+  message: "<green>Escribir a {player}"
+  message-lore: "<gray>Enviar un mensaje privado"
+  ignore: "<gray>Ignorar a {player}"
+  ignore-lore: "<gray>Ocultar su chat y sus mensajes privados"
+  unignore: "<green>Dejar de ignorar a {player}"
+  unignore-lore: "<gray>Ahora mismo ignoras a este jugador"
+  mute: "<red>Silenciar a {player}"
+  mute-lore: "<gray>Elige tiempo y motivo"
+  unmute: "<green>Quitar silencio a {player}"
+  unmute-lore: "<gray>Este jugador está silenciado ahora mismo"
+
+# ---------------------------------------------------------------- /vsettings
+settings:
+  chat-hud: "HUD del chat en la esquina"
+  chat-hud-desc: "Muestra las últimas líneas del chat y los canales con mensajes sin leer en la esquina de la pantalla"
+  mention-bar-desc: "Mostrar menciones en la barra de acción"
+  mention-bar: "Mostrar menciones en la barra de acción"
+  keyword-sound-desc: "Reproducir un sonido para las alertas de palabras clave"
+  keyword-sound: "Sonido para alertas de palabras clave"
+  bubbles: "Bocadillos de chat"
+  bubbles-desc: "Muestra los mensajes del chat sobre la cabeza de los jugadores cercanos"
+  title: "Chat"
+  desc: "Sonidos, horas, mensajes privados y canales"
+  mention-sound: "Sonido al ser mencionado"
+  mention-sound-desc: "Reproduce un sonido cuando alguien escribe tu nombre"
+  message-sound: "Sonido para mensajes privados"
+  message-sound-desc: "Reproduce un sonido cuando recibes un mensaje privado"
+  timestamps: "Horas de los mensajes"
+  timestamps-desc: "Muestra la hora de un mensaje al pasar el cursor por encima"
+  allow-messages: "Permitir mensajes privados"
+  allow-messages-desc: "Desactivado: solo el staff puede escribirte"
+  spy: "Espía social"
+  spy-desc: "Ver mensajes privados y canales espiados (staff)"
+  show-channel-desc: "Desactivado: los mensajes de este canal se te ocultan"
+  show:
+    global: "Mostrar chat global"
+    local: "Mostrar chat local"
+    world: "Mostrar chat del mundo"
+    trade: "Mostrar chat de comercio"
+    staff: "Mostrar chat del staff"
+    party: "Mostrar chat del grupo"
+    city: "Mostrar chat de la ciudad"
+    faction: "Mostrar chat de la facción"
+
+# Comandos a través de Vystorm Core: descripción, ayuda y autocompletado por jugador. Los "aliases" directamente bajo un
+# comando son comandos raíz adicionales (en todo el servidor; el admin elige los idiomas en commands.localized-aliases de
+# la config de Core); "name"/"aliases" de un subcomando funcionan en todos los idiomas, el inglés siempre funciona. Resumen de todos los comandos: /vhelp
+commands:
+  discord:
+    description: "Enlace de invitación al servidor de Discord"
+    aliases: []
+  vchat:
+    description: "Menú del chat, silencios, moderación y recarga"
+    aliases: []
+    sub:
+      discord:
+        name: discord
+        aliases: []
+        description: "Puente de Discord: estado y línea de prueba"
+        sub:
+          status:
+            name: "status"
+            aliases: []
+            description: "Conexión, cola y último error"
+          test:
+            name: "test"
+            aliases: []
+            description: "Envía una línea de prueba al lado de Discord de un canal"
+            args:
+              channel: "CHANNEL"
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Abrir un inventario compartido"
+        args:
+          id: "ID"
+      incident:
+        name: incident
+        aliases: []
+        description: "Revisar un mensaje bloqueado"
+        args:
+          id: "ID"
+      report:
+        name: report
+        aliases: []
+        description: "Denunciar a un jugador"
+        args:
+          player: PLAYER
+          reason: REASON
+      reports:
+        name: reports
+        aliases: []
+        description: "Denuncias de jugadores"
+      ui:
+        name: ui
+        aliases: []
+        description: "Abrir la pantalla del historial del chat"
+      menu:
+        name: menu
+        aliases: []
+        description: "Abrir el menú del chat"
+      mutes:
+        name: mutes
+        aliases: []
+        description: "Jugadores silenciados (menú, o una lista en la consola)"
+      announcements:
+        name: announcements
+        aliases: []
+        description: "Programar anuncios"
+      moderation:
+        name: moderation
+        aliases: []
+        description: "Menú de moderación: denuncias, modo lento, registro del chat"
+      emojis:
+        name: emojis
+        aliases: [emoji]
+        description: "Códigos de emoji que puedes escribir, como :heart:"
+      keywords:
+        name: keywords
+        aliases: []
+        description: "Alertas personales de palabras clave"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Guardar una palabra o frase literal"
+            args:
+              phrase: PHRASE
+          remove:
+            name: remove
+            aliases: []
+            description: "Quitar una frase guardada"
+            args:
+              phrase: PHRASE
+          test:
+            name: test
+            aliases: []
+            description: "Probar en privado una coincidencia"
+            args:
+              message: TEXT
+          pause:
+            name: pause
+            aliases: []
+            description: "Pausar las alertas de palabras clave"
+          resume:
+            name: resume
+            aliases: []
+            description: "Reanudar las alertas de palabras clave"
+      msg:
+        name: msg
+        description: "Enviar un mensaje privado"
+        args:
+          player: PLAYER
+          message: MESSAGE
+      replylock:
+        name: replylock
+        aliases: []
+        description: "Fijar o soltar tu compañero de /r actual hasta desconectarte"
+      reload:
+        name: reload
+        aliases: []
+        description: "Recargar la config y los archivos de idioma"
+  channel:
+    description: "Cambia el canal en el que escribes o escribe un mensaje ahí"
+    aliases: []
+    args:
+      channel: CHANNEL
+      message: MESSAGE
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Todos los canales; haz clic en uno para escribir ahí"
+      join:
+        name: join
+        aliases: []
+        description: "Volver a mostrar un canal"
+        args:
+          channel: CHANNEL
+      leave:
+        name: leave
+        aliases: []
+        description: "Ocultar un canal"
+        args:
+          channel: CHANNEL
+  msg:
+    description: "Enviar un mensaje privado"
+    aliases: []
+    args:
+      player: PLAYER
+      message: MESSAGE
+  reply:
+    description: "Responder a tu último mensaje privado"
+    aliases: []
+    args:
+      message: MESSAGE
+  ignore:
+    description: "Ignorar a un jugador"
+    aliases: []
+    args:
+      player: PLAYER
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Jugadores que ignoras"
+  unignore:
+    description: "Dejar de ignorar a un jugador"
+    args:
+      player: PLAYER
+  socialspy:
+    description: "Ver mensajes privados y canales espiados de otros jugadores"
+    aliases: []
+  mute:
+    description: "Silencia a un jugador por un tiempo (30m, 2h, 7d) o hasta quitarlo; sin nombre se abre la lista de silencios"
+    aliases: []
+    args:
+      player: PLAYER
+      time-reason: "[TIME] [REASON]"
+  unmute:
+    description: "Quitar el silencio a un jugador"
+    aliases: []
+    args:
+      player: PLAYER
+  clearchat:
+    description: "Limpia el chat de todos (el staff no se ve afectado)"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        description: "Confirmar la limpieza del chat"
+  slowmode:
+    description: "Modo lento para todos los canales o para uno"
+    aliases: []
+    args:
+      seconds: "SECONDS|off"
+      channel: CHANNEL
+
+reply-lock-on: "<green>Compañero de respuesta fijado en {player} hasta que te desconectes. Usa /vchat replylock para soltarlo."
+reply-lock-off: "<green>Compañero de respuesta suelto; /r vuelve a seguir tu última conversación privada."
+
+keyword-hit: "<yellow>{player} en {channel}: palabra clave {keyword}"
+keywords-list: "<gold>Palabras clave ({count}/{limit}): <white>{list}"
+keywords-disabled: "<gray>El servidor ha desactivado las alertas de palabras clave."
+keywords-active: "<green>Alertas de palabras clave activas. Gestiónalas con /vchat keywords add|remove PHRASE o pause|resume."
+keywords-paused: "<gray>Alertas de palabras clave en pausa. Las frases siguen guardadas; /vchat keywords resume las reactiva."
+keyword-added: "<green>Palabra clave guardada. Las coincidencias literales ignoran mayúsculas."
+keyword-invalid: "<red>Usa una frase única de 2-48 caracteres sin caracteres de control. Límite: {limit} frases."
+keyword-removed: "<green>Palabra clave quitada."
+keyword-missing: "<red>Esa frase no está en tu lista de palabras clave."
+
+keyword-test-hit: "<green>Vista previa: coincide con {keyword}. Este texto no se envió al chat."
+keyword-test-miss: "<gray>Vista previa: ninguna coincidencia con tus frases guardadas activas."
+
+# Versión de funciones gratuitas: denuncias
+reports:
+  result-full: "El almacén de denuncias está lleno. Contacta con un moderador."
+  result-personal_limit: "Tienes diez denuncias abiertas."
+  result-cooldown: "Vuelve a enviar en {time}."
+  event-outcome: "Resultado de moderación"
+  event-evidence: "Pruebas del denunciante"
+  previous: "Página anterior"
+  next: "Página siguiente"
+  mute-reason: "Denuncia {id}: {reason}"
+  title: "Denuncias de jugadores"
+  submit: "Denunciar a un jugador"
+  player-prompt: "Nombre del jugador"
+  reason-prompt: "Describe lo que pasó (hasta 500 caracteres). El staff revisará tu denuncia."
+  by: "Denunciado por {player}"
+  open: "Denuncia abierta · acusación sin verificar"
+  closed: "Resuelta"
+  expired: "Caducada tras 30 días"
+  case: "Denuncia: {player}"
+  current-mute: "Restricción de chat actual"
+  none: "Ninguna"
+  back: "Volver"
+  note: "Añadir nota del staff"
+  note-prompt: "Nota del staff o motivo de la decisión (hasta 500 caracteres)"
+  resolve: "Resolver denuncia"
+  reopen: "Reabrir denuncia"
+  mute: "Aplicar silencio temporal"
+  unmute: "Quitar silencio"
+  duration-prompt: "Duración del silencio: p. ej. 10m, 30m, 1h; máximo 7d"
+  action-confirm: "¿Aplicar esta acción de moderación al jugador denunciado? Verifica primero la acusación. El historial guarda la solicitud; la restricción actual muestra su resultado."
+  event-note: "Nota del staff"
+  event-resolve: "Denuncia resuelta"
+  event-reopen: "Denuncia reabierta"
+  event-mute-request: "Silencio temporal solicitado"
+  event-unmute-request: "Quitar silencio solicitado"
+  result-saved: "<green>Denuncia o actualización del caso guardada."
+  result-invalid: "<red>Jugador, texto o duración no válidos. Una denuncia caduca tras 30 días."
+  result-limited: "<red>Espera un minuto entre denuncias; no dupliques una denuncia abierta. Límites: 10 denuncias abiertas por jugador, 100 entradas por caso, 1000 casos."
+  result-missing: "<red>Denuncia no encontrada."
+  result-unavailable: "<red>Almacenamiento no disponible. El cambio solicitado no se guardó."
+panel:
+  empty: "Sin entradas."
+  stale: "Esta entrada cambió. Vuelve a abrir el menú."
+  page: "Página {page} de {pages}"
+  channels: "Canales"
+  select: "Selecciona una entrada para ver sus detalles."
+  audience: "Público"
+  shortcut: "Atajo"
+  command: "Comando"
+  cost: "Precio"
+  slow: "Modo lento"
+  focus: "Escribir aquí"
+  listen: "Mostrar este canal"
+  console: "Consola"
+  moderation: "Gestiona el chat y revisa las denuncias de jugadores."
+  slow-seconds: "Modo lento (segundos; 0 = desactivado)"
+  by: "Por"
+  case-id: "ID del caso"
+  reporter: "Denunciante"
+  created: "Creado"
+  state: "Estado"
+  open-case: "Abrir caso"
+  history: "Historial del caso"
+  note: "Nota"
+  inventory-slot: "Casilla de inventario {slot}"
+  equipment-slot: "Casilla de equipo {slot}"
+  item: "Objeto"
+  amount: "Cantidad"
+  read-only: "Copia de solo lectura. Los objetos no se pueden mover."
+  inventory: "Inventario"
+  inventory-view: "Ver inventario original"
+  keywords: "Palabras clave"
+  keywords-desc: "Recibe un aviso cuando el chat menciona una de tus frases."
+  keyword-count: "Frases"
+  keyword-add: "Añadir frase"
+  keyword-phrase: "Palabra/frase"
+  keyword-remove: "Quitar"
+  keyword-alerts: "Avisos activos"
+  keyword-test: "Probar"
+  keyword-sample: "Ejemplo"
+  personal: "Personal"
+  emojis: "Emojis"
+  muted: "Silenciado"
+switches:
+  free-fallback: "Permitir envíos gratis mientras la economía no esté disponible"
+  pm-log: "Registrar mensajes privados"
+  discord: "Los canales con un webhook en discord.channels publican sus mensajes en Discord con el nombre y la cabeza del jugador. Todos los demás interruptores de Discord necesitan este."
+  discord-user-mentions: "Los jugadores pueden mencionar a usuarios de Discord por su id de usuario. @everyone, @here y los roles nunca notifican."
+  discord-join: "Publica una línea en Discord cuando un jugador entra."
+  discord-leave: "Publica una línea en Discord cuando un jugador sale."
+  discord-first-join: "Los jugadores nuevos reciben una línea de bienvenida en lugar de la línea de entrada normal."
+  discord-death: "Publica los mensajes de muerte en Discord."
+  discord-advancement: "Publica los progresos que el servidor anuncia en el chat."
+  discord-server-start: "Publica una línea cuando el servidor ha arrancado."
+  discord-server-stop: "Publica una línea cuando el servidor se detiene."
+  discord-bot: "El bot se conecta a Discord y muestra en Minecraft los mensajes de los canales de Discord asignados. Necesita un token de bot y el Message Content Intent."
+  discord-player-count: "El estado del bot muestra cuántos jugadores hay conectados."
+  discord-invite: "/discord muestra a los jugadores el enlace de invitación de discord.invite.link."
+  discord-reports: "Las denuncias nuevas también se publican en discord.reports.webhook. Necesita también reports.enabled."
+  chat: "Todo el plugin: canales, formatos, filtros y comandos"
+  quick-prefixes: "Los prefijos rápidos envían un mensaje a un canal"
+  paid-channels: "Canales con un precio por mensaje"
+  channel-choice: "Los jugadores ocultan canales y se unen a los opcionales"
+  nobody-heard: "Avisar al autor cuando nadie oyó un mensaje"
+  family-links: "Chats de grupo, ciudad, facción y zona y /vtrade"
+  client-tabs: "Pestañas de chat para el mod cliente de Vystorm"
+  name-formats: "Formatos de nombre con prefijo y sufijo de Vault"
+  placeholderapi: "Marcadores de PlaceholderAPI en los formatos de canal"
+  hover-cards: "Tarjeta al pasar el cursor sobre nombres"
+  timestamps: "Horas al pasar el cursor"
+  showcase: "Marcadores de objeto, inventario y posición"
+  emojis: "Los códigos de emoji se vuelven símbolos"
+  links: "Filtro de enlaces y enlaces clicables"
+  mentions: "Menciones con resaltado y sonido"
+  plain-names: "Los nombres sin @ cuentan como menciones"
+  mention-action-bar: "Aviso en la barra de acción para los mencionados"
+  player-formatting: "Los jugadores dan formato a sus mensajes según permiso"
+  keywords: "Alertas personales de palabras clave"
+  private-messages: "Mensajes privados con /vchat msg y /r"
+  ignore: "Listas de ignorados"
+  social-spy: "Espía social para el staff"
+  spam: "Antispam"
+  filter: "Filtro de palabras"
+  notify-staff: "Avisar al staff de los mensajes bloqueados"
+  mutes: "Silencios"
+  clear-chat: "Limpiar el chat con /clearchat"
+  slow-mode: "Modo lento con /slowmode"
+  reports: "Denuncias de jugadores y casos del staff"
+  log: "Archivos diarios de registro del chat"
+  console-log: "Mostrar el chat en la consola"
+  announcements: "Anuncios programados"
+  bubbles: "Bocadillos sobre quien escribe"
+  chat-menu: "Menú del chat, menú de moderación y página de ajustes"
+  relay: "Los canales listados siguen en el chat del servidor para otros plugins"
+  rankings: "Clasificación chat:messages para tablas y marcadores: cuenta mensajes en canales públicos (necesita Vystorm Core 0.67.0)"
+  tutorial: "Tutorial en el menú principal"
+  compatibility-check: "Aviso en consola cuando otro plugin también formatea o reenvía el chat (líneas dobles o con formato erróneo)"
+  chat-hud: "HUD del chat: últimas líneas y pestañas de canal con no leídos en la esquina del HUD de Core (necesita el paquete de recursos de Vystorm Core)"
+  chat-history: "Pantalla de historial con todos los canales y mensajes privados (/vchat ui)"
+  chat-tabs: "Pestañas de canal clicables en el chat (Todo, canales, Discord, conversaciones privadas) eligen dónde escribes; las no leídas parpadean"
+  chat-look: "Aspecto Vystorm del chat: caja y entrada como panel Vystorm, una barra del color del canal, pestañas como chips (necesita Vystorm Core 0.83.0 y su paquete)"
+  network-chat: "Los canales con alcance network llegan a todos los servidores de la red de Vystorm Core"
+  tablist: "Lista de jugadores: encabezado, pie, nombres con prefijo y sufijo, orden y secciones"
+  tablist-header: "Encabezado y pie de la lista de jugadores"
+  tablist-names: "Prefijo, sufijo y color de grupo en los nombres de la lista"
+  tablist-network: "Jugadores de los otros servidores de la red en la lista (necesita Vystorm Core y un hub proxy)"
+  tablist-sections: "Filas de sección por servidor y mundo en la lista de jugadores"
+placeholder:
+  channel: "Id del canal en el que escribe el jugador"
+  channel_name: "Nombre de ese canal"
+  muted: "true o false: el jugador está silenciado"
+  mute_remaining: "Tiempo restante del silencio, vacío si no hay"
+  party_name: "Grupo del jugador"
+  city_name: "Ciudad del jugador"
+  faction_name: "Facción del jugador"
+  prefix: "Prefijo de Vault del jugador"
+  suffix: "Sufijo de Vault del jugador"
+  group: "Grupo de Vault del jugador"
+  ignored_count: "Jugadores que ignora el jugador"
+  spy: "true o false: el espía social está activado"
+  reply_partner: "Último compañero de mensaje privado"
+switch-names:
+  free-fallback: "Envíos gratis sin economía disponible"
+  pm-log: "Registrar mensajes privados"
+  discord: "Puente de Discord (webhooks)"
+  discord-user-mentions: "Menciones a usuarios de Discord"
+  discord-join: "Discord: línea de entrada"
+  discord-leave: "Discord: línea de salida"
+  discord-first-join: "Discord: línea de primera entrada"
+  discord-death: "Discord: mensajes de muerte"
+  discord-advancement: "Discord: progresos"
+  discord-server-start: "Discord: arranque del servidor"
+  discord-server-stop: "Discord: parada del servidor"
+  discord-bot: "Bot de Discord"
+  discord-player-count: "Estado del bot de Discord"
+  discord-invite: "Enlace de invitación (/discord)"
+  discord-reports: "Denuncias a Discord"
+  chat: "Canales"
+  quick-prefixes: "Prefijos rápidos"
+  paid-channels: "Canales de pago"
+  channel-choice: "Ocultar y unirse a canales"
+  nobody-heard: "Aviso \"Nadie te oyó\""
+  family-links: "Enlaces de la familia Vystorm"
+  client-tabs: "Pestañas de chat del cliente"
+  name-formats: "Formatos de nombre"
+  placeholderapi: "PlaceholderAPI en formatos"
+  hover-cards: "Tarjetas al pasar el cursor"
+  timestamps: "Horas de los mensajes"
+  showcase: "Marcadores de objeto, inventario y posición"
+  emojis: "Códigos de emoji"
+  links: "Enlaces"
+  mentions: "Menciones"
+  plain-names: "Menciones sin @"
+  mention-action-bar: "Aviso de mención en la barra de acción"
+  player-formatting: "Formato propio de mensajes"
+  keywords: "Alertas de palabras clave"
+  private-messages: "Mensajes privados"
+  ignore: "Listas de ignorados"
+  social-spy: "Espía social"
+  spam: "Antispam"
+  filter: "Filtro de palabras"
+  notify-staff: "Avisos al staff de mensajes bloqueados"
+  mutes: "Silencios"
+  clear-chat: "Limpiar chat"
+  slow-mode: "Modo lento"
+  reports: "Denuncias y casos"
+  log: "Registro del chat"
+  console-log: "Registro en consola"
+  announcements: "Planificador de anuncios"
+  bubbles: "Bocadillos de chat"
+  chat-menu: "Menú y ajustes del chat"
+  relay: "Control de reenvío"
+  rankings: "Clasificaciones"
+  tutorial: "Tutorial"
+  compatibility-check: "Comprobación de plugins de chat"
+  chat-hud: "HUD del chat"
+  chat-history: "Pantalla de historial del chat"
+  chat-tabs: "Pestañas del chat"
+  chat-look: "Aspecto Vystorm del chat"
+  network-chat: "Chat de red"
+  tablist: "Lista de jugadores"
+  tablist-header: "Encabezado y pie de la lista"
+  tablist-names: "Nombres de la lista de jugadores"
+  tablist-network: "Lista: otros servidores"
+  tablist-sections: "Secciones de la lista de jugadores"
+feature-needs: "<red>Esto necesita “{name}” ({switch}), que está desactivado en este servidor."
+config-broken: "<red>{file} no se recargó: error de YAML en {problem}. El archivo no se tocó; siguen en uso los últimos ajustes que funcionaban."
+
+# ---------------------------------------------------------------- Puente de Discord (1.18.0)
+discord:
+  word-on: "activado"
+  word-off: "desactivado"
+  status-header: "<gold>Puente de Discord"
+  status-switches: "<gray>Webhooks: <white>{webhooks}</white>, bot: <white>{bot}"
+  status-channels: "<gray>Canales enlazados: <white>{channels}"
+  status-token: "<gray>Token del bot desde: <white>{source}"
+  status-queue: "<gray>Cola: <white>{queued}</white> en espera, <white>{sent}</white> enviados, <white>{dropped}</white> descartados"
+  status-error: "<gray>Último error: <white>{error}"
+  token-environment: "variable de entorno"
+  token-file: "discord-token.txt"
+  token-config: "config.yml (mejor muévelo a discord-token.txt)"
+  token-none: "ninguno"
+  test-line: "Mensaje de prueba desde Minecraft ({channel}, enviado por {player})"
+  test-queued: "<green>La línea de prueba para {channel} va de camino a Discord. /vchat discord status muestra los errores."
+  test-unmapped: "<red>{channel} no está enlazado: dale un webhook (o un discord-id con el bot activado) en discord.channels."
+  test-failed: "<red>La línea de prueba no se pudo poner en cola (cola llena o puente detenido)."
+  invite: "<gray>Únete a nosotros en Discord: <aqua>{link}"
+  invite-missing: "<red>No hay ningún enlace de invitación de Discord configurado (discord.invite.link)."
+  file: "[archivo]"
+  reply: "(respuesta a {name})"
+  presence: "{online} de {max} jugadores conectados"
+  report: "**Denuncia** de {reporter} sobre **{player}**: {reason}"
+  events:
+    join: "**{player}** entró al servidor"
+    leave: "**{player}** salió del servidor"
+    first-join: "**{player}** entró por primera vez. ¡Bienvenido!"
+    death: "{message}"
+    death-plain: "{player} murió"
+    advancement: "**{player}** ha conseguido el progreso **{advancement}**"
+    server-start: "El servidor ha arrancado"
+    server-stop: "El servidor se ha detenido"
+  config:
+    avatar: "Imagen de avatar"
+    avatar-desc: "Imagen junto a los mensajes de un jugador en Discord (la dirección de un servicio de cabezas con el UUID del jugador)."
+    webhook-name: "Nombre en Discord"
+    webhook-name-desc: "Nombre sobre los mensajes de un jugador en Discord."
+    queue-size: "Tamaño de la cola"
+    queue-size-desc: "Máximo de mensajes esperando a Discord; los demás se descartan y se cuentan en el registro."
+    blocked-users: "Usuarios de Discord bloqueados"
+    blocked-users-desc: "Ids de usuarios de Discord cuyos mensajes nunca aparecen en Minecraft."
+    format: "Línea para mensajes de Discord"
+    format-desc: "Cómo se ve en Minecraft un mensaje de Discord."
+    invite-link: "Enlace de invitación"
+    invite-link-desc: "El enlace de invitación de Discord que muestra /discord."
+rankings:
+  messages:
+    label: "Los que más chatean"
+    description: "Mensajes que un jugador escribió en canales públicos (sin mensajes privados, canales de grupo ni del staff)"
+
+ignore-already-on: "Ya ignoras a {player}."
+ignore-already-off: "No estás ignorando a {player}."
+clear-confirm: "Escribe /clearchat confirm para limpiar el chat."
+send-once: "Enviar una vez"
+send-once-click: "Mayús + clic izquierdo para enviar una vez"
+send-once-title: "Enviar una vez a {channel}"
+reply-locked: "Compañero de respuesta fijado en {player}"
+reply-unlocked: "Fijar compañero de respuesta en {player}"
+chat-hub: "Hub"
+chat-close: "Cerrar"
+announce-delete-preview: "¿Borrar este anuncio? {text}"
+
+choose-focus: "<red>Elige un canal con /channel [name] antes de chatear."
+
+channel-unavailable: "<red>Este canal no está disponible aquí."
+
+slow-invalid: "<red>Usa off o una duración de 1s a 1h, por ejemplo 30s o 5m."
+
+mute-storage-error: "Repara mutes.yml y ejecuta /vchat reload para restaurar la moderación."
+
+mute-time-required: "Escribe una duración como 30m o escribe perm para un silencio permanente."
+
+pm-recorded: "Este servidor registra los mensajes privados."
+
+pm-staff: "El staff autorizado puede leer los mensajes privados."
+
+profile-storage-error: "No se pudo leer tu perfil de chat. Los mensajes privados y la entrega de canales están en pausa. Pide al staff que restaure tu perfil y vuelve a conectarte."
+
+discord-outbound: "Los mensajes de aquí van a Discord con tu nombre y avatar. Envía otra vez para publicar."
+
+reports-new: "{count} actualizaciones nuevas de denuncias. Abre la cola de casos."
+
+filter-summary: "A {player} se le bloquearon {count} mensajes. Revisa el último con {command}."
+
+report-expiry: "Caduca en {time}"
+
+pm-me: "yo"
+
+link-removed: "[enlace eliminado]"
+
+channel-label-global: "Global"
+
+channel-label-local: "Local"
+
+channel-label-world: "Mundo"
+
+channel-label-trade: "Comercio"
+
+channel-label-staff: "Staff"
+
+channel-label-party: "Grupo"
+
+channel-label-city: "Ciudad"
+
+channel-label-faction: "Facción"
+
+announce-worlds: "Todos los mundos"
+
+report-capacity: "El almacén de denuncias está lleno. Resuelve un caso para permitir nuevas denuncias."
+
+# ---------------------------------------------------------------- Lista de jugadores (1.23.0)
+tablist:
+  header: "<gold><bold>VYSTORM</bold></gold>\n<gray>{server} <dark_gray>·</dark_gray> <white>{network_online}</white><gray> conectados"
+  footer: "<gray>Mundo <white>{world}</white> <dark_gray>·</dark_gray> <gray>TPS {tps} <dark_gray>·</dark_gray> <gray>Ping {ping}<gray> ms"
+  network-line: "<dark_gray>[{server}]</dark_gray> <gray>{count} conectados: <white>{players}"
+
+# ---------------------------------------------------------------- HUD del chat y pantalla de historial (1.24.0)
+hud:
+  pm: "MP"
+  tab: "Chat"
+  open-history: "Abrir historial"
+history:
+  title: "Historial del chat"
+  subtitle: "Leyendo: {channel}"
+  channel: "Canal"
+  from: "De"
+  time: "Hora"
+  message: "Mensaje"
+  write: "Escribir aquí"
+  private: "Privado"
+  open: "Historial del chat"
+  unavailable: "<red>No se pudo abrir el historial del chat."
+tabs:
+  all: "Todo"
+  discord: "Discord"
+  hover-all: "Clic: mostrar todos los canales · Escribes en {channel}"
+  hover-channel: "Clic: leer y escribir en {tab}"
+  hover-read-only: "Clic: leer {tab} (no puedes escribir ahí)"
+  hover-unread: "<gold>{count} sin leer</gold>"
+  hover-private: "Clic: escribir en privado a {player}"
+  hover-close: "Cerrar esta conversación"
+  header: "<dark_gray>━━ </dark_gray><white>{tab}</white><dark_gray> ━━</dark_gray>"
+  empty: "<gray>Aún no hay mensajes aquí.</gray>"
+  unknown: "<red>Esta pestaña ya no está disponible.</red>"
+  private-offline: "<red>{player} no está conectado.</red>"
+  line-switch: "Clic: cambiar a {tab}"
+  line-copy: "Clic: copiar el texto · Clic en el nombre: escribir en privado"

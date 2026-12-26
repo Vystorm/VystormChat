@@ -200,7 +200,7 @@ class ChatHudTest {
     }
 
     @Test void everyLanguageHasTheNewTexts() {
-        for (String language : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String language : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             YamlConfiguration lang = YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + language + ".yml"));
             for (String key : List.of("hud.pm", "history.title", "history.subtitle", "history.channel", "history.from", "history.time", "history.message",
                     "history.write", "history.private", "history.open", "history.unavailable", "settings.chat-hud", "settings.chat-hud-desc",

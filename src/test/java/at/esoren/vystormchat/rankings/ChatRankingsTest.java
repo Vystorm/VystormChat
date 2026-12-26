@@ -24,7 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The ranking chat:messages in Core's placeholders (Core 0.67.0). Runs on any thread with isolated fixtures. */
 class ChatRankingsTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final Plugin CHAT = PlaceholderTesting.plugin("VystormChat");
     private static final Logger LOG = Logger.getLogger("ChatRankingsTest");
     private static final UUID ALEX = UUID.nameUUIDFromBytes("alex".getBytes()), SAM = UUID.nameUUIDFromBytes("sam".getBytes()),
@@ -171,7 +171,7 @@ class ChatRankingsTest {
         }
         YamlConfiguration config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
         assertTrue(config.getBoolean("rankings.enabled", false), "on by default");
-        assertEquals("0.88.0", ChatPlugin.MIN_CORE, "the minimum Core version (Folia task groups)");
+        assertEquals("0.91.0", ChatPlugin.MIN_CORE, "the minimum Core version (YAML checks)");
     }
 
     /** Only ChatRankings may name Core's ranking types: on an older Core a class that does fails to load. */

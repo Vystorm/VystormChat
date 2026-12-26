@@ -3,7 +3,7 @@
 # Placeholders in channel formats: <channel> (the tag), <channel_name>, <name> (player name with hover card),
 # <message>, <player>, <display_name>, <prefix>, <suffix>, <group>, <world>, <group_name> (party/city/faction name).
 # %placeholders% from PlaceholderAPI work in channel formats when PlaceholderAPI is installed.
-# Texts players read (hover card, buttons, errors) are in the seven files in lang/ (en, de, fr, it, pt_br, ru, zh_cn).
+# Texts players read (hover card, buttons, errors) are in the eight files in lang/ (en, de, fr, es, it, pt_br, ru, zh_cn).
 
 # Every feature has an on/off switch (all on by default). They are listed in Vystorm Core's /vadmin features and
 # apply at once without a restart, including tutorial.enabled. A switched-off feature does nothing, its commands answer
@@ -418,6 +418,7 @@ moderation:
       en: [fuck, shit, asshole]
       de: [wichser, hurensohn, fotze]
       fr: [connard, salope, merde]
+      es: [gilipollas, cabrón, mierda]
       it: [stronzo, coglione, vaffanculo]
       pt_br: [caralho, porra, babaca]
       ru: [мудак, ублюдок, говно]

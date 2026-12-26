@@ -1,3 +1,8 @@
+## 1.30.0 — 2026-12-26
+
+- Needs Vystorm Core 0.91.0 or newer.
+- YAML error handling for config.yml and announcements.yml now comes from Vystorm Core. A broken file is still left unchanged and named with its line and column; a broken announcements.yml is copied aside before the next change writes it, and if that copy cannot be made, the file is not written at all.
+
 ## 1.29.1 — 2026-12-22
 
 - config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. No setting, default or behaviour changed, and an existing config.yml is kept as it is.

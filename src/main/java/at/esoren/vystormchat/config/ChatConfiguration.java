@@ -3,7 +3,6 @@ package at.esoren.vystormchat.config;
 import at.esoren.vystormchat.ChatPlugin;
 import at.esoren.vystormchat.Settings;
 import at.esoren.vystormchat.chat.Channel;
-import at.esoren.vystormchat.storage.YamlCheck;
 
 /** Validates the live YAML, recovers the last good settings and configures chat on the server thread only. Internal, not API. */
 public final class ChatConfiguration {
@@ -30,7 +29,7 @@ public final class ChatConfiguration {
      * byte-identical, the error is logged once and false is returned. At start plugin.getConfig() then holds the jar defaults.
      */
     boolean readConfig() {
-        configProblem = YamlCheck.problem(new java.io.File(plugin.getDataFolder(), "config.yml"));
+        configProblem = plugin.core().data().yaml().problem(new java.io.File(plugin.getDataFolder(), "config.yml"));
         if (configProblem != null) {
             plugin.getLogger().severe("config.yml has a YAML error at " + configProblem + ". The file was left unchanged; "
                     + (configLoaded ? "the last working settings stay in use." : "a validated backup is required.") + " Fix it and run /vchat reload.");

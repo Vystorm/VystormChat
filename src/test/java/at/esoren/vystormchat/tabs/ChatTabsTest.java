@@ -382,7 +382,7 @@ class ChatTabsTest {
         List<String> keys = List.of("tabs.all", "tabs.discord", "tabs.hover-all", "tabs.hover-channel", "tabs.hover-read-only", "tabs.hover-unread",
                 "tabs.hover-private", "tabs.hover-close", "tabs.header", "tabs.empty", "tabs.unknown", "tabs.private-offline", "tabs.line-switch",
                 "tabs.line-copy", "switches.chat-tabs", "switches.network-chat", "switch-names.chat-tabs", "switch-names.network-chat");
-        for (String code : List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn")) {
+        for (String code : List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn")) {
             YamlConfiguration lang = YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + code + ".yml"));
             for (String key : keys) assertFalse(lang.getString(key, "").isBlank(), code + " " + key);
         }

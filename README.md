@@ -2,7 +2,7 @@
 
 **Modern chat channels with menus instead of commands.** Global, local, world, trade, staff, party, city and faction chat out of the box, plus as many own channels as you like. Private messages with reply and ignore, hover cards on every name, `[item]` showcase, mentions with sound, and moderation that actually helps: anti-spam, word and link filter, mutes with reason, slow mode and a rotating chat log. Players never need to remember a command: everything is in the chat menu and in `/vsettings`.
 
-Requires **[Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.88.0 or newer** (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `test1206`, against Paper 1.20.6, plus unit tests of the Bukkit chat adapter that Spigot/CraftBukkit use. Use the Java version your server needs. See COMPATIBILITY.md for the exact validation scope. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
+Requires **[Vystorm Core](https://www.spigotmc.org/resources/139848/) 0.91.0 or newer** (free). What the build checks: Java 21 bytecode (`--release 21`), compiled against the Paper API 1.21.11 and, in `compat1206` and `test1206`, against Paper 1.20.6, plus unit tests of the Bukkit chat adapter that Spigot/CraftBukkit use. Use the Java version your server needs. See COMPATIBILITY.md for the exact validation scope. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2.
 
 On servers without native dialogs, Core presents message, ignore and moderation forms as chat prompts. Chest menus and all chat features remain available. Unknown configured channel icons fall back to an oak sign; sounds unavailable on the server cannot play.
 
@@ -200,11 +200,11 @@ Placeholders, with `<n>` = 1 to 100: `%vystorm_chat_top_messages_<n>_name%`, `%v
 | `discord.blocked-users` | `[]` | Discord user ids whose messages never show in Minecraft |
 | `discord.invite.link`, `discord.reports.webhook` | empty | link for `/discord`; webhook for player reports |
 
-Data files in `plugins/VystormChat/`: `players/<uuid>.yml` (focus channel, hidden channels, ignore list, keyword phrases and pause state, personal settings), `mutes.yml`, `logs/chat-YYYY-MM-DD[.n].log`. Texts in seven languages: `lang/en.yml`, `de`, `fr`, `it`, `pt_br`, `ru` and `zh_cn`.
+Data files in `plugins/VystormChat/`: `players/<uuid>.yml` (focus channel, hidden channels, ignore list, keyword phrases and pause state, personal settings), `mutes.yml`, `logs/chat-YYYY-MM-DD[.n].log`. Texts in eight languages: `lang/en.yml`, `de`, `fr`, `es`, `it`, `pt_br`, `ru` and `zh_cn`.
 
 ## Building
 
-Build with JDK 25 and a Core jar providing the 0.74.0 area-flags API. Plugin and test bytecode targets Java 21. The minimum Core version for running the plugin is 0.88.0.
+Build with JDK 25 and a Core jar providing the 0.74.0 area-flags API. Plugin and test bytecode targets Java 21. The minimum Core version for running the plugin is 0.91.0.
 
 `check` includes `compat1206` (all main sources compiled against Paper 1.20.6) and `test1206` (compatibility tests using the old runtime API). Supply the local server libraries with `-Ppaper1206Libraries=/path/to/smoke-1206/libraries`; the default is `<home>/source/tools/smoke-1206/libraries`. These checks work offline with cached build dependencies and do not start a server. Newer API adapters are supplied by Core, so this plugin needs no additional source set.
 

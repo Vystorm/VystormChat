@@ -1,0 +1,12 @@
+title: 'Chat'
+pages:
+  - title: 'Canales'
+    text: |
+      /vchat abre el menú del chat. Cambia entre el canal global, local, de comercio y otros con /channel.
+  - title: 'Mensajes y objetos'
+    text: |
+      /vchat msg PLAYER MESSAGE envía un mensaje privado y /reply responde. Escribe [item] para mostrar el objeto de tu mano, y :heart: para un emoji.
+  - title: 'Tranquilo y seguro'
+    text: |
+      /ignore PLAYER oculta a alguien, las alertas de palabras clave te avisan cuando sale tu nombre y puedes denunciar a jugadores desde el menú.
+      Escribe /vchat help para ver todos los comandos.
