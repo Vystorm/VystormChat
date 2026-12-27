@@ -1,0 +1,868 @@
+# Vystorm Chat - Bahasa Indonesia. Format MiniMessage, placeholder dalam {kurung kurawal}.
+
+area-flag:
+  speech-bubbles: "Gelembung ucapan"
+  speech-bubbles-desc: "Tolak flag ini untuk menyembunyikan gelembung ucapan di atas pemain yang menulis di area ini."
+
+vmenu-chat: "Obrolan"
+vmenu-chat-desc: "Kanal, pesan pribadi, daftar abaikan, dan pengaturan obrolan"
+
+# ---------------------------------------------------------------- umum
+no-permission: "<red>Kamu tidak boleh melakukan itu."
+player-only: "<red>Hanya pemain yang bisa melakukan itu."
+player-not-found: "<red>{player} tidak online."
+player-unknown: "<red>{player} belum pernah bermain di server ini."
+invalid-duration: "<red>'{input}' bukan durasi. Contoh: 30s, 10m, 2h, 7d, 1h30m."
+permanent: "sampai dibuka bisunya"
+all-channels: "semua kanal"
+busy: "<red>Server sedang sibuk, kirim pesanmu lagi."
+chat-failed: "<red>Pesanmu tidak bisa dikirim karena terjadi kesalahan. Tidak ada yang melihatnya; coba lagi atau beri tahu staf."
+settings-unavailable: "<red>Pengaturan obrolan tidak bisa dibuka sekarang."
+reloaded: "<green>Vystorm Chat dimuat ulang: {channels} kanal, hook: {hooks}."
+emojis-list: "<gold>Emoji <gray>– ketik kodenya di obrolan atau pesan pribadi: <white>{list}"
+emojis-off: "<gray>Kode emoji dimatikan."
+feature-off: "<red>Fitur ini dimatikan di server ini."
+
+usage-msg: "<gray>Gunakan: <yellow>/vchat msg PLAYER MESSAGE</yellow>"
+usage-reply: "<gray>Gunakan: <yellow>/r MESSAGE</yellow>"
+usage-unmute: "<gray>Gunakan: <yellow>/unmute PLAYER</yellow>"
+usage-mute: "<gray>Gunakan: <yellow>/mute PLAYER TIME [REASON]</yellow> <gray>dengan waktu seperti 30m, 2h, 7d atau <yellow>perm</yellow>"
+usage-slowmode: "<gray>Gunakan: <yellow>/slowmode SECONDS [CHANNEL]</yellow> <gray>atau</gray> <yellow>/slowmode off [CHANNEL]</yellow>"
+
+# ---------------------------------------------------------------- kanal
+channel-unknown: "<red>Tidak ada kanal '{channel}'. <gray>/channel list"
+channel-focused: "<green>Sekarang kamu menulis di <white>{channel}</white>."
+channel-no-write: "<red>Kamu tidak bisa menulis di {channel}."
+channel-no-read: "<red>Kamu tidak bisa membaca {channel}."
+channel-not-leavable: "<red>{channel} tidak bisa disembunyikan."
+channel-shown: "<green>Kamu melihat {channel} lagi."
+channel-hidden: "<gray>{channel} sekarang disembunyikan. Tampilkan lagi lewat menu obrolan atau dengan /channel join."
+channel-wrong-world: "<red>{channel} tidak tersedia di dunia ini."
+channel-no-party: "<red>Kamu tidak berada dalam party."
+channel-no-city: "<red>Kamu bukan anggota kota mana pun."
+channel-no-faction: "<red>Kamu tidak tergabung dalam faksi mana pun."
+channel-no-region: "<red>Kamu tidak berada di area dengan obrolan sendiri."
+nobody-heard: "Tidak ada anggota kanal lain yang menerima ini di {channel}."
+channel-list-header: "<gold>Kanal <gray>(klik untuk menulis di sana)"
+channel-list-entry: "<gray>- <white>{channel}</white> {state} <dark_gray>awalan {prefix}"
+channel-list-focus: "<green>(menulis di sini)"
+channel-list-listening: "<gray>(membaca)"
+channel-list-hidden: "<dark_gray>(tersembunyi)"
+channel-list-hover: "<gray>Klik untuk menulis di {channel}"
+
+# ---------------------------------------------------------------- mengirim
+too-long: "<red>Pesanmu terlalu panjang (maksimal {max} karakter)."
+cooldown: "<red>Tunggu {time} sebelum menulis di sini lagi."
+slow-mode-wait: "<red>Mode lambat aktif: kamu bisa menulis lagi dalam {time}."
+spam-repeat: "Kamu sudah mengirim ini di sini. Coba lagi dalam {time}."
+spam-flood: "<red>Pelan-pelan, kamu menulis terlalu cepat."
+spam-caps: "<red>Jangan berteriak (terlalu banyak huruf kapital)."
+filter-blocked: "<red>Pesanmu mengandung kata yang tidak diizinkan di sini."
+link-blocked: "<red>Kamu tidak boleh memposting tautan di sini."
+cost-too-poor: "<red>Pesan di {channel} berharga {price}, dan kamu tidak punya itu."
+muted: "<red>Kamu dibisukan selama {time}. Alasan: <gray>{reason}"
+muted-permanent: "<red>Kamu dibisukan. Alasan: <gray>{reason}"
+mentioned-by: "<yellow>{player} menyebutmu di {channel}"
+spy-prefix: "<dark_gray>[Mata-mata] "
+timestamp-hover: "<gray>Dikirim pukul <white>{time}"
+link-hover: "<gray>Klik untuk membuka\n<dark_gray>{url}"
+
+hover-card:
+  name: "<gold>{name}"
+  rank: "<gray>Peringkat: <white>{rank}"
+  world: "<gray>Dunia: <white>{world}"
+  playtime: "<gray>Waktu bermain: <white>{time}"
+  party: "<gray>Party: <light_purple>{party}"
+  city: "<gray>Kota: <yellow>{city}"
+  faction: "<gray>Faksi: <aqua>{faction}"
+  click: "<yellow>Klik untuk mengirim pesan ke {player}"
+
+showcase-empty-hand: "<gray>[tangan kosong]"
+showcase-inventory: "<aqua>[Inventaris {player}]"
+showcase-inventory-hover: "Lihat inventaris {player} sampai {time}."
+showcase-inventory-title: "Inventaris {player}"
+showcase-expired: "Inventaris kedaluwarsa. Minta pemain membagikannya lagi."
+
+# ---------------------------------------------------------------- pesan pribadi
+msg-self: "<red>Kamu tidak bisa mengirim pesan ke dirimu sendiri."
+msg-you-ignore: "<red>Kamu mengabaikan {player}. Berhenti mengabaikannya dulu dengan /unignore {player}."
+msg-not-accepted: "<red>{player} tidak menerima pesan pribadimu."
+msg-name-hover: "<gray>Klik untuk membalas {player}"
+reply-nobody: "<red>Belum ada yang menulis kepadamu."
+reply-offline: "<red>Pemain yang terakhir kamu ajak bicara sudah tidak online."
+spy-on: "<green>Mata-mata sosial aktif: kamu melihat pesan pribadi dan kanal mata-mata."
+spy-off: "<gray>Mata-mata sosial nonaktif."
+
+# ---------------------------------------------------------------- abaikan
+ignore-self: "<red>Kamu tidak bisa mengabaikan dirimu sendiri."
+ignore-exempt: "<red>{player} tidak bisa diabaikan."
+ignore-on: "<gray>Sekarang kamu mengabaikan {player}: tidak ada obrolan dan pesan pribadi darinya."
+ignore-off: "<green>Kamu tidak lagi mengabaikan {player}."
+ignore-list-empty: "<gray>Kamu tidak mengabaikan siapa pun."
+ignore-list: "<gray>Kamu mengabaikan: <white>{players}"
+
+# ---------------------------------------------------------------- moderasi
+chat-cleared: "<gray>Obrolan dibersihkan oleh {player}."
+slow-mode-on: "<gold>Mode lambat: satu pesan setiap {time} ({channel})."
+slow-mode-off: "<green>Mode lambat nonaktif ({channel})."
+slow-mode-status: "<gray>Mode lambat untuk semua kanal: <white>{time}"
+slow-mode-status-off: "<gray>Mode lambat untuk semua kanal nonaktif."
+mute-done: "<green>{player} dibisukan ({time}). Alasan: <gray>{reason}"
+mute-exempt: "<red>{player} tidak bisa dibisukan."
+staff-muted: "<gray>{by} membisukan {player} ({time}): {reason}"
+not-muted: "<red>{player} tidak dibisukan."
+unmute-done: "<green>{player} boleh menulis lagi."
+unmuted: "<green>Kamu boleh menulis di obrolan lagi."
+staff-filter-blocked: "<gray>[Filter] Pesan dari {player} diblokir: <white>{message}"
+mute-list-header: "<gold>Pemain yang dibisukan ({count}):"
+mute-list-entry: "<gray>- <white>{player}</white> {time}, oleh {by}: {reason}"
+
+# ---------------------------------------------------------------- menu
+menu:
+  title: "Obrolan"
+  channel: "<white>{channel}"
+  state-focus: "<green>Kamu menulis di sini"
+  state-listening: "<gray>Kamu membaca kanal ini"
+  state-hidden: "<dark_gray>Tersembunyi"
+  state-not-joined: "<dark_gray>Belum bergabung"
+  state-write-only: "<gray>Kamu hanya bisa menulis di sini"
+  scope-global: "<gray>Semua orang di server"
+  scope-world: "<gray>Semua orang di duniamu"
+  scope-local: "<gray>Pemain dalam jarak {radius} blok"
+  scope-region: "<gray>Pemain di area yang sama"
+  scope-party: "<gray>Party-mu"
+  scope-city: "<gray>Kotamu"
+  scope-faction: "<gray>Faksimu"
+  channel-prefix: "<gray>Cepat: mulai pesan dengan <yellow>{prefix}</yellow>"
+  channel-command: "<gray>Perintah: <yellow>{command}</yellow>"
+  channel-cost: "<gray>Biaya <gold>{price}</gold> per pesan"
+  channel-slow: "<gold>Mode lambat: {time}"
+  click-focus: "<yellow>Klik kiri: tulis di sini"
+  cannot-write: "<red>Kamu tidak bisa menulis di sini"
+  click-hide: "<yellow>Klik kanan: sembunyikan"
+  click-show: "<yellow>Klik kanan: tampilkan lagi"
+  message: "<green>Pesan pribadi"
+  message-lore: "<gray>Tulis ke pemain yang sedang online"
+  reply: "<green>Balas {player}"
+  reply-lore: "<gray>Percakapan terakhirmu"
+  ignored: "<gold>Pemain yang diabaikan"
+  ignored-lore: "<gray>Kamu mengabaikan {count} pemain\n<yellow>Klik untuk mengelola"
+  settings: "<gold>Pengaturan obrolan"
+  settings-lore: "<gray>Suara, cap waktu, pesan pribadi\n<gray>dan kanal yang kamu lihat"
+  spy-on: "<green>Mata-mata sosial: aktif"
+  spy-off: "<gray>Mata-mata sosial: nonaktif"
+  spy-lore: "<gray>Lihat pesan pribadi dan kanal mata-mata\n<yellow>Klik untuk beralih"
+  moderation: "<red>Moderasi"
+  moderation-lore: "<gray>Bersihkan obrolan, mode lambat, bisu"
+  back: "<gray>Kembali"
+  ignored-title: "Pemain yang diabaikan"
+  ignored-entry: "<white>{player}"
+  ignored-entry-lore: "<yellow>Klik untuk berhenti mengabaikan"
+  ignore-add: "<gold>Abaikan pemain"
+  ignore-add-lore: "<gray>Ketik sebuah nama"
+  moderation-title: "Moderasi obrolan"
+  clear: "<red>Bersihkan obrolan"
+  clear-lore: "<gray>Mengosongkan obrolan semua pemain\n<gray>(staf tetap menyimpan miliknya)"
+  slow-on: "<gold>Mode lambat: {time}"
+  slow-off: "<gray>Mode lambat: nonaktif"
+  slow-lore: "<gray>Satu pesan per pemain dalam waktu ini\n<yellow>Klik kiri: lebih lama, klik kanan: lebih singkat"
+  mutes: "<gold>Pemain yang dibisukan ({count})"
+  mutes-lore: "<gray>Klik untuk melihat dan membuka bisu"
+  mute-player: "<red>Bisukan pemain"
+  mute-player-lore: "<gray>Nama, waktu, dan alasan"
+  mutes-title: "Pemain yang dibisukan"
+  mute-entry: "<white>{player}"
+  mute-entry-lore: "<gray>Sisa waktu: <white>{time}\n<gray>Alasan: <white>{reason}\n<gray>Oleh: <white>{by}\n<yellow>Klik untuk membuka bisu"
+  keywords: "<gold>Kata kunci"
+  keywords-lore: "<gray>Frasa tersimpan: {count}/{limit}\n<yellow>Klik untuk mengelola"
+  keywords-title: "Peringatan kata kunci"
+  keyword-entry: "<white>{keyword}"
+  keyword-entry-lore: "<yellow>Klik untuk menghapus"
+  keyword-add: "<gold>Tambah kata"
+  keyword-add-lore: "<gray>Ketik kata atau frasa"
+  keyword-alerts-on: "<green>Alert: aktif"
+  keyword-alerts-off: "<gray>Alert: dijeda"
+  keyword-alerts-lore: "<gray>Frasa tetap tersimpan\n<yellow>Klik untuk beralih"
+  keyword-test: "<aqua>Pesan uji"
+  keyword-test-lore: "<gray>Hanya kamu yang melihat hasilnya"
+
+announce:
+  prefix: "<gold>📢 </gold>"
+  disabled: "<gray>Pengumuman dimatikan di server ini."
+  title: "📢 Pengumuman"
+  title-new: "Pengumuman baru"
+  title-edit: "Pengumuman #{id}"
+  intro: "Siaran terjadwal. Klik salah satu untuk mengedit, menjeda, mengirim, atau menghapusnya."
+  empty: "Belum ada pengumuman. Buat yang pertama."
+  row: "#{id} · setiap {minutes} menit · {text}"
+  row-off: "#{id} · dijeda · {text}"
+  new: "＋ Pengumuman baru"
+  help: "Teks: MiniMessage atau kode &. Interval 1–10080 menit. Dunia: kosong = semua."
+  input-text: "Teks"
+  input-minutes: "Setiap … menit"
+  input-world: "Dunia (kosong = semua)"
+  save: "Simpan"
+  pause: "Jeda"
+  resume: "Lanjutkan"
+  send-now: "Kirim sekarang"
+  delete: "Hapus"
+  saved: "<green>Pengumuman #{id} disimpan."
+  deleted: "<green>Pengumuman #{id} dihapus."
+  error-text: "<red>Masukkan teks (maksimal 256 karakter)."
+  error-minutes: "<red>Interval harus 1 sampai 10080 menit."
+  error-world: "<red>Tidak ada dunia bernama {world}."
+  error-storage: "<red>Pengumuman tidak bisa disimpan."
+dialog:
+  keyword-add-title: "Tambah kata kunci"
+  keyword-add-question: "Kata atau frasa, 2 sampai 48 karakter. Huruf besar/kecil tidak berpengaruh."
+  keyword-test-title: "Uji kata kunci"
+  keyword-test-question: "Ketik contoh pesan. Pesan ini tidak dikirim ke obrolan."
+  cancel: "Batal"
+  send: "Kirim"
+  message-title: "Pesan pribadi"
+  message-player: "Pemain"
+  message-text: "Pesan"
+  ignore-title: "Abaikan pemain"
+  ignore-question: "Siapa yang ingin kamu abaikan?"
+  clear-title: "Bersihkan obrolan"
+  clear-question: "Bersihkan obrolan untuk semua pemain?"
+  unmute-title: "Buka bisu"
+  unmute-question: "Izinkan pemain ini menulis lagi?"
+  mute-title: "Bisukan pemain"
+  mute-help: "Masukkan durasi seperti 30m atau ketik perm untuk bisu permanen."
+  mute-player: "Pemain"
+  mute-time: "Waktu"
+  mute-reason: "Alasan"
+  mute: "Bisukan"
+
+player-menu:
+  message: "<green>Kirim pesan ke {player}"
+  message-lore: "<gray>Kirim pesan pribadi"
+  ignore: "<gray>Abaikan {player}"
+  ignore-lore: "<gray>Sembunyikan obrolan dan pesan pribadinya"
+  unignore: "<green>Berhenti mengabaikan {player}"
+  unignore-lore: "<gray>Saat ini kamu mengabaikan pemain ini"
+  mute: "<red>Bisukan {player}"
+  mute-lore: "<gray>Pilih waktu dan alasan"
+  unmute: "<green>Buka bisu {player}"
+  unmute-lore: "<gray>Pemain ini sedang dibisukan"
+
+# ---------------------------------------------------------------- /vsettings
+settings:
+  chat-hud: "HUD obrolan di sudut"
+  chat-hud-desc: "Tampilkan baris obrolan terbaru dan kanal dengan pesan belum dibaca di sudut layarmu"
+  mention-bar-desc: "Tampilkan sebutan di action bar"
+  mention-bar: "Tampilkan sebutan di action bar"
+  keyword-sound-desc: "Putar suara untuk peringatan kata kunci"
+  keyword-sound: "Putar suara untuk peringatan kata kunci"
+  bubbles: "Gelembung ucapan"
+  bubbles-desc: "Tampilkan pesan obrolan di atas kepala pemain di sekitar"
+  title: "Obrolan"
+  desc: "Suara, cap waktu, pesan pribadi, dan kanal"
+  mention-sound: "Suara saat disebut"
+  mention-sound-desc: "Putar suara saat seseorang menulis namamu"
+  message-sound: "Suara untuk pesan pribadi"
+  message-sound-desc: "Putar suara saat kamu menerima pesan pribadi"
+  timestamps: "Cap waktu"
+  timestamps-desc: "Tampilkan waktu pesan saat kamu mengarahkan kursor ke pesan"
+  allow-messages: "Izinkan pesan pribadi"
+  allow-messages-desc: "Nonaktif: hanya staf yang bisa mengirim pesan kepadamu"
+  spy: "Mata-mata sosial"
+  spy-desc: "Lihat pesan pribadi dan kanal mata-mata (staf)"
+  show-channel-desc: "Nonaktif: pesan kanal ini disembunyikan darimu"
+  show:
+    global: "Tampilkan obrolan global"
+    local: "Tampilkan obrolan lokal"
+    world: "Tampilkan obrolan dunia"
+    trade: "Tampilkan obrolan dagang"
+    staff: "Tampilkan obrolan staf"
+    party: "Tampilkan obrolan party"
+    city: "Tampilkan obrolan kota"
+    faction: "Tampilkan obrolan faksi"
+
+# Perintah lewat Vystorm Core: deskripsi, bantuan, dan pelengkapan tab per pemain. "aliases" langsung di bawah perintah adalah
+# perintah akar tambahan (seluruh server; admin memilih bahasanya di config Core commands.localized-aliases);
+# "name"/"aliases" subperintah berfungsi di semua bahasa, bahasa Inggris selalu berfungsi. Ringkasan semua perintah: /vhelp
+commands:
+  discord:
+    description: "Tautan undangan ke server Discord"
+    aliases: []
+  vchat:
+    description: "Menu obrolan, bisu, moderasi, dan muat ulang"
+    aliases: []
+    sub:
+      discord:
+        name: discord
+        aliases: []
+        description: "Jembatan Discord: status dan baris uji"
+        sub:
+          status:
+            name: "status"
+            aliases: []
+            description: "Koneksi, antrean, dan kesalahan terakhir"
+          test:
+            name: "test"
+            aliases: []
+            description: "Kirim baris uji ke sisi Discord sebuah kanal"
+            args:
+              channel: "CHANNEL"
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Buka inventaris yang dibagikan"
+        args:
+          id: "ID"
+      incident:
+        name: incident
+        aliases: []
+        description: "Tinjau pesan yang diblokir"
+        args:
+          id: "ID"
+      report:
+        name: report
+        aliases: []
+        description: "Laporkan pemain"
+        args:
+          player: PLAYER
+          reason: REASON
+      reports:
+        name: reports
+        aliases: []
+        description: "Laporan pemain"
+      ui:
+        name: ui
+        aliases: []
+        description: "Buka layar riwayat obrolan"
+      menu:
+        name: menu
+        aliases: []
+        description: "Buka menu obrolan"
+      mutes:
+        name: mutes
+        aliases: []
+        description: "Pemain yang dibisukan (menu, atau daftar di konsol)"
+      announcements:
+        name: announcements
+        aliases: []
+        description: "Rencanakan pengumuman terjadwal"
+      moderation:
+        name: moderation
+        aliases: []
+        description: "Menu moderasi: laporan, mode lambat, log obrolan"
+      emojis:
+        name: emojis
+        aliases: [emoji]
+        description: "Kode emoji yang bisa kamu ketik, seperti :heart:"
+      keywords:
+        name: keywords
+        aliases: []
+        description: "Peringatan kata kunci pribadi"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Simpan kata atau frasa persis"
+            args:
+              phrase: PHRASE
+          remove:
+            name: remove
+            aliases: []
+            description: "Hapus frasa tersimpan"
+            args:
+              phrase: PHRASE
+          test:
+            name: test
+            aliases: []
+            description: "Pratinjau pribadi kecocokan kata kunci"
+            args:
+              message: TEXT
+          pause:
+            name: pause
+            aliases: []
+            description: "Jeda peringatan kata kunci"
+          resume:
+            name: resume
+            aliases: []
+            description: "Lanjutkan peringatan kata kunci"
+      msg:
+        name: msg
+        description: "Kirim pesan pribadi"
+        args:
+          player: PLAYER
+          message: MESSAGE
+      replylock:
+        name: replylock
+        aliases: []
+        description: "Kunci atau buka kunci mitra /r saat ini sampai keluar"
+      reload:
+        name: reload
+        aliases: []
+        description: "Muat ulang file konfigurasi dan bahasa"
+  channel:
+    description: "Ganti kanal tempat kamu menulis, atau tulis satu pesan di sana"
+    aliases: []
+    args:
+      channel: CHANNEL
+      message: MESSAGE
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Semua kanal; klik salah satu untuk menulis di sana"
+      join:
+        name: join
+        aliases: []
+        description: "Tampilkan kanal lagi"
+        args:
+          channel: CHANNEL
+      leave:
+        name: leave
+        aliases: []
+        description: "Sembunyikan kanal"
+        args:
+          channel: CHANNEL
+  msg:
+    description: "Kirim pesan pribadi"
+    aliases: []
+    args:
+      player: PLAYER
+      message: MESSAGE
+  reply:
+    description: "Balas pesan pribadi terakhirmu"
+    aliases: []
+    args:
+      message: MESSAGE
+  ignore:
+    description: "Abaikan pemain"
+    aliases: []
+    args:
+      player: PLAYER
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Pemain yang kamu abaikan"
+  unignore:
+    description: "Berhenti mengabaikan pemain"
+    args:
+      player: PLAYER
+  socialspy:
+    description: "Lihat pesan pribadi dan kanal mata-mata pemain lain"
+    aliases: []
+  mute:
+    description: "Bisukan pemain untuk waktu tertentu (30m, 2h, 7d) atau sampai dibuka; tanpa nama, daftar bisu terbuka"
+    aliases: []
+    args:
+      player: PLAYER
+      time-reason: "[TIME] [REASON]"
+  unmute:
+    description: "Buka bisu pemain"
+    aliases: []
+    args:
+      player: PLAYER
+  clearchat:
+    description: "Bersihkan obrolan untuk semua orang (staf tidak terpengaruh)"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        description: "Konfirmasi pembersihan obrolan"
+  slowmode:
+    description: "Mode lambat untuk semua kanal atau satu kanal"
+    aliases: []
+    args:
+      seconds: "SECONDS|off"
+      channel: CHANNEL
+
+reply-lock-on: "<green>Mitra balasan dikunci ke {player} sampai kamu keluar. Gunakan /vchat replylock untuk membuka kunci."
+reply-lock-off: "<green>Kunci mitra balasan dibuka; /r kembali mengikuti percakapan pribadi terbaru."
+
+keyword-hit: "<yellow>{player} di {channel}: kata kunci {keyword}"
+keywords-list: "<gold>Kata kunci ({count}/{limit}): <white>{list}"
+keywords-disabled: "<gray>Peringatan kata kunci dinonaktifkan oleh server."
+keywords-active: "<green>Peringatan kata kunci aktif. Kelola dengan /vchat keywords add|remove PHRASE atau pause|resume."
+keywords-paused: "<gray>Peringatan kata kunci dijeda. Frasa tetap tersimpan; /vchat keywords resume mengaktifkannya lagi."
+keyword-added: "<green>Kata kunci disimpan. Kecocokan persis tidak membedakan huruf besar/kecil."
+keyword-invalid: "<red>Gunakan frasa unik 2-48 karakter tanpa karakter kontrol. Batas: {limit} frasa."
+keyword-removed: "<green>Kata kunci dihapus."
+keyword-missing: "<red>Frasa itu tidak ada di daftar kata kuncimu."
+
+keyword-test-hit: "<green>Pratinjau: cocok dengan {keyword}. Teks ini tidak dikirim ke obrolan."
+keyword-test-miss: "<gray>Pratinjau: tidak ada kecocokan di antara frasa tersimpan yang aktif."
+
+# Rilis fitur gratis: laporan
+reports:
+  result-full: "Penyimpanan laporan penuh. Hubungi moderator."
+  result-personal_limit: "Kamu punya sepuluh laporan terbuka."
+  result-cooldown: "Kirim lagi dalam {time}."
+  event-outcome: "Hasil moderasi"
+  event-evidence: "Bukti pelapor"
+  previous: "Halaman sebelumnya"
+  next: "Halaman berikutnya"
+  mute-reason: "Laporan {id}: {reason}"
+  title: "Laporan pemain"
+  submit: "Laporkan pemain"
+  player-prompt: "Nama pemain"
+  reason-prompt: "Jelaskan apa yang terjadi (maksimal 500 karakter). Staf akan meninjau laporanmu."
+  by: "Dilaporkan oleh {player}"
+  open: "Laporan terbuka · tuduhan belum diverifikasi"
+  closed: "Selesai"
+  expired: "Kedaluwarsa setelah 30 hari"
+  case: "Laporan: {player}"
+  current-mute: "Pembatasan obrolan saat ini"
+  none: "Tidak ada"
+  back: "Kembali"
+  note: "Tambah catatan staf"
+  note-prompt: "Catatan staf atau alasan keputusan (maksimal 500 karakter)"
+  resolve: "Selesaikan laporan"
+  reopen: "Buka kembali laporan"
+  mute: "Terapkan bisu berwaktu"
+  unmute: "Hapus bisu"
+  duration-prompt: "Durasi bisu: mis. 10m, 30m, 1h; maksimal 7d"
+  action-confirm: "Terapkan tindakan moderasi ini kepada pemain yang dilaporkan? Verifikasi tuduhan terlebih dahulu. Riwayat mencatat permintaan; pembatasan saat ini menunjukkan hasilnya."
+  event-note: "Catatan staf"
+  event-resolve: "Laporan diselesaikan"
+  event-reopen: "Laporan dibuka kembali"
+  event-mute-request: "Bisu berwaktu diminta"
+  event-unmute-request: "Pembukaan bisu diminta"
+  result-saved: "<green>Laporan atau pembaruan kasus disimpan."
+  result-invalid: "<red>Pemain, teks, atau durasi tidak valid. Laporan kedaluwarsa setelah 30 hari."
+  result-limited: "<red>Tunggu satu menit antar laporan; jangan menduplikasi laporan yang terbuka. Batas penyimpanan: 10 laporan terbuka per pemain, 100 entri per kasus, 1000 kasus."
+  result-missing: "<red>Laporan tidak ditemukan."
+  result-unavailable: "<red>Penyimpanan tidak tersedia. Perubahan yang diminta tidak disimpan."
+panel:
+  empty: "Tidak ada entri."
+  stale: "Entri ini berubah. Buka menu lagi."
+  page: "Halaman {page} dari {pages}"
+  channels: "Kanal"
+  select: "Pilih entri untuk melihat detailnya."
+  audience: "Audiens"
+  shortcut: "Pintasan"
+  command: "Perintah"
+  cost: "Harga"
+  slow: "Mode lambat"
+  focus: "Tulis di sini"
+  listen: "Tampilkan kanal ini"
+  console: "Konsol"
+  moderation: "Kelola obrolan dan tinjau laporan pemain."
+  slow-seconds: "Mode lambat (detik; 0 = nonaktif)"
+  by: "Oleh"
+  case-id: "ID kasus"
+  reporter: "Pelapor"
+  created: "Dibuat"
+  state: "Status"
+  open-case: "Buka kasus"
+  history: "Riwayat kasus"
+  note: "Catatan"
+  inventory-slot: "Slot inventaris {slot}"
+  equipment-slot: "Slot perlengkapan {slot}"
+  item: "Item"
+  amount: "Jumlah"
+  read-only: "Cuplikan hanya-baca. Item tidak bisa dipindahkan."
+  inventory: "Inventaris"
+  inventory-view: "Lihat inventaris asli"
+  keywords: "Kata kunci"
+  keywords-desc: "Dapatkan petunjuk saat obrolan menyebut salah satu frasamu."
+  keyword-count: "Frasa"
+  keyword-add: "Tambah kata"
+  keyword-phrase: "Kata/frasa"
+  keyword-remove: "Hapus"
+  keyword-alerts: "Alert aktif"
+  keyword-test: "Uji"
+  keyword-sample: "Pesan contoh"
+  personal: "Pribadi"
+  emojis: "Emoji"
+  muted: "Dibisukan"
+switches:
+  free-fallback: "Izinkan kirim gratis saat ekonomi tidak tersedia"
+  pm-log: "Catat pesan pribadi di log"
+  discord: "Kanal obrolan dengan webhook di bawah discord.channels memposting pesannya ke Discord dengan nama dan kepala pemain. Semua sakelar Discord lain membutuhkan ini."
+  discord-user-mentions: "Pemain boleh mem-ping pengguna Discord lewat sebutan ID pengguna. @everyone, @here, dan peran tidak pernah mem-ping."
+  discord-join: "Memposting baris ke Discord saat pemain bergabung."
+  discord-leave: "Memposting baris ke Discord saat pemain keluar."
+  discord-first-join: "Pemain baru mendapat baris sambutan, bukan baris bergabung biasa."
+  discord-death: "Memposting pesan kematian ke Discord."
+  discord-advancement: "Memposting kemajuan yang diumumkan server di obrolan."
+  discord-server-start: "Memposting baris saat server sudah dimulai."
+  discord-server-stop: "Memposting baris saat server berhenti."
+  discord-bot: "Bot terhubung ke Discord dan menampilkan pesan dari kanal Discord yang dipetakan di Minecraft. Butuh token bot dan Message Content Intent."
+  discord-player-count: "Status bot menampilkan jumlah pemain yang online."
+  discord-invite: "/discord menampilkan tautan undangan dari discord.invite.link kepada pemain."
+  discord-reports: "Laporan pemain baru juga diposting ke discord.reports.webhook. Butuh reports.enabled juga."
+  chat: "Seluruh plugin: kanal, format, filter, dan perintah"
+  quick-prefixes: "Awalan cepat mengirim satu pesan ke sebuah kanal"
+  paid-channels: "Kanal dengan harga per pesan"
+  channel-choice: "Pemain menyembunyikan kanal dan bergabung ke kanal opsional"
+  nobody-heard: "Beri tahu penulis jika tidak ada yang mendengar pesan"
+  family-links: "Obrolan party, kota, faksi, dan wilayah serta /vtrade"
+  client-tabs: "Tab obrolan untuk mod klien Vystorm"
+  name-formats: "Format nama dengan awalan dan akhiran Vault"
+  placeholderapi: "Placeholder PlaceholderAPI di format kanal"
+  hover-cards: "Kartu hover pada nama pemain"
+  timestamps: "Cap waktu saat hover"
+  showcase: "Token item, inventaris, dan posisi"
+  emojis: "Kode emoji menjadi simbol"
+  links: "Filter tautan dan tautan yang bisa diklik"
+  mentions: "Sebutan dengan sorotan dan suara"
+  plain-names: "Nama biasa dihitung sebagai sebutan"
+  mention-action-bar: "Catatan action bar untuk pemain yang disebut"
+  player-formatting: "Pemain memformat pesannya sendiri sesuai izin"
+  keywords: "Peringatan kata kunci pribadi"
+  private-messages: "Pesan pribadi dengan /vchat msg dan /r"
+  ignore: "Daftar abaikan"
+  social-spy: "Mata-mata sosial untuk staf"
+  spam: "Anti-spam"
+  filter: "Filter kata"
+  notify-staff: "Beri tahu staf tentang pesan yang diblokir"
+  mutes: "Bisu"
+  clear-chat: "Bersihkan obrolan dengan /clearchat"
+  slow-mode: "Mode lambat dengan /slowmode"
+  reports: "Laporan pemain dan kasus staf"
+  log: "File log obrolan harian"
+  console-log: "Cetak obrolan ke konsol"
+  announcements: "Pengumuman terjadwal"
+  bubbles: "Gelembung ucapan di atas penulis"
+  chat-menu: "Menu obrolan, menu moderasi, dan halaman pengaturan"
+  relay: "Kanal yang terdaftar tetap di obrolan server untuk plugin lain"
+  rankings: "Peringkat chat:messages untuk papan dan placeholder: menghitung pesan kanal publik (butuh Vystorm Core 0.67.0)"
+  tutorial: "Tutorial di menu utama"
+  compatibility-check: "Peringatan konsol saat plugin lain juga memformat atau mengirim ulang obrolan (baris ganda atau format salah)"
+  chat-hud: "HUD obrolan: baris terbaru dan tab kanal dengan jumlah belum dibaca di sudut HUD Core (butuh paket sumber daya Vystorm Core)"
+  chat-history: "Layar riwayat obrolan dengan semua kanal dan pesan pribadi (/vchat ui)"
+  chat-tabs: "Tab kanal yang bisa diklik di obrolan (Semua, kanal, Discord, percakapan pribadi) menentukan tempat kamu menulis; tab belum dibaca berkedip"
+  chat-look: "Tampilan Vystorm untuk obrolan: kotak obrolan dan input sebagai panel Vystorm, bilah berwarna kanal, tab sebagai chip (butuh Vystorm Core 0.83.0 dan paketnya)"
+  network-chat: "Kanal dengan cakupan network menjangkau setiap server di jaringan Vystorm Core"
+  tablist: "Daftar tab: header, footer, nama dengan awalan dan akhiran, urutan, dan bagian"
+  tablist-header: "Header dan footer daftar tab"
+  tablist-names: "Awalan, akhiran, dan warna grup pada nama di daftar tab"
+  tablist-network: "Pemain dari server jaringan lain di daftar tab (butuh Vystorm Core dan hub proxy)"
+  tablist-sections: "Baris bagian per server dan dunia di daftar tab"
+placeholder:
+  channel: "ID kanal tempat pemain menulis"
+  channel_name: "Nama kanal tersebut"
+  muted: "true atau false: pemain dibisukan"
+  mute_remaining: "Sisa waktu bisu, kosong jika tidak ada"
+  party_name: "Party milik pemain"
+  city_name: "Kota milik pemain"
+  faction_name: "Faksi milik pemain"
+  prefix: "Awalan Vault pemain"
+  suffix: "Akhiran Vault pemain"
+  group: "Grup Vault pemain"
+  ignored_count: "Pemain yang diabaikan pemain ini"
+  spy: "true atau false: mata-mata sosial aktif"
+  reply_partner: "Mitra pesan pribadi terakhir"
+switch-names:
+  free-fallback: "Izinkan kirim gratis saat ekonomi tidak tersedia"
+  pm-log: "Catat pesan pribadi di log"
+  discord: "Jembatan Discord (webhook)"
+  discord-user-mentions: "Ping pengguna Discord"
+  discord-join: "Discord: baris bergabung"
+  discord-leave: "Discord: baris keluar"
+  discord-first-join: "Discord: baris bergabung pertama kali"
+  discord-death: "Discord: pesan kematian"
+  discord-advancement: "Discord: kemajuan"
+  discord-server-start: "Discord: server mulai"
+  discord-server-stop: "Discord: server berhenti"
+  discord-bot: "Bot Discord"
+  discord-player-count: "Status bot Discord"
+  discord-invite: "Tautan undangan (/discord)"
+  discord-reports: "Laporan ke Discord"
+  chat: "Kanal"
+  quick-prefixes: "Awalan cepat"
+  paid-channels: "Kanal berbayar"
+  channel-choice: "Sembunyikan dan gabung kanal"
+  nobody-heard: "Petunjuk \"Tidak ada yang mendengarmu\""
+  family-links: "Tautan keluarga Vystorm"
+  client-tabs: "Tab obrolan klien"
+  name-formats: "Format nama"
+  placeholderapi: "PlaceholderAPI di format"
+  hover-cards: "Kartu hover"
+  timestamps: "Cap waktu"
+  showcase: "Token item, inventaris, dan posisi"
+  emojis: "Kode emoji"
+  links: "Tautan"
+  mentions: "Sebutan"
+  plain-names: "Sebutan tanpa @"
+  mention-action-bar: "Catatan sebutan di action bar"
+  player-formatting: "Format pesan sendiri"
+  keywords: "Peringatan kata kunci"
+  private-messages: "Pesan pribadi"
+  ignore: "Daftar abaikan"
+  social-spy: "Mata-mata sosial"
+  spam: "Anti-spam"
+  filter: "Filter kata"
+  notify-staff: "Catatan staf untuk pesan yang diblokir"
+  mutes: "Bisu"
+  clear-chat: "Bersihkan obrolan"
+  slow-mode: "Mode lambat"
+  reports: "Laporan dan kasus"
+  log: "Log obrolan"
+  console-log: "Log konsol"
+  announcements: "Perencana pengumuman"
+  bubbles: "Gelembung ucapan"
+  chat-menu: "Menu obrolan dan pengaturan"
+  relay: "Kontrol relay"
+  rankings: "Peringkat"
+  tutorial: "Tutorial"
+  compatibility-check: "Pemeriksaan plugin obrolan"
+  chat-hud: "HUD obrolan"
+  chat-history: "Layar riwayat obrolan"
+  chat-tabs: "Tab obrolan"
+  chat-look: "Tampilan obrolan Vystorm"
+  network-chat: "Obrolan jaringan"
+  tablist: "Daftar tab"
+  tablist-header: "Header dan footer daftar tab"
+  tablist-names: "Nama di daftar tab"
+  tablist-network: "Daftar tab: server lain"
+  tablist-sections: "Bagian daftar tab"
+feature-needs: "<red>Ini membutuhkan “{name}” ({switch}), yang dimatikan di server ini."
+config-broken: "<red>{file} tidak dimuat ulang: kesalahan YAML di {problem}. File dibiarkan tidak berubah; pengaturan terakhir yang berfungsi tetap dipakai."
+
+# ---------------------------------------------------------------- Jembatan Discord (1.18.0)
+discord:
+  word-on: "aktif"
+  word-off: "nonaktif"
+  status-header: "<gold>Jembatan Discord"
+  status-switches: "<gray>Webhook: <white>{webhooks}</white>, bot: <white>{bot}"
+  status-channels: "<gray>Kanal yang dijembatani: <white>{channels}"
+  status-token: "<gray>Token bot dari: <white>{source}"
+  status-queue: "<gray>Antrean: <white>{queued}</white> menunggu, <white>{sent}</white> terkirim, <white>{dropped}</white> dibuang"
+  status-error: "<gray>Kesalahan terakhir: <white>{error}"
+  token-environment: "variabel lingkungan"
+  token-file: "discord-token.txt"
+  token-config: "config.yml (sebaiknya pindahkan ke discord-token.txt)"
+  token-none: "tidak ada"
+  test-line: "Pesan uji dari Minecraft ({channel}, dikirim oleh {player})"
+  test-queued: "<green>Baris uji untuk {channel} sedang menuju Discord. /vchat discord status menampilkan kesalahan."
+  test-unmapped: "<red>{channel} tidak dijembatani: beri webhook (atau discord-id dengan bot aktif) di discord.channels."
+  test-failed: "<red>Baris uji tidak bisa diantrekan (antrean penuh atau jembatan berhenti)."
+  invite: "<gray>Gabung dengan kami di Discord: <aqua>{link}"
+  invite-missing: "<red>Tautan undangan Discord belum diatur (discord.invite.link)."
+  file: "[file]"
+  reply: "(balasan untuk {name})"
+  presence: "{online} dari {max} pemain online"
+  report: "**Laporan** dari {reporter} tentang **{player}**: {reason}"
+  events:
+    join: "**{player}** bergabung ke server"
+    leave: "**{player}** meninggalkan server"
+    first-join: "**{player}** bergabung untuk pertama kalinya. Selamat datang!"
+    death: "{message}"
+    death-plain: "{player} mati"
+    advancement: "**{player}** meraih kemajuan **{advancement}**"
+    server-start: "Server telah dimulai"
+    server-stop: "Server telah berhenti"
+  config:
+    avatar: "Gambar avatar"
+    avatar-desc: "Gambar di samping pesan pemain di Discord (alamat layanan kepala dengan UUID pemain)."
+    webhook-name: "Nama di Discord"
+    webhook-name-desc: "Nama di atas pesan pemain di Discord."
+    queue-size: "Ukuran antrean"
+    queue-size-desc: "Jumlah maksimal pesan yang menunggu Discord; sisanya dibuang dan dihitung di log."
+    blocked-users: "Pengguna Discord yang diblokir"
+    blocked-users-desc: "ID pengguna Discord yang pesannya tidak pernah muncul di Minecraft."
+    format: "Baris untuk pesan Discord"
+    format-desc: "Tampilan pesan dari Discord di Minecraft."
+    invite-link: "Tautan undangan"
+    invite-link-desc: "Tautan undangan Discord yang ditampilkan /discord."
+rankings:
+  messages:
+    label: "Penulis paling aktif"
+    description: "Pesan yang ditulis pemain di kanal publik (tanpa pesan pribadi, kanal grup atau staf)"
+
+ignore-already-on: "Kamu sudah mengabaikan {player}."
+ignore-already-off: "Kamu tidak mengabaikan {player}."
+clear-confirm: "Ketik /clearchat confirm untuk membersihkan obrolan."
+send-once: "Kirim sekali"
+send-once-click: "Shift + klik kiri untuk mengirim sekali"
+send-once-title: "Kirim sekali ke {channel}"
+reply-locked: "Mitra balasan dikunci ke {player}"
+reply-unlocked: "Kunci mitra balasan ke {player}"
+chat-hub: "Hub"
+chat-close: "Tutup"
+announce-delete-preview: "Hapus siaran ini? {text}"
+
+choose-focus: "<red>Pilih kanal dengan /channel [name] sebelum mengobrol."
+
+channel-unavailable: "<red>Kanal ini tidak tersedia di sini."
+
+slow-invalid: "<red>Gunakan off atau durasi dari 1s sampai 1h, misalnya 30s atau 5m."
+
+mute-storage-error: "Perbaiki mutes.yml dan jalankan /vchat reload untuk memulihkan moderasi."
+
+mute-time-required: "Masukkan durasi seperti 30m atau ketik perm untuk bisu permanen."
+
+pm-recorded: "Server ini merekam pesan pribadi."
+
+pm-staff: "Staf yang berwenang dapat membaca pesan pribadi."
+
+profile-storage-error: "Profil obrolanmu tidak bisa dibaca. Pesan pribadi dan pengiriman kanal dijeda. Minta staf memulihkan profilmu lalu sambungkan ulang."
+
+discord-outbound: "Pesan di sini dikirim ke Discord dengan nama dan avatarmu. Kirim lagi untuk memposting."
+
+reports-new: "{count} pembaruan laporan baru. Buka antrean kasus."
+
+filter-summary: "{player} memiliki {count} pesan yang diblokir. Tinjau yang terbaru dengan {command}."
+
+report-expiry: "Kedaluwarsa dalam {time}"
+
+pm-me: "saya"
+
+link-removed: "[tautan dihapus]"
+
+channel-label-global: "Global"
+
+channel-label-local: "Lokal"
+
+channel-label-world: "Dunia"
+
+channel-label-trade: "Dagang"
+
+channel-label-staff: "Staf"
+
+channel-label-party: "Party"
+
+channel-label-city: "Kota"
+
+channel-label-faction: "Faksi"
+
+announce-worlds: "Semua dunia"
+
+report-capacity: "Penyimpanan laporan penuh. Selesaikan sebuah kasus agar laporan baru diizinkan."
+
+# ---------------------------------------------------------------- Daftar tab (1.23.0)
+tablist:
+  header: "<gold><bold>VYSTORM</bold></gold>\n<gray>{server} <dark_gray>·</dark_gray> <white>{network_online}</white><gray> online"
+  footer: "<gray>Dunia <white>{world}</white> <dark_gray>·</dark_gray> <gray>TPS {tps} <dark_gray>·</dark_gray> <gray>Ping {ping}<gray> ms"
+  network-line: "<dark_gray>[{server}]</dark_gray> <gray>{count} online: <white>{players}"
+
+# ---------------------------------------------------------------- HUD obrolan dan layar riwayat (1.24.0)
+hud:
+  pm: "PM"
+  tab: "Obrolan"
+  open-history: "Buka riwayat"
+history:
+  title: "Riwayat obrolan"
+  subtitle: "Membaca: {channel}"
+  channel: "Kanal"
+  from: "Dari"
+  time: "Waktu"
+  message: "Pesan"
+  write: "Tulis di sini"
+  private: "Pribadi"
+  open: "Riwayat obrolan"
+  unavailable: "<red>Riwayat obrolan tidak bisa dibuka."
+tabs:
+  all: "Semua"
+  discord: "Discord"
+  hover-all: "Klik: tampilkan semua kanal · Kamu menulis di {channel}"
+  hover-channel: "Klik: baca dan tulis di {tab}"
+  hover-read-only: "Klik: baca {tab} (kamu tidak bisa menulis di sana)"
+  hover-unread: "<gold>{count} belum dibaca</gold>"
+  hover-private: "Klik: tulis secara pribadi ke {player}"
+  hover-close: "Tutup percakapan ini"
+  header: "<dark_gray>━━ </dark_gray><white>{tab}</white><dark_gray> ━━</dark_gray>"
+  empty: "<gray>Belum ada pesan di sini.</gray>"
+  unknown: "<red>Tab ini tidak tersedia lagi.</red>"
+  private-offline: "<red>{player} tidak online.</red>"
+  line-switch: "Klik: beralih ke {tab}"
+  line-copy: "Klik: salin teks · Klik nama: tulis secara pribadi"

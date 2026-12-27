@@ -1,0 +1,12 @@
+title: 'Trò chuyện'
+pages:
+  - title: 'Kênh'
+    text: |
+      /vchat mở menu chat. Chuyển giữa kênh toàn cục, cục bộ, giao dịch và các kênh khác bằng /channel.
+  - title: 'Tin nhắn và khoe đồ'
+    text: |
+      /vchat msg PLAYER MESSAGE gửi tin nhắn riêng và /reply để trả lời. Viết [item] để khoe vật phẩm trên tay, và :heart: cho biểu tượng cảm xúc.
+  - title: 'Yên tĩnh và an toàn'
+    text: |
+      /ignore PLAYER ẩn một người, cảnh báo từ khóa báo cho bạn khi tên bạn được nhắc, và bạn có thể báo cáo người chơi từ menu.
+      Gõ /vchat help để xem mọi lệnh.

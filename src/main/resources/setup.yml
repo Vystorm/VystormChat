@@ -8,7 +8,15 @@
     "it": "Alcune scelte rapide per Vystorm Chat. Il resto resta predefinito.",
     "pt_br": "Algumas escolhas rápidas para Vystorm Chat. O resto fica no padrão.",
     "ru": "Несколько быстрых решений для Vystorm Chat. Остальное останется по умолчанию.",
-    "zh_cn": "Vystorm Chat 的几个快速选项，其余保持默认。"
+    "zh_cn": "Vystorm Chat 的几个快速选项，其余保持默认。",
+    "nl": "Een paar snelle keuzes voor Vystorm Chat. Al het andere blijft op standaard.",
+    "pl": "Kilka szybkich wyborów dla Vystorm Chat. Reszta zostaje domyślna.",
+    "id": "Beberapa pilihan cepat untuk Vystorm Chat. Sisanya tetap default.",
+    "ja": "Vystorm Chat のいくつかの簡単な選択です。他は初期設定のままです。",
+    "ko": "Vystorm Chat의 몇 가지 빠른 선택입니다. 나머지는 기본값을 유지합니다.",
+    "tr": "Vystorm Chat için birkaç hızlı seçim. Geri kalanı varsayılan kalır.",
+    "vi": "Vài lựa chọn nhanh cho Vystorm Chat. Phần còn lại giữ mặc định.",
+    "el": "Μερικές γρήγορες επιλογές για το Vystorm Chat. Όλα τα υπόλοιπα μένουν στις προεπιλογές."
   },
   "questions": [
     {
@@ -21,7 +29,15 @@
         "it": "Portata della chat locale, in blocchi?",
         "pt_br": "Alcance do chat local, em blocos?",
         "ru": "Дальность локального чата в блоках?",
-        "zh_cn": "本地聊天范围（格）？"
+        "zh_cn": "本地聊天范围（格）？",
+        "nl": "Hoe ver moet de lokale chat reiken (in blokken)?",
+        "pl": "Jak daleko ma sięgać czat lokalny (w blokach)?",
+        "id": "Seberapa jauh jangkauan obrolan lokal, dalam blok?",
+        "ja": "ローカルチャットの範囲は何ブロックにしますか？",
+        "ko": "로컬 채팅의 범위는 몇 블록인가요?",
+        "tr": "Yerel sohbet kaç blok öteye ulaşsın?",
+        "vi": "Chat cục bộ nên tới xa bao nhiêu khối?",
+        "el": "Πόσο μακριά να φτάνει η τοπική συνομιλία, σε μπλοκ;"
       },
       "type": "number",
       "target": "config.yml:channels.local.radius",
@@ -38,7 +54,15 @@
         "it": "Entrare automaticamente nel canale locale?",
         "pt_br": "Entrar automaticamente no canal local?",
         "ru": "Автоматически входить в локальный канал?",
-        "zh_cn": "自动加入本地频道？"
+        "zh_cn": "自动加入本地频道？",
+        "nl": "Automatisch lid worden van het lokale kanaal?",
+        "pl": "Dołączać automatycznie do kanału lokalnego?",
+        "id": "Gabung ke kanal lokal secara otomatis?",
+        "ja": "ローカルチャンネルに自動で参加しますか？",
+        "ko": "로컬 채널에 자동으로 참여할까요?",
+        "tr": "Yerel kanala otomatik katılınsın mı?",
+        "vi": "Tự động tham gia kênh cục bộ?",
+        "el": "Αυτόματη συμμετοχή στο τοπικό κανάλι;"
       },
       "type": "choice",
       "recommended": "on",
@@ -53,7 +77,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:channels.local.auto-join": true
@@ -69,7 +101,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:channels.local.auto-join": false
@@ -87,7 +127,15 @@
         "it": "Entrare automaticamente nel canale commercio?",
         "pt_br": "Entrar automaticamente no canal de comércio?",
         "ru": "Автоматически входить в торговый канал?",
-        "zh_cn": "自动加入交易频道？"
+        "zh_cn": "自动加入交易频道？",
+        "nl": "Automatisch lid worden van het handelskanaal?",
+        "pl": "Dołączać automatycznie do kanału handlowego?",
+        "id": "Gabung ke kanal dagang secara otomatis?",
+        "ja": "取引チャンネルに自動で参加しますか？",
+        "ko": "거래 채널에 자동으로 참여할까요?",
+        "tr": "Ticaret kanalına otomatik katılınsın mı?",
+        "vi": "Tự động tham gia kênh giao dịch?",
+        "el": "Αυτόματη συμμετοχή στο κανάλι εμπορίου;"
       },
       "type": "choice",
       "recommended": "on",
@@ -102,7 +150,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:channels.trade.auto-join": true
@@ -118,7 +174,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:channels.trade.auto-join": false
@@ -136,7 +200,15 @@
         "it": "Entrare automaticamente nel canale mondo?",
         "pt_br": "Entrar automaticamente no canal do mundo?",
         "ru": "Автоматически входить в канал мира?",
-        "zh_cn": "自动加入世界频道？"
+        "zh_cn": "自动加入世界频道？",
+        "nl": "Automatisch lid worden van het wereldkanaal?",
+        "pl": "Dołączać automatycznie do kanału świata?",
+        "id": "Gabung ke kanal dunia secara otomatis?",
+        "ja": "ワールドチャンネルに自動で参加しますか？",
+        "ko": "월드 채널에 자동으로 참여할까요?",
+        "tr": "Dünya kanalına otomatik katılınsın mı?",
+        "vi": "Tự động tham gia kênh thế giới?",
+        "el": "Αυτόματη συμμετοχή στο κανάλι κόσμου;"
       },
       "type": "choice",
       "recommended": "off",
@@ -151,7 +223,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:channels.world.auto-join": true
@@ -167,7 +247,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:channels.world.auto-join": false
@@ -185,7 +273,15 @@
         "it": "Mostrare i messaggi come fumetti sopra la testa dei giocatori?",
         "pt_br": "Mostrar mensagens como balões acima da cabeça dos jogadores?",
         "ru": "Показывать сообщения облачками над головами игроков?",
-        "zh_cn": "在玩家头顶以气泡显示聊天消息？"
+        "zh_cn": "在玩家头顶以气泡显示聊天消息？",
+        "nl": "Chatberichten tonen als spreekbellen boven de hoofden van spelers?",
+        "pl": "Pokazywać wiadomości jako dymki nad głowami graczy?",
+        "id": "Tampilkan pesan obrolan sebagai gelembung ucapan di atas kepala pemain?",
+        "ja": "チャットを吹き出しとしてプレイヤーの頭上に表示しますか？",
+        "ko": "채팅을 플레이어 머리 위 말풍선으로 표시할까요?",
+        "tr": "Sohbet mesajları oyuncuların başının üstünde konuşma balonu olarak gösterilsin mi?",
+        "vi": "Hiện tin nhắn chat dưới dạng bong bóng thoại trên đầu người chơi?",
+        "el": "Να εμφανίζονται τα μηνύματα ως συννεφάκια πάνω από τα κεφάλια των παικτών;"
       },
       "type": "choice",
       "recommended": "on",
@@ -200,7 +296,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:bubbles.enabled": true
@@ -216,7 +320,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:bubbles.enabled": false
@@ -234,7 +346,15 @@
         "it": "Usare il pianificatore di annunci?",
         "pt_br": "Usar o planejador de anúncios?",
         "ru": "Использовать планировщик объявлений?",
-        "zh_cn": "使用公告规划（定时广播）？"
+        "zh_cn": "使用公告规划（定时广播）？",
+        "nl": "De aankondigingsplanner gebruiken (tijdgestuurde berichten)?",
+        "pl": "Używać planera ogłoszeń (wiadomości cykliczne)?",
+        "id": "Gunakan perencana pengumuman (siaran terjadwal)?",
+        "ja": "お知らせプランナー (定時配信) を使いますか？",
+        "ko": "공지 플래너(예약 방송)를 사용할까요?",
+        "tr": "Duyuru planlayıcı kullanılsın mı (zamanlı yayınlar)?",
+        "vi": "Dùng trình lên lịch thông báo (phát sóng theo giờ)?",
+        "el": "Να χρησιμοποιηθεί ο προγραμματιστής ανακοινώσεων (χρονισμένες εκπομπές);"
       },
       "type": "choice",
       "recommended": "on",
@@ -249,7 +369,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:announcements.enabled": true
@@ -265,7 +393,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:announcements.enabled": false
@@ -283,7 +419,15 @@
         "it": "Registrare i messaggi privati nel log?",
         "pt_br": "Registrar mensagens privadas no log?",
         "ru": "Сохранять личные сообщения в журнале?",
-        "zh_cn": "在聊天日志中保存私信内容吗？"
+        "zh_cn": "在聊天日志中保存私信内容吗？",
+        "nl": "De tekst van privéberichten in het chatlog opslaan?",
+        "pl": "Zapisywać treść wiadomości prywatnych w logu czatu?",
+        "id": "Catat isi pesan pribadi di log obrolan?",
+        "ja": "プライベートメッセージの本文をチャットログに記録しますか？",
+        "ko": "개인 메시지 내용을 채팅 로그에 기록할까요?",
+        "tr": "Özel mesajların içeriği sohbet günlüğüne kaydedilsin mi?",
+        "vi": "Ghi nội dung tin nhắn riêng vào nhật ký chat?",
+        "el": "Να καταγράφεται το κείμενο των ιδιωτικών μηνυμάτων στο αρχείο συνομιλίας;"
       },
       "type": "choice",
       "recommended": "off",
@@ -298,7 +442,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Włączone",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:log.private-messages": true
@@ -314,7 +466,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wyłączone",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:log.private-messages": false

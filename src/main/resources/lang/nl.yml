@@ -1,0 +1,868 @@
+# Vystorm Chat - Nederlands. MiniMessage-opmaak, placeholders tussen {accolades}.
+
+area-flag:
+  speech-bubbles: "Spreekbellen"
+  speech-bubbles-desc: "Weiger deze vlag om spreekbellen boven spelers te verbergen die in dit gebied schrijven."
+
+vmenu-chat: "Chat"
+vmenu-chat-desc: "Kanalen, privéberichten, negeerlijst en chatinstellingen"
+
+# ---------------------------------------------------------------- algemeen
+no-permission: "<red>Dat mag je niet doen."
+player-only: "<red>Alleen spelers kunnen dat doen."
+player-not-found: "<red>{player} is niet online."
+player-unknown: "<red>{player} heeft nog nooit op deze server gespeeld."
+invalid-duration: "<red>'{input}' is geen duur. Voorbeelden: 30s, 10m, 2h, 7d, 1h30m."
+permanent: "tot de demping wordt opgeheven"
+all-channels: "alle kanalen"
+busy: "<red>De server is druk bezig, stuur je bericht opnieuw."
+chat-failed: "<red>Je bericht kon door een fout niet worden verstuurd. Niemand anders heeft het gezien; probeer het opnieuw of meld het bij het team."
+settings-unavailable: "<red>De chatinstellingen kunnen nu niet worden geopend."
+reloaded: "<green>Vystorm Chat herladen: {channels} kanalen, koppelingen: {hooks}."
+emojis-list: "<gold>Emoji's <gray>– typ de code in de chat of in een privébericht: <white>{list}"
+emojis-off: "<gray>Emojicodes staan uit."
+feature-off: "<red>Deze functie staat uit op deze server."
+
+usage-msg: "<gray>Gebruik: <yellow>/vchat msg PLAYER MESSAGE</yellow>"
+usage-reply: "<gray>Gebruik: <yellow>/r MESSAGE</yellow>"
+usage-unmute: "<gray>Gebruik: <yellow>/unmute PLAYER</yellow>"
+usage-mute: "<gray>Gebruik: <yellow>/mute PLAYER TIME [REASON]</yellow> <gray>met een tijd zoals 30m, 2h, 7d of <yellow>perm</yellow>"
+usage-slowmode: "<gray>Gebruik: <yellow>/slowmode SECONDS [CHANNEL]</yellow> <gray>of</gray> <yellow>/slowmode off [CHANNEL]</yellow>"
+
+# ---------------------------------------------------------------- kanalen
+channel-unknown: "<red>Er is geen kanaal '{channel}'. <gray>/channel list"
+channel-focused: "<green>Je schrijft nu in <white>{channel}</white>."
+channel-no-write: "<red>Je kunt niet schrijven in {channel}."
+channel-no-read: "<red>Je kunt {channel} niet lezen."
+channel-not-leavable: "<red>{channel} kan niet worden verborgen."
+channel-shown: "<green>Je ziet {channel} weer."
+channel-hidden: "<gray>{channel} is nu verborgen. Toon het weer via het chatmenu of met /channel join."
+channel-wrong-world: "<red>{channel} is niet beschikbaar in deze wereld."
+channel-no-party: "<red>Je zit niet in een groep."
+channel-no-city: "<red>Je bent geen lid van een stad."
+channel-no-faction: "<red>Je hoort bij geen enkele factie."
+channel-no-region: "<red>Je bevindt je niet in een gebied met een eigen chat."
+nobody-heard: "Geen andere kanaalleden hebben dit ontvangen in {channel}."
+channel-list-header: "<gold>Kanalen <gray>(klik om daar te schrijven)"
+channel-list-entry: "<gray>- <white>{channel}</white> {state} <dark_gray>prefix {prefix}"
+channel-list-focus: "<green>(je schrijft hier)"
+channel-list-listening: "<gray>(je leest mee)"
+channel-list-hidden: "<dark_gray>(verborgen)"
+channel-list-hover: "<gray>Klik om in {channel} te schrijven"
+
+# ---------------------------------------------------------------- versturen
+too-long: "<red>Je bericht is te lang (maximaal {max} tekens)."
+cooldown: "<red>Wacht {time} voordat je hier weer schrijft."
+slow-mode-wait: "<red>Langzame modus is aan: je kunt over {time} weer schrijven."
+spam-repeat: "Je hebt dit hier al verstuurd. Probeer het over {time} opnieuw."
+spam-flood: "<red>Rustig aan, je schrijft te snel."
+spam-caps: "<red>Niet schreeuwen (te veel hoofdletters)."
+filter-blocked: "<red>Je bericht bevat een woord dat hier niet is toegestaan."
+link-blocked: "<red>Je mag hier geen links plaatsen."
+cost-too-poor: "<red>Een bericht in {channel} kost {price}, en dat heb je niet."
+muted: "<red>Je bent gedempt voor {time}. Reden: <gray>{reason}"
+muted-permanent: "<red>Je bent gedempt. Reden: <gray>{reason}"
+mentioned-by: "<yellow>{player} noemde je in {channel}"
+spy-prefix: "<dark_gray>[Spion] "
+timestamp-hover: "<gray>Verstuurd om <white>{time}"
+link-hover: "<gray>Klik om te openen\n<dark_gray>{url}"
+
+hover-card:
+  name: "<gold>{name}"
+  rank: "<gray>Rang: <white>{rank}"
+  world: "<gray>Wereld: <white>{world}"
+  playtime: "<gray>Speeltijd: <white>{time}"
+  party: "<gray>Groep: <light_purple>{party}"
+  city: "<gray>Stad: <yellow>{city}"
+  faction: "<gray>Factie: <aqua>{faction}"
+  click: "<yellow>Klik om {player} een bericht te sturen"
+
+showcase-empty-hand: "<gray>[lege hand]"
+showcase-inventory: "<aqua>[Inventaris van {player}]"
+showcase-inventory-hover: "Bekijk de inventaris van {player} tot {time}."
+showcase-inventory-title: "Inventaris van {player}"
+showcase-expired: "Inventaris verlopen. Vraag de speler om hem opnieuw te delen."
+
+# ---------------------------------------------------------------- privéberichten
+msg-self: "<red>Je kunt jezelf geen bericht sturen."
+msg-you-ignore: "<red>Je negeert {player}. Stop eerst met negeren via /unignore {player}."
+msg-not-accepted: "<red>{player} accepteert je privéberichten niet."
+msg-name-hover: "<gray>Klik om {player} te antwoorden"
+reply-nobody: "<red>Niemand heeft je al een bericht gestuurd."
+reply-offline: "<red>De speler met wie je het laatst sprak is niet meer online."
+spy-on: "<green>Sociale spion staat aan: je ziet privéberichten en spionkanalen."
+spy-off: "<gray>Sociale spion staat uit."
+
+# ---------------------------------------------------------------- negeren
+ignore-self: "<red>Je kunt jezelf niet negeren."
+ignore-exempt: "<red>{player} kan niet worden genegeerd."
+ignore-on: "<gray>Je negeert nu {player}: geen chat en geen privéberichten meer van die speler."
+ignore-off: "<green>Je negeert {player} niet meer."
+ignore-list-empty: "<gray>Je negeert niemand."
+ignore-list: "<gray>Je negeert: <white>{players}"
+
+# ---------------------------------------------------------------- moderatie
+chat-cleared: "<gray>De chat is gewist door {player}."
+slow-mode-on: "<gold>Langzame modus: één bericht per {time} ({channel})."
+slow-mode-off: "<green>Langzame modus is uit ({channel})."
+slow-mode-status: "<gray>Langzame modus voor alle kanalen: <white>{time}"
+slow-mode-status-off: "<gray>Langzame modus voor alle kanalen is uit."
+mute-done: "<green>{player} is gedempt ({time}). Reden: <gray>{reason}"
+mute-exempt: "<red>{player} kan niet worden gedempt."
+staff-muted: "<gray>{by} dempte {player} ({time}): {reason}"
+not-muted: "<red>{player} is niet gedempt."
+unmute-done: "<green>{player} mag weer schrijven."
+unmuted: "<green>Je mag weer in de chat schrijven."
+staff-filter-blocked: "<gray>[Filter] Geblokkeerd bericht van {player}: <white>{message}"
+mute-list-header: "<gold>Gedempte spelers ({count}):"
+mute-list-entry: "<gray>- <white>{player}</white> {time}, door {by}: {reason}"
+
+# ---------------------------------------------------------------- menu's
+menu:
+  title: "Chat"
+  channel: "<white>{channel}"
+  state-focus: "<green>Je schrijft hier"
+  state-listening: "<gray>Je leest dit kanaal"
+  state-hidden: "<dark_gray>Verborgen"
+  state-not-joined: "<dark_gray>Niet toegetreden"
+  state-write-only: "<gray>Je kunt hier alleen schrijven"
+  scope-global: "<gray>Iedereen op de server"
+  scope-world: "<gray>Iedereen in je wereld"
+  scope-local: "<gray>Spelers binnen {radius} blokken"
+  scope-region: "<gray>Spelers in hetzelfde gebied"
+  scope-party: "<gray>Je groep"
+  scope-city: "<gray>Je stad"
+  scope-faction: "<gray>Je factie"
+  channel-prefix: "<gray>Snel: begin een bericht met <yellow>{prefix}</yellow>"
+  channel-command: "<gray>Commando: <yellow>{command}</yellow>"
+  channel-cost: "<gray>Kost <gold>{price}</gold> per bericht"
+  channel-slow: "<gold>Langzame modus: {time}"
+  click-focus: "<yellow>Linksklik: hier schrijven"
+  cannot-write: "<red>Je kunt hier niet schrijven"
+  click-hide: "<yellow>Rechtsklik: verbergen"
+  click-show: "<yellow>Rechtsklik: weer tonen"
+  message: "<green>Privébericht"
+  message-lore: "<gray>Schrijf een speler die online is"
+  reply: "<green>{player} antwoorden"
+  reply-lore: "<gray>Je laatste gesprek"
+  ignored: "<gold>Genegeerde spelers"
+  ignored-lore: "<gray>Je negeert {count} spelers\n<yellow>Klik om te beheren"
+  settings: "<gold>Chatinstellingen"
+  settings-lore: "<gray>Geluiden, tijdstempels, privéberichten\n<gray>en welke kanalen je ziet"
+  spy-on: "<green>Sociale spion: aan"
+  spy-off: "<gray>Sociale spion: uit"
+  spy-lore: "<gray>Bekijk privéberichten en spionkanalen\n<yellow>Klik om te wisselen"
+  moderation: "<red>Moderatie"
+  moderation-lore: "<gray>Chat wissen, langzame modus, dempingen"
+  back: "<gray>Terug"
+  ignored-title: "Genegeerde spelers"
+  ignored-entry: "<white>{player}"
+  ignored-entry-lore: "<yellow>Klik om niet meer te negeren"
+  ignore-add: "<gold>Een speler negeren"
+  ignore-add-lore: "<gray>Typ een naam"
+  moderation-title: "Chatmoderatie"
+  clear: "<red>Chat wissen"
+  clear-lore: "<gray>Maakt de chat van elke speler leeg\n<gray>(staf houdt de eigen chat)"
+  slow-on: "<gold>Langzame modus: {time}"
+  slow-off: "<gray>Langzame modus: uit"
+  slow-lore: "<gray>Eén bericht per speler in deze tijd\n<yellow>Linksklik: langer, rechtsklik: korter"
+  mutes: "<gold>Gedempte spelers ({count})"
+  mutes-lore: "<gray>Klik om te bekijken en te ontdempen"
+  mute-player: "<red>Een speler dempen"
+  mute-player-lore: "<gray>Naam, tijd en reden"
+  mutes-title: "Gedempte spelers"
+  mute-entry: "<white>{player}"
+  mute-entry-lore: "<gray>Resterende tijd: <white>{time}\n<gray>Reden: <white>{reason}\n<gray>Door: <white>{by}\n<yellow>Klik om te ontdempen"
+  keywords: "<gold>Trefwoorden"
+  keywords-lore: "<gray>Opgeslagen zinnen: {count}/{limit}\n<yellow>Klik om te beheren"
+  keywords-title: "Trefwoordmeldingen"
+  keyword-entry: "<white>{keyword}"
+  keyword-entry-lore: "<yellow>Klik om te verwijderen"
+  keyword-add: "<gold>Toevoegen"
+  keyword-add-lore: "<gray>Typ een woord of zin"
+  keyword-alerts-on: "<green>Meldingen: aan"
+  keyword-alerts-off: "<gray>Meldingen: uit"
+  keyword-alerts-lore: "<gray>Zinnen blijven opgeslagen\n<yellow>Klik om te wisselen"
+  keyword-test: "<aqua>Testbericht"
+  keyword-test-lore: "<gray>Alleen jij ziet het resultaat"
+
+announce:
+  prefix: "<gold>📢 </gold>"
+  disabled: "<gray>Aankondigingen staan uit op deze server."
+  title: "📢 Aankondigingen"
+  title-new: "Nieuwe aankondiging"
+  title-edit: "Aankondiging #{id}"
+  intro: "Tijdgestuurde berichten. Klik er een aan om te bewerken, te pauzeren, te versturen of te verwijderen."
+  empty: "Nog geen aankondigingen. Maak de eerste."
+  row: "#{id} · elke {minutes} min · {text}"
+  row-off: "#{id} · gepauzeerd · {text}"
+  new: "＋ Nieuwe aankondiging"
+  help: "Tekst: MiniMessage of & codes. Interval 1–10080 minuten. Wereld: leeg = iedereen."
+  input-text: "Tekst"
+  input-minutes: "Elke … minuten"
+  input-world: "Wereld (leeg = alle)"
+  save: "Opslaan"
+  pause: "Pauzeren"
+  resume: "Hervatten"
+  send-now: "Nu versturen"
+  delete: "Verwijderen"
+  saved: "<green>Aankondiging #{id} opgeslagen."
+  deleted: "<green>Aankondiging #{id} verwijderd."
+  error-text: "<red>Voer een tekst in (maximaal 256 tekens)."
+  error-minutes: "<red>Het interval moet 1 tot 10080 minuten zijn."
+  error-world: "<red>Er is geen wereld met de naam {world}."
+  error-storage: "<red>Aankondigingen konden niet worden opgeslagen."
+dialog:
+  keyword-add-title: "Trefwoord toevoegen"
+  keyword-add-question: "Woord of zin, 2 tot 48 tekens. Hoofdletters maken niet uit."
+  keyword-test-title: "Trefwoorden testen"
+  keyword-test-question: "Typ een voorbeeldbericht. Het wordt niet in de chat verstuurd."
+  cancel: "Annuleren"
+  send: "Versturen"
+  message-title: "Privébericht"
+  message-player: "Speler"
+  message-text: "Bericht"
+  ignore-title: "Een speler negeren"
+  ignore-question: "Wie wil je negeren?"
+  clear-title: "Chat wissen"
+  clear-question: "De chat voor alle spelers wissen?"
+  unmute-title: "Ontdempen"
+  unmute-question: "Deze speler weer laten schrijven?"
+  mute-title: "Een speler dempen"
+  mute-help: "Voer een duur in, zoals 30m, of typ perm voor een permanente demping."
+  mute-player: "Speler"
+  mute-time: "Tijd"
+  mute-reason: "Reden"
+  mute: "Dempen"
+
+player-menu:
+  message: "<green>{player} een bericht sturen"
+  message-lore: "<gray>Stuur een privébericht"
+  ignore: "<gray>{player} negeren"
+  ignore-lore: "<gray>Verberg de chat en privéberichten van die speler"
+  unignore: "<green>{player} niet meer negeren"
+  unignore-lore: "<gray>Je negeert deze speler nu"
+  mute: "<red>{player} dempen"
+  mute-lore: "<gray>Kies tijd en reden"
+  unmute: "<green>{player} ontdempen"
+  unmute-lore: "<gray>Deze speler is nu gedempt"
+
+# ---------------------------------------------------------------- /vsettings
+settings:
+  chat-hud: "Chat-HUD in de hoek"
+  chat-hud-desc: "Toon de nieuwste chatregels en kanalen met ongelezen berichten in de hoek van je scherm"
+  mention-bar-desc: "Toon vermeldingen in de actiebalk"
+  mention-bar: "Toon vermeldingen in de actiebalk"
+  keyword-sound-desc: "Speel een geluid af bij trefwoordmeldingen"
+  keyword-sound: "Speel een geluid af bij trefwoordmeldingen"
+  bubbles: "Spreekbellen"
+  bubbles-desc: "Toon chatberichten boven de hoofden van spelers in de buurt"
+  title: "Chat"
+  desc: "Geluiden, tijdstempels, privéberichten en kanalen"
+  mention-sound: "Geluid bij vermelding"
+  mention-sound-desc: "Speel een geluid af als iemand je naam schrijft"
+  message-sound: "Geluid voor privéberichten"
+  message-sound-desc: "Speel een geluid af als je een privébericht krijgt"
+  timestamps: "Tijdstempels"
+  timestamps-desc: "Toon de tijd van een bericht als je ernaar wijst"
+  allow-messages: "Privéberichten toestaan"
+  allow-messages-desc: "Uit: alleen staf kan je berichten sturen"
+  spy: "Sociale spion"
+  spy-desc: "Bekijk privéberichten en spionkanalen (staf)"
+  show-channel-desc: "Uit: berichten van dit kanaal zijn voor jou verborgen"
+  show:
+    global: "Globale chat tonen"
+    local: "Lokale chat tonen"
+    world: "Wereldchat tonen"
+    trade: "Handelschat tonen"
+    staff: "Stafchat tonen"
+    party: "Groepschat tonen"
+    city: "Stadschat tonen"
+    faction: "Factiechat tonen"
+
+# Commando's via Vystorm Core: beschrijving, hulp en tab-aanvulling per speler. "aliases" direct onder een commando zijn
+# extra rootcommando's (voor de hele server; de beheerder kiest de talen in Core's config commands.localized-aliases);
+# "name"/"aliases" van een subcommando werken in elke taal, Engels werkt altijd. Overzicht van alle commando's: /vhelp
+commands:
+  discord:
+    description: "Uitnodigingslink voor de Discord-server"
+    aliases: []
+  vchat:
+    description: "Chatmenu, dempingen, moderatie en herladen"
+    aliases: []
+    sub:
+      discord:
+        name: discord
+        aliases: []
+        description: "Discord-koppeling: status en testregel"
+        sub:
+          status:
+            name: "status"
+            aliases: []
+            description: "Verbinding, wachtrij en laatste fout"
+          test:
+            name: "test"
+            aliases: []
+            description: "Stuur een testregel naar de Discord-kant van een kanaal"
+            args:
+              channel: "CHANNEL"
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Open een gedeelde inventaris"
+        args:
+          id: "ID"
+      incident:
+        name: incident
+        aliases: []
+        description: "Bekijk een geblokkeerd bericht"
+        args:
+          id: "ID"
+      report:
+        name: report
+        aliases: []
+        description: "Een speler melden"
+        args:
+          player: PLAYER
+          reason: REASON
+      reports:
+        name: reports
+        aliases: []
+        description: "Spelersmeldingen"
+      ui:
+        name: ui
+        aliases: []
+        description: "Open het chatgeschiedenisscherm"
+      menu:
+        name: menu
+        aliases: []
+        description: "Open het chatmenu"
+      mutes:
+        name: mutes
+        aliases: []
+        description: "Gedempte spelers (menu, of een lijst in de console)"
+      announcements:
+        name: announcements
+        aliases: []
+        description: "Tijdgestuurde aankondigingen plannen"
+      moderation:
+        name: moderation
+        aliases: []
+        description: "Moderatiemenu: meldingen, langzame modus, chatlog"
+      emojis:
+        name: emojis
+        aliases: [emoji]
+        description: "Emojicodes die je kunt typen, zoals :heart:"
+      keywords:
+        name: keywords
+        aliases: []
+        description: "Persoonlijke trefwoordmeldingen"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Een letterlijk woord of een zin opslaan"
+            args:
+              phrase: PHRASE
+          remove:
+            name: remove
+            aliases: []
+            description: "Een opgeslagen zin verwijderen"
+            args:
+              phrase: PHRASE
+          test:
+            name: test
+            aliases: []
+            description: "Een trefwoordtreffer privé bekijken"
+            args:
+              message: TEXT
+          pause:
+            name: pause
+            aliases: []
+            description: "Trefwoordmeldingen pauzeren"
+          resume:
+            name: resume
+            aliases: []
+            description: "Trefwoordmeldingen hervatten"
+      msg:
+        name: msg
+        description: "Stuur een privébericht"
+        args:
+          player: PLAYER
+          message: MESSAGE
+      replylock:
+        name: replylock
+        aliases: []
+        description: "Vergrendel of ontgrendel je huidige /r-partner tot je uitlogt"
+      reload:
+        name: reload
+        aliases: []
+        description: "Config- en taalbestanden herladen"
+  channel:
+    description: "Wissel van kanaal om in te schrijven, of schrijf daar één bericht"
+    aliases: []
+    args:
+      channel: CHANNEL
+      message: MESSAGE
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Alle kanalen; klik er een aan om daar te schrijven"
+      join:
+        name: join
+        aliases: []
+        description: "Een kanaal weer tonen"
+        args:
+          channel: CHANNEL
+      leave:
+        name: leave
+        aliases: []
+        description: "Een kanaal verbergen"
+        args:
+          channel: CHANNEL
+  msg:
+    description: "Stuur een privébericht"
+    aliases: []
+    args:
+      player: PLAYER
+      message: MESSAGE
+  reply:
+    description: "Antwoord op je laatste privébericht"
+    aliases: []
+    args:
+      message: MESSAGE
+  ignore:
+    description: "Een speler negeren"
+    aliases: []
+    args:
+      player: PLAYER
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Spelers die je negeert"
+  unignore:
+    description: "Een speler niet meer negeren"
+    args:
+      player: PLAYER
+  socialspy:
+    description: "Bekijk privéberichten en spionkanalen van andere spelers"
+    aliases: []
+  mute:
+    description: "Demp een speler voor een tijd (30m, 2h, 7d) of tot de demping wordt opgeheven; zonder naam opent de dempingenlijst"
+    aliases: []
+    args:
+      player: PLAYER
+      time-reason: "[TIME] [REASON]"
+  unmute:
+    description: "Een speler ontdempen"
+    aliases: []
+    args:
+      player: PLAYER
+  clearchat:
+    description: "Wis de chat voor iedereen (staf blijft ongemoeid)"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        description: "Bevestig het wissen van de chat"
+  slowmode:
+    description: "Langzame modus voor alle kanalen of één kanaal"
+    aliases: []
+    args:
+      seconds: "SECONDS|off"
+      channel: CHANNEL
+
+reply-lock-on: "<green>Antwoordpartner vergrendeld op {player} tot je uitlogt. Gebruik /vchat replylock om te ontgrendelen."
+reply-lock-off: "<green>Antwoordpartner ontgrendeld; /r volgt weer je laatste privégesprek."
+
+keyword-hit: "<yellow>{player} in {channel}: trefwoord {keyword}"
+keywords-list: "<gold>Trefwoorden ({count}/{limit}): <white>{list}"
+keywords-disabled: "<gray>Trefwoordmeldingen zijn door de server uitgeschakeld."
+keywords-active: "<green>Trefwoordmeldingen actief. Beheer met /vchat keywords add|remove PHRASE of pause|resume."
+keywords-paused: "<gray>Trefwoordmeldingen gepauzeerd. Zinnen blijven opgeslagen; /vchat keywords resume zet ze weer aan."
+keyword-added: "<green>Trefwoord opgeslagen. Letterlijke treffers negeren hoofdletters."
+keyword-invalid: "<red>Gebruik een unieke zin van 2-48 tekens zonder stuurtekens. Limiet: {limit} zinnen."
+keyword-removed: "<green>Trefwoord verwijderd."
+keyword-missing: "<red>Die zin staat niet in je trefwoordenlijst."
+
+keyword-test-hit: "<green>Voorbeeld: komt overeen met {keyword}. Deze tekst is niet in de chat verstuurd."
+keyword-test-miss: "<gray>Voorbeeld: geen overeenkomst met je actieve opgeslagen zinnen."
+
+# Gratis functie: meldingen
+reports:
+  result-full: "De opslag voor meldingen is vol. Neem contact op met een moderator."
+  result-personal_limit: "Je hebt tien open meldingen."
+  result-cooldown: "Dien opnieuw in over {time}."
+  event-outcome: "Resultaat van moderatie"
+  event-evidence: "Bewijs van de melder"
+  previous: "Vorige pagina"
+  next: "Volgende pagina"
+  mute-reason: "Melding {id}: {reason}"
+  title: "Spelersmeldingen"
+  submit: "Een speler melden"
+  player-prompt: "Spelersnaam"
+  reason-prompt: "Beschrijf wat er is gebeurd (maximaal 500 tekens). De staf bekijkt je melding."
+  by: "Gemeld door {player}"
+  open: "Open melding · niet geverifieerde beschuldiging"
+  closed: "Afgehandeld"
+  expired: "Verlopen na 30 dagen"
+  case: "Melding: {player}"
+  current-mute: "Huidige chatbeperking"
+  none: "Geen"
+  back: "Terug"
+  note: "Stafnotitie toevoegen"
+  note-prompt: "Stafnotitie of reden van het besluit (maximaal 500 tekens)"
+  resolve: "Melding afhandelen"
+  reopen: "Melding heropenen"
+  mute: "Tijdelijke demping toepassen"
+  unmute: "Demping opheffen"
+  duration-prompt: "Duur van de demping: bijv. 10m, 30m, 1h; maximaal 7d"
+  action-confirm: "Deze moderatiemaatregel toepassen op de gemelde speler? Controleer eerst de beschuldiging. De geschiedenis legt het verzoek vast; de huidige beperking toont het resultaat."
+  event-note: "Stafnotitie"
+  event-resolve: "Melding afgehandeld"
+  event-reopen: "Melding heropend"
+  event-mute-request: "Tijdelijke demping aangevraagd"
+  event-unmute-request: "Ontdemping aangevraagd"
+  result-saved: "<green>Melding of zaakupdate opgeslagen."
+  result-invalid: "<red>Ongeldige speler, tekst of duur. Een melding verloopt na 30 dagen."
+  result-limited: "<red>Wacht een minuut tussen meldingen; maak geen dubbele van een open melding. Opslaglimieten: 10 open meldingen per speler, 100 items per zaak, 1000 zaken."
+  result-missing: "<red>Melding niet gevonden."
+  result-unavailable: "<red>Opslag niet beschikbaar. De gevraagde wijziging is niet opgeslagen."
+panel:
+  empty: "Geen items."
+  stale: "Dit item is gewijzigd. Open het menu opnieuw."
+  page: "Pagina {page} van {pages}"
+  channels: "Kanalen"
+  select: "Kies een item om de details te zien."
+  audience: "Publiek"
+  shortcut: "Sneltoets"
+  command: "Commando"
+  cost: "Prijs"
+  slow: "Vertraging"
+  focus: "Hier schrijven"
+  listen: "Dit kanaal tonen"
+  console: "Console"
+  moderation: "Beheer de chat en bekijk spelersmeldingen."
+  slow-seconds: "Langzame modus (seconden; 0 = uit)"
+  by: "Door"
+  case-id: "Zaak-ID"
+  reporter: "Gemeld door"
+  created: "Aangemaakt"
+  state: "Status"
+  open-case: "Zaak openen"
+  history: "Zaakgeschiedenis"
+  note: "Notitie"
+  inventory-slot: "Inventarisvak {slot}"
+  equipment-slot: "Uitrustingsvak {slot}"
+  item: "Voorwerp"
+  amount: "Aantal"
+  read-only: "Alleen-lezen momentopname. Voorwerpen kunnen niet worden verplaatst."
+  inventory: "Inventaris"
+  inventory-view: "Originele inventaris bekijken"
+  keywords: "Trefwoorden"
+  keywords-desc: "Krijg een melding als de chat een van je zinnen noemt."
+  keyword-count: "Zinnen"
+  keyword-add: "Toevoegen"
+  keyword-phrase: "Woord of zin"
+  keyword-remove: "Verwijderen"
+  keyword-alerts: "Meldingen aan"
+  keyword-test: "Testen"
+  keyword-sample: "Voorbeeld"
+  personal: "Privé"
+  emojis: "Emoji's"
+  muted: "Gedempt"
+switches:
+  free-fallback: "Gratis versturen toestaan zolang de economie niet beschikbaar is"
+  pm-log: "Privéberichten loggen"
+  discord: "Chatkanalen met een webhook onder discord.channels plaatsen hun berichten op Discord met de naam en het hoofd van de speler. Elke andere Discord-schakelaar heeft deze nodig."
+  discord-user-mentions: "Spelers mogen Discord-gebruikers pingen met hun gebruikers-id. @everyone, @here en rollen pingen nooit."
+  discord-join: "Plaatst een regel op Discord als een speler binnenkomt."
+  discord-leave: "Plaatst een regel op Discord als een speler weggaat."
+  discord-first-join: "Nieuwe spelers krijgen een welkomstregel in plaats van de gewone join-regel."
+  discord-death: "Plaatst doodsberichten op Discord."
+  discord-advancement: "Plaatst de voortgang die de server in de chat aankondigt."
+  discord-server-start: "Plaatst een regel als de server is gestart."
+  discord-server-stop: "Plaatst een regel als de server stopt."
+  discord-bot: "De bot verbindt met Discord en toont berichten van de gekoppelde Discord-kanalen in Minecraft. Heeft een bottoken en de Message Content Intent nodig."
+  discord-player-count: "De status van de bot toont hoeveel spelers online zijn."
+  discord-invite: "/discord toont spelers de uitnodigingslink uit discord.invite.link."
+  discord-reports: "Nieuwe spelersmeldingen worden ook geplaatst op discord.reports.webhook. Vereist ook reports.enabled."
+  chat: "De hele plugin: kanalen, opmaak, filters en commando's"
+  quick-prefixes: "Snelle prefixen sturen één bericht naar een kanaal"
+  paid-channels: "Kanalen met een prijs per bericht"
+  channel-choice: "Spelers verbergen kanalen en treden toe tot optionele kanalen"
+  nobody-heard: "Meld de schrijver als niemand een bericht hoorde"
+  family-links: "Groeps-, stads-, factie- en gebiedschats en /vtrade"
+  client-tabs: "Chattabs voor de Vystorm-clientmod"
+  name-formats: "Naamopmaak met Vault-prefix en -suffix"
+  placeholderapi: "PlaceholderAPI-placeholders in kanaalopmaak"
+  hover-cards: "Hoverkaart bij spelersnamen"
+  timestamps: "Tijdstempels bij hover"
+  showcase: "Tokens voor voorwerp, inventaris en positie"
+  emojis: "Emojicodes worden symbolen"
+  links: "Linkfilter en klikbare links"
+  mentions: "Vermeldingen met markering en geluid"
+  plain-names: "Gewone namen tellen als vermeldingen"
+  mention-action-bar: "Actiebalkmelding voor genoemde spelers"
+  player-formatting: "Spelers maken hun eigen berichten op via een permissie"
+  keywords: "Persoonlijke trefwoordmeldingen"
+  private-messages: "Privéberichten met /vchat msg en /r"
+  ignore: "Negeerlijsten"
+  social-spy: "Sociale spion voor staf"
+  spam: "Antispam"
+  filter: "Woordfilter"
+  notify-staff: "Meld de staf over geblokkeerde berichten"
+  mutes: "Dempingen"
+  clear-chat: "Wis de chat met /clearchat"
+  slow-mode: "Langzame modus met /slowmode"
+  reports: "Spelersmeldingen en staf-zaken"
+  log: "Dagelijkse chatlogbestanden"
+  console-log: "Chat naar de console printen"
+  announcements: "Tijdgestuurde aankondigingen"
+  bubbles: "Spreekbellen boven de schrijver"
+  chat-menu: "Chatmenu, moderatiemenu en de instellingenpagina"
+  relay: "Genoemde kanalen blijven in de serverchat voor andere plugins"
+  rankings: "Ranglijst chat:messages voor borden en placeholders: telt berichten in openbare kanalen (vereist Vystorm Core 0.67.0)"
+  tutorial: "Tutorial in het hoofdmenu"
+  compatibility-check: "Consolewaarschuwing als een andere plugin de chat ook opmaakt of opnieuw verstuurt (regels dubbel of in het verkeerde formaat)"
+  chat-hud: "Chat-HUD: nieuwste regels en kanaaltabs met aantal ongelezen berichten in de HUD-hoek van Core (vereist het Vystorm Core-resourcepack)"
+  chat-history: "Chatgeschiedenisscherm met elk kanaal en privéberichten (/vchat ui)"
+  chat-tabs: "Klikbare kanaaltabs in de chat (Alles, kanalen, Discord, privégesprekken) bepalen waar je schrijft; ongelezen tabs knipperen"
+  chat-look: "Vystorm-look voor de chat: chatvak en invoer als Vystorm-paneel, een balk in de kanaalkleur, tabs als chips (vereist Vystorm Core 0.83.0 en het bijbehorende pack)"
+  network-chat: "Kanalen met bereik netwerk bereiken elke server van het Vystorm Core-netwerk"
+  tablist: "Tablijst: header, footer, namen met prefix en suffix, volgorde en secties"
+  tablist-header: "Header en footer van de tablijst"
+  tablist-names: "Prefix, suffix en groepskleur in de namen van de tablijst"
+  tablist-network: "Spelers van de andere netwerkservers in de tablijst (vereist Vystorm Core en een proxyhub)"
+  tablist-sections: "Sectierijen per server en wereld in de tablijst"
+placeholder:
+  channel: "Id van het kanaal waarin de speler schrijft"
+  channel_name: "Naam van dat kanaal"
+  muted: "true of false: de speler is gedempt"
+  mute_remaining: "Resterende tijd van de demping, leeg zonder demping"
+  party_name: "Groep van de speler"
+  city_name: "Stad van de speler"
+  faction_name: "Factie van de speler"
+  prefix: "Vault-prefix van de speler"
+  suffix: "Vault-suffix van de speler"
+  group: "Vault-groep van de speler"
+  ignored_count: "Spelers die de speler negeert"
+  spy: "true of false: sociale spion staat aan"
+  reply_partner: "Laatste gesprekspartner van privéberichten"
+switch-names:
+  free-fallback: "Gratis versturen toestaan zolang de economie niet beschikbaar is"
+  pm-log: "Privéberichten loggen"
+  discord: "Discord-koppeling (webhooks)"
+  discord-user-mentions: "Discord-gebruikerspings"
+  discord-join: "Discord: join-regel"
+  discord-leave: "Discord: leave-regel"
+  discord-first-join: "Discord: eerste join-regel"
+  discord-death: "Discord: doodsberichten"
+  discord-advancement: "Discord: voortgang"
+  discord-server-start: "Discord: serverstart"
+  discord-server-stop: "Discord: serverstop"
+  discord-bot: "Discord-bot"
+  discord-player-count: "Discord-botstatus"
+  discord-invite: "Uitnodigingslink (/discord)"
+  discord-reports: "Meldingen naar Discord"
+  chat: "Kanalen"
+  quick-prefixes: "Snelle prefixen"
+  paid-channels: "Betaalde kanalen"
+  channel-choice: "Kanalen verbergen en toetreden"
+  nobody-heard: "Hint \"Niemand hoorde je\""
+  family-links: "Vystorm-familielinks"
+  client-tabs: "Clientchattabs"
+  name-formats: "Naamopmaak"
+  placeholderapi: "PlaceholderAPI in opmaak"
+  hover-cards: "Hoverkaarten"
+  timestamps: "Tijdstempels"
+  showcase: "Tokens voor voorwerp, inventaris en positie"
+  emojis: "Emojicodes"
+  links: "Links"
+  mentions: "Vermeldingen"
+  plain-names: "Vermeldingen zonder @"
+  mention-action-bar: "Vermelding in de actiebalk"
+  player-formatting: "Eigen berichtopmaak"
+  keywords: "Trefwoordmeldingen"
+  private-messages: "Privéberichten"
+  ignore: "Negeerlijsten"
+  social-spy: "Sociale spion"
+  spam: "Antispam"
+  filter: "Woordfilter"
+  notify-staff: "Stafmeldingen bij geblokkeerde berichten"
+  mutes: "Dempingen"
+  clear-chat: "Chat wissen"
+  slow-mode: "Langzame modus"
+  reports: "Meldingen en zaken"
+  log: "Chatlog"
+  console-log: "Consolelog"
+  announcements: "Aankondigingsplanner"
+  bubbles: "Spreekbellen"
+  chat-menu: "Chatmenu en instellingen"
+  relay: "Relaybeheer"
+  rankings: "Ranglijsten"
+  tutorial: "Tutorial"
+  compatibility-check: "Chatplugincontrole"
+  chat-hud: "Chat-HUD"
+  chat-history: "Chatgeschiedenisscherm"
+  chat-tabs: "Chattabs"
+  chat-look: "Vystorm-chatlook"
+  network-chat: "Netwerkchat"
+  tablist: "Tablijst"
+  tablist-header: "Header en footer van de tablijst"
+  tablist-names: "Namen in de tablijst"
+  tablist-network: "Tablijst: andere servers"
+  tablist-sections: "Secties van de tablijst"
+feature-needs: "<red>Hiervoor is “{name}” ({switch}) nodig, en dat staat uit op deze server."
+config-broken: "<red>{file} is niet herladen: YAML-fout bij {problem}. Het bestand is ongewijzigd gelaten; de laatst werkende instellingen blijven actief."
+
+# ---------------------------------------------------------------- Discord-koppeling (1.18.0)
+discord:
+  word-on: "aan"
+  word-off: "uit"
+  status-header: "<gold>Discord-koppeling"
+  status-switches: "<gray>Webhooks: <white>{webhooks}</white>, bot: <white>{bot}"
+  status-channels: "<gray>Gekoppelde kanalen: <white>{channels}"
+  status-token: "<gray>Bottoken afkomstig uit: <white>{source}"
+  status-queue: "<gray>Wachtrij: <white>{queued}</white> wachtend, <white>{sent}</white> verstuurd, <white>{dropped}</white> weggegooid"
+  status-error: "<gray>Laatste fout: <white>{error}"
+  token-environment: "omgevingsvariabele"
+  token-file: "discord-token.txt"
+  token-config: "config.yml (verplaats het liever naar discord-token.txt)"
+  token-none: "geen"
+  test-line: "Testbericht vanuit Minecraft ({channel}, verstuurd door {player})"
+  test-queued: "<green>De testregel voor {channel} is onderweg naar Discord. /vchat discord status toont fouten."
+  test-unmapped: "<red>{channel} is niet gekoppeld: geef het een webhook (of een discord-id met de bot aan) onder discord.channels."
+  test-failed: "<red>De testregel kon niet in de wachtrij worden gezet (wachtrij vol of koppeling gestopt)."
+  invite: "<gray>Kom bij ons op Discord: <aqua>{link}"
+  invite-missing: "<red>Er is geen Discord-uitnodigingslink ingesteld (discord.invite.link)."
+  file: "[bestand]"
+  reply: "(antwoord aan {name})"
+  presence: "{online} van {max} spelers online"
+  report: "**Melding** van {reporter} over **{player}**: {reason}"
+  events:
+    join: "**{player}** is de server binnengekomen"
+    leave: "**{player}** heeft de server verlaten"
+    first-join: "**{player}** is voor het eerst binnengekomen. Welkom!"
+    death: "{message}"
+    death-plain: "{player} is gestorven"
+    advancement: "**{player}** heeft de voortgang **{advancement}** behaald"
+    server-start: "De server is gestart"
+    server-stop: "De server is gestopt"
+  config:
+    avatar: "Avatarafbeelding"
+    avatar-desc: "Afbeelding naast de berichten van een speler op Discord (een kopdienstadres met de UUID van de speler)."
+    webhook-name: "Naam op Discord"
+    webhook-name-desc: "Naam boven de berichten van een speler op Discord."
+    queue-size: "Wachtrijgrootte"
+    queue-size-desc: "Maximaal aantal berichten dat op Discord wacht; meer worden weggegooid en in het log geteld."
+    blocked-users: "Geblokkeerde Discord-gebruikers"
+    blocked-users-desc: "Discord-gebruikers-id's wier berichten nooit in Minecraft verschijnen."
+    format: "Regel voor Discord-berichten"
+    format-desc: "Hoe een bericht van Discord er in Minecraft uitziet."
+    invite-link: "Uitnodigingslink"
+    invite-link-desc: "De Discord-uitnodigingslink die /discord toont."
+rankings:
+  messages:
+    label: "Actiefste chatters"
+    description: "Berichten die een speler in openbare kanalen schreef (geen privéberichten, groeps- of stafkanalen)"
+
+ignore-already-on: "Je negeert {player} al."
+ignore-already-off: "Je negeert {player} niet."
+clear-confirm: "Typ /clearchat confirm om de chat te wissen."
+send-once: "Eenmalig versturen"
+send-once-click: "Shift-linksklik om eenmalig te versturen"
+send-once-title: "Eenmalig naar {channel} versturen"
+reply-locked: "Antwoordpartner vergrendeld op {player}"
+reply-unlocked: "Antwoordpartner vergrendelen op {player}"
+chat-hub: "Hub"
+chat-close: "Sluiten"
+announce-delete-preview: "Deze aankondiging verwijderen? {text}"
+
+choose-focus: "<red>Kies een kanaal met /channel [name] voordat je chat."
+
+channel-unavailable: "<red>Dit kanaal is hier niet beschikbaar."
+
+slow-invalid: "<red>Gebruik off of een duur van 1s tot 1h, bijvoorbeeld 30s of 5m."
+
+mute-storage-error: "Herstel mutes.yml en voer /vchat reload uit om de moderatie te herstellen."
+
+mute-time-required: "Voer een duur in, zoals 30m, of typ perm voor een permanente demping."
+
+pm-recorded: "Deze server legt privéberichten vast."
+
+pm-staff: "Bevoegde staf kan privéberichten lezen."
+
+profile-storage-error: "Je chatprofiel kon niet worden gelezen. Privéberichten en kanaallevering zijn gepauzeerd. Vraag de staf je profiel te herstellen en verbind opnieuw."
+
+discord-outbound: "Berichten hier gaan naar Discord met je naam en avatar. Verstuur opnieuw om te plaatsen."
+
+reports-new: "{count} nieuwe meldingsupdates. Open de zaakwachtrij."
+
+filter-summary: "{player} had {count} geblokkeerde berichten. Bekijk het nieuwste met {command}."
+
+report-expiry: "Verloopt over {time}"
+
+pm-me: "ik"
+
+link-removed: "[link verwijderd]"
+
+channel-label-global: "Globaal"
+
+channel-label-local: "Lokaal"
+
+channel-label-world: "Wereld"
+
+channel-label-trade: "Handel"
+
+channel-label-staff: "Staf"
+
+channel-label-party: "Groep"
+
+channel-label-city: "Stad"
+
+channel-label-faction: "Factie"
+
+announce-worlds: "Alle werelden"
+
+report-capacity: "De opslag voor meldingen is vol. Handel een zaak af om nieuwe meldingen toe te staan."
+
+# ---------------------------------------------------------------- Tablijst (1.23.0)
+tablist:
+  header: "<gold><bold>VYSTORM</bold></gold>\n<gray>{server} <dark_gray>·</dark_gray> <white>{network_online}</white><gray> online"
+  footer: "<gray>Wereld <white>{world}</white> <dark_gray>·</dark_gray> <gray>TPS {tps} <dark_gray>·</dark_gray> <gray>Ping {ping}<gray> ms"
+  network-line: "<dark_gray>[{server}]</dark_gray> <gray>{count} online: <white>{players}"
+
+# ---------------------------------------------------------------- Chat-HUD en geschiedenisscherm (1.24.0)
+hud:
+  pm: "PB"
+  tab: "Chat"
+  open-history: "Geschiedenis openen"
+history:
+  title: "Chatgeschiedenis"
+  subtitle: "Je leest: {channel}"
+  channel: "Kanaal"
+  from: "Van"
+  time: "Tijd"
+  message: "Bericht"
+  write: "Hier schrijven"
+  private: "Privé"
+  open: "Chatgeschiedenis"
+  unavailable: "<red>De chatgeschiedenis kon niet worden geopend."
+tabs:
+  all: "Alles"
+  discord: "Discord"
+  hover-all: "Klik: toon elk kanaal · Je schrijft in {channel}"
+  hover-channel: "Klik: lees en schrijf in {tab}"
+  hover-read-only: "Klik: lees {tab} (je kunt er niet schrijven)"
+  hover-unread: "<gold>{count} ongelezen</gold>"
+  hover-private: "Klik: schrijf privé naar {player}"
+  hover-close: "Sluit dit gesprek"
+  header: "<dark_gray>━━ </dark_gray><white>{tab}</white><dark_gray> ━━</dark_gray>"
+  empty: "<gray>Hier nog geen berichten.</gray>"
+  unknown: "<red>Deze tab is niet meer beschikbaar.</red>"
+  private-offline: "<red>{player} is niet online.</red>"
+  line-switch: "Klik: wissel naar {tab}"
+  line-copy: "Klik: kopieer de tekst · Klik op de naam: schrijf privé"

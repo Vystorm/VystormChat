@@ -1,0 +1,12 @@
+title: 'Obrolan'
+pages:
+  - title: 'Kanal'
+    text: |
+      /vchat membuka menu obrolan. Beralih antara kanal global, lokal, dagang, dan lainnya dengan /channel.
+  - title: 'Pesan dan pamer item'
+    text: |
+      /vchat msg PLAYER MESSAGE mengirim pesan pribadi dan /reply membalas. Tulis [item] untuk menampilkan item di tanganmu, dan :heart: untuk emoji.
+  - title: 'Tenang dan aman'
+    text: |
+      /ignore PLAYER menyembunyikan seseorang, peringatan kata kunci memberi tahu saat namamu disebut, dan kamu bisa melaporkan pemain lewat menu.
+      Ketik /vchat help untuk melihat semua perintah.

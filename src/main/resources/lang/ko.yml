@@ -1,0 +1,868 @@
+# Vystorm Chat - 한국어. MiniMessage 서식, 자리 표시자는 {중괄호} 안.
+
+area-flag:
+  speech-bubbles: "말풍선"
+  speech-bubbles-desc: "이 플래그를 거부하면 이 구역에서 채팅하는 플레이어 머리 위의 말풍선이 숨겨집니다."
+
+vmenu-chat: "채팅"
+vmenu-chat-desc: "채널, 개인 메시지, 차단 목록, 채팅 설정"
+
+# ---------------------------------------------------------------- 일반
+no-permission: "<red>그렇게 할 수 없습니다."
+player-only: "<red>플레이어만 할 수 있습니다."
+player-not-found: "<red>{player}님은 온라인이 아닙니다."
+player-unknown: "<red>{player}님은 이 서버에서 플레이한 적이 없습니다."
+invalid-duration: "<red>'{input}'은(는) 올바른 기간이 아닙니다. 예: 30s, 10m, 2h, 7d, 1h30m."
+permanent: "해제될 때까지"
+all-channels: "모든 채널"
+busy: "<red>서버가 바쁩니다. 메시지를 다시 보내 주세요."
+chat-failed: "<red>오류로 메시지를 보내지 못했습니다. 아무도 보지 못했습니다. 다시 시도하거나 운영진에게 알려 주세요."
+settings-unavailable: "<red>지금은 채팅 설정을 열 수 없습니다."
+reloaded: "<green>Vystorm Chat을 다시 불러왔습니다: 채널 {channels}개, 연동: {hooks}."
+emojis-list: "<gold>이모지 <gray>– 채팅이나 개인 메시지에 코드를 입력하세요: <white>{list}"
+emojis-off: "<gray>이모지 코드가 꺼져 있습니다."
+feature-off: "<red>이 기능은 이 서버에서 꺼져 있습니다."
+
+usage-msg: "<gray>사용법: <yellow>/vchat msg PLAYER MESSAGE</yellow>"
+usage-reply: "<gray>사용법: <yellow>/r MESSAGE</yellow>"
+usage-unmute: "<gray>사용법: <yellow>/unmute PLAYER</yellow>"
+usage-mute: "<gray>사용법: <yellow>/mute PLAYER TIME [REASON]</yellow> <gray>시간은 30m, 2h, 7d 또는 <yellow>perm</yellow>"
+usage-slowmode: "<gray>사용법: <yellow>/slowmode SECONDS [CHANNEL]</yellow> <gray>또는</gray> <yellow>/slowmode off [CHANNEL]</yellow>"
+
+# ---------------------------------------------------------------- 채널
+channel-unknown: "<red>'{channel}' 채널이 없습니다. <gray>/channel list"
+channel-focused: "<green>이제 <white>{channel}</white>에 글을 씁니다."
+channel-no-write: "<red>{channel}에는 글을 쓸 수 없습니다."
+channel-no-read: "<red>{channel}을(를) 읽을 수 없습니다."
+channel-not-leavable: "<red>{channel}은(는) 숨길 수 없습니다."
+channel-shown: "<green>{channel}이(가) 다시 보입니다."
+channel-hidden: "<gray>{channel}이(가) 숨겨졌습니다. 채팅 메뉴나 /channel join으로 다시 표시하세요."
+channel-wrong-world: "<red>{channel}은(는) 이 월드에서 사용할 수 없습니다."
+channel-no-party: "<red>파티에 속해 있지 않습니다."
+channel-no-city: "<red>도시의 구성원이 아닙니다."
+channel-no-faction: "<red>어떤 진영에도 속해 있지 않습니다."
+channel-no-region: "<red>전용 채팅이 있는 구역에 있지 않습니다."
+nobody-heard: "{channel}의 다른 구성원에게는 전달되지 않았습니다."
+channel-list-header: "<gold>채널 <gray>(클릭하면 글쓰기)"
+channel-list-entry: "<gray>- <white>{channel}</white> {state} <dark_gray>접두사 {prefix}"
+channel-list-focus: "<green>(여기에 쓰는 중)"
+channel-list-listening: "<gray>(읽는 중)"
+channel-list-hidden: "<dark_gray>(숨김)"
+channel-list-hover: "<gray>클릭하여 {channel}에 글쓰기"
+
+# ---------------------------------------------------------------- 전송
+too-long: "<red>메시지가 너무 깁니다 (최대 {max}자)."
+cooldown: "<red>여기에 다시 쓰려면 {time} 기다려 주세요."
+slow-mode-wait: "<red>느린 모드: {time} 후에 다시 쓸 수 있습니다."
+spam-repeat: "이미 같은 내용을 보냈습니다. {time} 후에 다시 시도하세요."
+spam-flood: "<red>조금 천천히 하세요. 너무 빨리 쓰고 있습니다."
+spam-caps: "<red>소리치지 마세요 (대문자가 너무 많습니다)."
+filter-blocked: "<red>메시지에 허용되지 않는 단어가 있습니다."
+link-blocked: "<red>여기에는 링크를 올릴 수 없습니다."
+cost-too-poor: "<red>{channel}의 메시지는 {price}이(가) 필요한데 부족합니다."
+muted: "<red>{time} 동안 채팅이 금지되었습니다. 사유: <gray>{reason}"
+muted-permanent: "<red>채팅이 금지되었습니다. 사유: <gray>{reason}"
+mentioned-by: "<yellow>{player}님이 {channel}에서 당신을 언급했습니다"
+spy-prefix: "<dark_gray>[감시] "
+timestamp-hover: "<gray>보낸 시각 <white>{time}"
+link-hover: "<gray>클릭하여 열기\n<dark_gray>{url}"
+
+hover-card:
+  name: "<gold>{name}"
+  rank: "<gray>등급: <white>{rank}"
+  world: "<gray>월드: <white>{world}"
+  playtime: "<gray>플레이 시간: <white>{time}"
+  party: "<gray>파티: <light_purple>{party}"
+  city: "<gray>도시: <yellow>{city}"
+  faction: "<gray>진영: <aqua>{faction}"
+  click: "<yellow>클릭하여 {player}님에게 메시지 보내기"
+
+showcase-empty-hand: "<gray>[빈 손]"
+showcase-inventory: "<aqua>[{player}님의 인벤토리]"
+showcase-inventory-hover: "{time}까지 {player}님의 인벤토리를 봅니다."
+showcase-inventory-title: "{player}님의 인벤토리"
+showcase-expired: "인벤토리가 만료되었습니다. 다시 공유해 달라고 요청하세요."
+
+# ---------------------------------------------------------------- 개인 메시지
+msg-self: "<red>자기 자신에게는 메시지를 보낼 수 없습니다."
+msg-you-ignore: "<red>{player}님을 차단 중입니다. 먼저 /unignore {player}로 해제하세요."
+msg-not-accepted: "<red>{player}님은 개인 메시지를 받지 않습니다."
+msg-name-hover: "<gray>클릭하여 {player}님에게 답장"
+reply-nobody: "<red>아직 아무도 메시지를 보내지 않았습니다."
+reply-offline: "<red>마지막으로 대화한 플레이어가 더 이상 온라인이 아닙니다."
+spy-on: "<green>소셜 스파이 켜짐: 개인 메시지와 감시 채널이 보입니다."
+spy-off: "<gray>소셜 스파이 꺼짐."
+
+# ---------------------------------------------------------------- 차단
+ignore-self: "<red>자기 자신은 차단할 수 없습니다."
+ignore-exempt: "<red>{player}님은 차단할 수 없습니다."
+ignore-on: "<gray>{player}님을 차단했습니다. 채팅과 개인 메시지가 오지 않습니다."
+ignore-off: "<green>{player}님의 차단을 해제했습니다."
+ignore-list-empty: "<gray>차단 중인 사람이 없습니다."
+ignore-list: "<gray>차단 중: <white>{players}"
+
+# ---------------------------------------------------------------- 관리
+chat-cleared: "<gray>{player}님이 채팅을 지웠습니다."
+slow-mode-on: "<gold>느린 모드: {time}마다 메시지 1개 ({channel})."
+slow-mode-off: "<green>느린 모드 꺼짐 ({channel})."
+slow-mode-status: "<gray>모든 채널의 느린 모드: <white>{time}"
+slow-mode-status-off: "<gray>모든 채널의 느린 모드가 꺼져 있습니다."
+mute-done: "<green>{player}님의 채팅을 금지했습니다 ({time}). 사유: <gray>{reason}"
+mute-exempt: "<red>{player}님은 채팅 금지할 수 없습니다."
+staff-muted: "<gray>{by}님이 {player}님을 채팅 금지 ({time}): {reason}"
+not-muted: "<red>{player}님은 채팅 금지 상태가 아닙니다."
+unmute-done: "<green>{player}님이 다시 글을 쓸 수 있습니다."
+unmuted: "<green>다시 채팅할 수 있습니다."
+staff-filter-blocked: "<gray>[필터] {player}님의 메시지 차단: <white>{message}"
+mute-list-header: "<gold>채팅 금지된 플레이어 ({count}):"
+mute-list-entry: "<gray>- <white>{player}</white> {time}, {by}: {reason}"
+
+# ---------------------------------------------------------------- 메뉴
+menu:
+  title: "채팅"
+  channel: "<white>{channel}"
+  state-focus: "<green>여기에 글을 씁니다"
+  state-listening: "<gray>이 채널을 읽는 중"
+  state-hidden: "<dark_gray>숨김"
+  state-not-joined: "<dark_gray>참여하지 않음"
+  state-write-only: "<gray>여기에는 쓰기만 가능"
+  scope-global: "<gray>서버의 모든 사람"
+  scope-world: "<gray>같은 월드의 모든 사람"
+  scope-local: "<gray>{radius}블록 이내의 플레이어"
+  scope-region: "<gray>같은 구역의 플레이어"
+  scope-party: "<gray>내 파티"
+  scope-city: "<gray>내 도시"
+  scope-faction: "<gray>내 진영"
+  channel-prefix: "<gray>빠르게: <yellow>{prefix}</yellow>로 시작"
+  channel-command: "<gray>명령어: <yellow>{command}</yellow>"
+  channel-cost: "<gray>메시지당 <gold>{price}</gold>"
+  channel-slow: "<gold>느린 모드: {time}"
+  click-focus: "<yellow>좌클릭: 여기에 쓰기"
+  cannot-write: "<red>여기에는 쓸 수 없습니다"
+  click-hide: "<yellow>우클릭: 숨기기"
+  click-show: "<yellow>우클릭: 다시 표시"
+  message: "<green>개인 메시지"
+  message-lore: "<gray>온라인 플레이어에게 쓰기"
+  reply: "<green>{player}님에게 답장"
+  reply-lore: "<gray>마지막 대화"
+  ignored: "<gold>차단한 플레이어"
+  ignored-lore: "<gray>{count}명 차단 중\n<yellow>클릭하여 관리"
+  settings: "<gold>채팅 설정"
+  settings-lore: "<gray>소리, 시각, 개인 메시지\n<gray>보이는 채널"
+  spy-on: "<green>소셜 스파이: 켜짐"
+  spy-off: "<gray>소셜 스파이: 꺼짐"
+  spy-lore: "<gray>개인 메시지와 감시 채널 보기\n<yellow>클릭하여 전환"
+  moderation: "<red>관리"
+  moderation-lore: "<gray>채팅 지우기, 느린 모드, 채팅 금지"
+  back: "<gray>뒤로"
+  ignored-title: "차단한 플레이어"
+  ignored-entry: "<white>{player}"
+  ignored-entry-lore: "<yellow>클릭하여 차단 해제"
+  ignore-add: "<gold>플레이어 차단"
+  ignore-add-lore: "<gray>이름 입력"
+  moderation-title: "채팅 관리"
+  clear: "<red>채팅 지우기"
+  clear-lore: "<gray>모든 플레이어의 채팅을 비웁니다\n<gray>(운영진은 유지)"
+  slow-on: "<gold>느린 모드: {time}"
+  slow-off: "<gray>느린 모드: 꺼짐"
+  slow-lore: "<gray>이 시간에 플레이어당 메시지 1개\n<yellow>좌클릭: 더 길게, 우클릭: 더 짧게"
+  mutes: "<gold>채팅 금지된 플레이어 ({count})"
+  mutes-lore: "<gray>클릭하여 확인 및 해제"
+  mute-player: "<red>플레이어 채팅 금지"
+  mute-player-lore: "<gray>이름, 시간, 사유"
+  mutes-title: "채팅 금지된 플레이어"
+  mute-entry: "<white>{player}"
+  mute-entry-lore: "<gray>남은 시간: <white>{time}\n<gray>사유: <white>{reason}\n<gray>실행자: <white>{by}\n<yellow>클릭하여 해제"
+  keywords: "<gold>키워드 알림"
+  keywords-lore: "<gray>저장된 문구: {count}/{limit}\n<yellow>클릭하여 관리"
+  keywords-title: "키워드 알림"
+  keyword-entry: "<white>{keyword}"
+  keyword-entry-lore: "<yellow>클릭하여 삭제"
+  keyword-add: "<gold>키워드 추가"
+  keyword-add-lore: "<gray>단어나 문구 입력"
+  keyword-alerts-on: "<green>알림: 켜짐"
+  keyword-alerts-off: "<gray>알림: 일시 중지"
+  keyword-alerts-lore: "<gray>문구는 계속 저장됩니다\n<yellow>클릭하여 전환"
+  keyword-test: "<aqua>테스트 메시지"
+  keyword-test-lore: "<gray>결과는 나만 볼 수 있습니다"
+
+announce:
+  prefix: "<gold>📢 </gold>"
+  disabled: "<gray>이 서버에서는 공지가 꺼져 있습니다."
+  title: "📢 공지"
+  title-new: "새 공지"
+  title-edit: "공지 #{id}"
+  intro: "예약 방송입니다. 클릭하여 수정, 일시 중지, 전송, 삭제하세요."
+  empty: "아직 공지가 없습니다. 첫 공지를 만드세요."
+  row: "#{id} · {minutes}분마다 · {text}"
+  row-off: "#{id} · 일시 중지 · {text}"
+  new: "＋ 새 공지"
+  help: "텍스트: MiniMessage 또는 & 코드. 간격 1–10080분. 월드: 비움 = 모두."
+  input-text: "텍스트"
+  input-minutes: "… 분마다"
+  input-world: "월드 (비움 = 전체)"
+  save: "저장"
+  pause: "일시 중지"
+  resume: "재개"
+  send-now: "지금 전송"
+  delete: "삭제"
+  saved: "<green>공지 #{id}을(를) 저장했습니다."
+  deleted: "<green>공지 #{id}을(를) 삭제했습니다."
+  error-text: "<red>텍스트를 입력하세요 (최대 256자)."
+  error-minutes: "<red>간격은 1~10080분이어야 합니다."
+  error-world: "<red>{world}(이)라는 월드가 없습니다."
+  error-storage: "<red>공지를 저장하지 못했습니다."
+dialog:
+  keyword-add-title: "키워드 추가"
+  keyword-add-question: "단어 또는 문구, 2~48자. 대소문자는 구분하지 않습니다."
+  keyword-test-title: "키워드 테스트"
+  keyword-test-question: "예시 메시지를 입력하세요. 채팅에는 전송되지 않습니다."
+  cancel: "취소"
+  send: "전송"
+  message-title: "개인 메시지"
+  message-player: "플레이어"
+  message-text: "메시지"
+  ignore-title: "플레이어 차단"
+  ignore-question: "누구를 차단하시겠습니까?"
+  clear-title: "채팅 지우기"
+  clear-question: "모든 플레이어의 채팅을 지울까요?"
+  unmute-title: "채팅 금지 해제"
+  unmute-question: "이 플레이어가 다시 글을 쓸 수 있게 할까요?"
+  mute-title: "플레이어 채팅 금지"
+  mute-help: "30m 같은 기간을 입력하거나 영구 금지는 perm을 입력하세요."
+  mute-player: "플레이어"
+  mute-time: "시간"
+  mute-reason: "사유"
+  mute: "채팅 금지"
+
+player-menu:
+  message: "<green>{player}님에게 메시지"
+  message-lore: "<gray>개인 메시지 보내기"
+  ignore: "<gray>{player}님 차단"
+  ignore-lore: "<gray>채팅과 개인 메시지 숨기기"
+  unignore: "<green>{player}님 차단 해제"
+  unignore-lore: "<gray>현재 이 플레이어를 차단 중"
+  mute: "<red>{player}님 채팅 금지"
+  mute-lore: "<gray>시간과 사유 선택"
+  unmute: "<green>{player}님 채팅 금지 해제"
+  unmute-lore: "<gray>이 플레이어는 현재 채팅 금지 상태"
+
+# ---------------------------------------------------------------- /vsettings
+settings:
+  chat-hud: "모서리 채팅 HUD"
+  chat-hud-desc: "화면 모서리에 최신 채팅 줄과 읽지 않은 채널을 표시"
+  mention-bar-desc: "액션바에 언급 표시"
+  mention-bar: "액션바에 언급 표시"
+  keyword-sound-desc: "키워드 알림에 소리 재생"
+  keyword-sound: "키워드 알림에 소리 재생"
+  bubbles: "말풍선"
+  bubbles-desc: "근처 플레이어 머리 위에 채팅 표시"
+  title: "채팅"
+  desc: "소리, 시각, 개인 메시지, 채널"
+  mention-sound: "언급 시 소리"
+  mention-sound-desc: "누군가 내 이름을 쓰면 소리 재생"
+  message-sound: "개인 메시지 소리"
+  message-sound-desc: "개인 메시지를 받으면 소리 재생"
+  timestamps: "시각 표시"
+  timestamps-desc: "메시지를 가리키면 시각 표시"
+  allow-messages: "개인 메시지 허용"
+  allow-messages-desc: "꺼짐: 운영진만 메시지를 보낼 수 있음"
+  spy: "소셜 스파이"
+  spy-desc: "개인 메시지와 감시 채널 보기 (운영진)"
+  show-channel-desc: "꺼짐: 이 채널의 메시지가 숨겨짐"
+  show:
+    global: "전체 채팅 표시"
+    local: "로컬 채팅 표시"
+    world: "월드 채팅 표시"
+    trade: "거래 채팅 표시"
+    staff: "운영진 채팅 표시"
+    party: "파티 채팅 표시"
+    city: "도시 채팅 표시"
+    faction: "진영 채팅 표시"
+
+# Vystorm Core를 통한 명령어: 플레이어별 설명, 도움말, 탭 완성. 명령어 바로 아래의 "aliases"는
+# 추가 루트 명령어 (서버 전체, 관리자가 Core 설정 commands.localized-aliases에서 언어 선택);
+# 하위 명령어의 "name"/"aliases"는 모든 언어에서 작동하며 영어는 항상 작동합니다. 전체 명령어: /vhelp
+commands:
+  discord:
+    description: "Discord 서버 초대 링크"
+    aliases: []
+  vchat:
+    description: "채팅 메뉴, 채팅 금지, 관리, 다시 불러오기"
+    aliases: []
+    sub:
+      discord:
+        name: discord
+        aliases: []
+        description: "Discord 연동: 상태와 테스트 줄"
+        sub:
+          status:
+            name: "status"
+            aliases: []
+            description: "연결, 대기열, 마지막 오류"
+          test:
+            name: "test"
+            aliases: []
+            description: "채널의 Discord 쪽으로 테스트 줄 보내기"
+            args:
+              channel: "CHANNEL"
+      inventory:
+        name: inventory
+        aliases: []
+        description: "공유된 인벤토리 열기"
+        args:
+          id: "ID"
+      incident:
+        name: incident
+        aliases: []
+        description: "차단된 메시지 검토"
+        args:
+          id: "ID"
+      report:
+        name: report
+        aliases: []
+        description: "플레이어 신고"
+        args:
+          player: PLAYER
+          reason: REASON
+      reports:
+        name: reports
+        aliases: []
+        description: "플레이어 신고 목록"
+      ui:
+        name: ui
+        aliases: []
+        description: "채팅 기록 화면 열기"
+      menu:
+        name: menu
+        aliases: []
+        description: "채팅 메뉴 열기"
+      mutes:
+        name: mutes
+        aliases: []
+        description: "채팅 금지된 플레이어 (메뉴, 콘솔에서는 목록)"
+      announcements:
+        name: announcements
+        aliases: []
+        description: "예약 공지 계획"
+      moderation:
+        name: moderation
+        aliases: []
+        description: "관리 메뉴: 신고, 느린 모드, 채팅 로그"
+      emojis:
+        name: emojis
+        aliases: [emoji]
+        description: "입력할 수 있는 이모지 코드 (예: :heart:)"
+      keywords:
+        name: keywords
+        aliases: []
+        description: "개인 키워드 알림"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "단어나 문구를 그대로 저장"
+            args:
+              phrase: PHRASE
+          remove:
+            name: remove
+            aliases: []
+            description: "저장된 문구 삭제"
+            args:
+              phrase: PHRASE
+          test:
+            name: test
+            aliases: []
+            description: "키워드 일치를 나만 미리 보기"
+            args:
+              message: TEXT
+          pause:
+            name: pause
+            aliases: []
+            description: "키워드 알림 일시 중지"
+          resume:
+            name: resume
+            aliases: []
+            description: "키워드 알림 재개"
+      msg:
+        name: msg
+        description: "개인 메시지 보내기"
+        args:
+          player: PLAYER
+          message: MESSAGE
+      replylock:
+        name: replylock
+        aliases: []
+        description: "로그아웃까지 현재 /r 상대를 고정 또는 해제"
+      reload:
+        name: reload
+        aliases: []
+        description: "설정과 언어 파일 다시 불러오기"
+  channel:
+    description: "글을 쓰는 채널을 바꾸거나 그곳에 메시지 1개 보내기"
+    aliases: []
+    args:
+      channel: CHANNEL
+      message: MESSAGE
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "모든 채널. 클릭하면 글쓰기"
+      join:
+        name: join
+        aliases: []
+        description: "채널 다시 표시"
+        args:
+          channel: CHANNEL
+      leave:
+        name: leave
+        aliases: []
+        description: "채널 숨기기"
+        args:
+          channel: CHANNEL
+  msg:
+    description: "개인 메시지 보내기"
+    aliases: []
+    args:
+      player: PLAYER
+      message: MESSAGE
+  reply:
+    description: "마지막 개인 메시지에 답장"
+    aliases: []
+    args:
+      message: MESSAGE
+  ignore:
+    description: "플레이어 차단"
+    aliases: []
+    args:
+      player: PLAYER
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "차단한 플레이어"
+  unignore:
+    description: "플레이어 차단 해제"
+    args:
+      player: PLAYER
+  socialspy:
+    description: "다른 플레이어의 개인 메시지와 감시 채널 보기"
+    aliases: []
+  mute:
+    description: "플레이어를 일정 시간 (30m, 2h, 7d) 또는 해제할 때까지 채팅 금지; 이름이 없으면 목록이 열림"
+    aliases: []
+    args:
+      player: PLAYER
+      time-reason: "[TIME] [REASON]"
+  unmute:
+    description: "플레이어 채팅 금지 해제"
+    aliases: []
+    args:
+      player: PLAYER
+  clearchat:
+    description: "모두의 채팅 지우기 (운영진은 제외)"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        description: "채팅 지우기 확인"
+  slowmode:
+    description: "모든 채널 또는 한 채널의 느린 모드"
+    aliases: []
+    args:
+      seconds: "SECONDS|off"
+      channel: CHANNEL
+
+reply-lock-on: "<green>로그아웃할 때까지 답장 상대를 {player}님으로 고정했습니다. 해제는 /vchat replylock."
+reply-lock-off: "<green>답장 상대 고정을 해제했습니다. /r이 다시 마지막 대화를 따릅니다."
+
+keyword-hit: "<yellow>{channel}의 {player}: 키워드 {keyword}"
+keywords-list: "<gold>키워드 ({count}/{limit}): <white>{list}"
+keywords-disabled: "<gray>서버에서 키워드 알림을 껐습니다."
+keywords-active: "<green>키워드 알림이 켜져 있습니다. /vchat keywords add|remove PHRASE 또는 pause|resume으로 관리하세요."
+keywords-paused: "<gray>키워드 알림이 일시 중지되었습니다. 문구는 저장되어 있으며 /vchat keywords resume으로 다시 켭니다."
+keyword-added: "<green>키워드를 저장했습니다. 대소문자는 구분하지 않습니다."
+keyword-invalid: "<red>제어 문자 없는 2~48자의 고유한 문구를 쓰세요. 한도: {limit}개."
+keyword-removed: "<green>키워드를 삭제했습니다."
+keyword-missing: "<red>그 문구는 키워드 목록에 없습니다."
+
+keyword-test-hit: "<green>미리 보기: {keyword}와(과) 일치합니다. 이 텍스트는 채팅에 전송되지 않았습니다."
+keyword-test-miss: "<gray>미리 보기: 활성화된 저장 문구와 일치하지 않습니다."
+
+# 무료 기능: 신고
+reports:
+  result-full: "신고 저장 공간이 가득 찼습니다. 관리자에게 문의하세요."
+  result-personal_limit: "열린 신고가 10건 있습니다."
+  result-cooldown: "{time} 후에 다시 제출하세요."
+  event-outcome: "관리 결과"
+  event-evidence: "신고자 증거"
+  previous: "이전 페이지"
+  next: "다음 페이지"
+  mute-reason: "신고 {id}: {reason}"
+  title: "플레이어 신고 목록"
+  submit: "플레이어 신고"
+  player-prompt: "플레이어 이름"
+  reason-prompt: "무슨 일이 있었는지 설명하세요 (최대 500자). 운영진이 검토합니다."
+  by: "신고자: {player}"
+  open: "열린 신고 · 확인되지 않은 주장"
+  closed: "해결됨"
+  expired: "30일 후 만료"
+  case: "신고: {player}"
+  current-mute: "현재 채팅 제한"
+  none: "없음"
+  back: "뒤로"
+  note: "운영진 메모 추가"
+  note-prompt: "운영진 메모 또는 결정 사유 (최대 500자)"
+  resolve: "신고 해결"
+  reopen: "신고 다시 열기"
+  mute: "기간제 채팅 금지 적용"
+  unmute: "채팅 금지 해제"
+  duration-prompt: "채팅 금지 기간: 예 10m, 30m, 1h; 최대 7d"
+  action-confirm: "신고된 플레이어에게 이 조치를 적용할까요? 먼저 주장을 확인하세요. 기록에는 요청이 남고 현재 제한에 결과가 표시됩니다."
+  event-note: "운영진 메모"
+  event-resolve: "신고 해결됨"
+  event-reopen: "신고 다시 열림"
+  event-mute-request: "기간제 채팅 금지 요청됨"
+  event-unmute-request: "채팅 금지 해제 요청됨"
+  result-saved: "<green>신고 또는 사건 변경을 저장했습니다."
+  result-invalid: "<red>플레이어, 텍스트 또는 기간이 올바르지 않습니다. 신고는 30일 후 만료됩니다."
+  result-limited: "<red>신고 사이에 1분 기다리세요. 열린 신고를 중복하지 마세요. 저장 한도: 플레이어당 열린 신고 10건, 사건당 100개 항목, 총 1000건."
+  result-missing: "<red>신고를 찾을 수 없습니다."
+  result-unavailable: "<red>저장소를 사용할 수 없습니다. 요청한 변경이 저장되지 않았습니다."
+panel:
+  empty: "항목 없음."
+  stale: "이 항목이 변경되었습니다. 메뉴를 다시 여세요."
+  page: "{pages}페이지 중 {page}페이지"
+  channels: "채널"
+  select: "항목을 선택하면 자세한 내용이 표시됩니다."
+  audience: "대상"
+  shortcut: "단축키"
+  command: "명령어"
+  cost: "가격"
+  slow: "느린 모드"
+  focus: "여기에 쓰기"
+  listen: "이 채널 표시"
+  console: "콘솔"
+  moderation: "채팅을 관리하고 플레이어 신고를 검토합니다."
+  slow-seconds: "느린 모드 (초, 0 = 꺼짐)"
+  by: "실행자"
+  case-id: "사건 ID"
+  reporter: "신고자"
+  created: "생성"
+  state: "상태"
+  open-case: "사건 열기"
+  history: "사건 기록"
+  note: "메모"
+  inventory-slot: "인벤토리 칸 {slot}"
+  equipment-slot: "장비 칸 {slot}"
+  item: "아이템"
+  amount: "수량"
+  read-only: "읽기 전용 스냅샷입니다. 아이템을 옮길 수 없습니다."
+  inventory: "인벤토리"
+  inventory-view: "원래 인벤토리 보기"
+  keywords: "키워드"
+  keywords-desc: "채팅에 내 문구가 나오면 알려 줍니다."
+  keyword-count: "문구"
+  keyword-add: "키워드 추가"
+  keyword-phrase: "단어 또는 문구"
+  keyword-remove: "삭제"
+  keyword-alerts: "알림 켜짐"
+  keyword-test: "테스트"
+  keyword-sample: "예시 메시지"
+  personal: "개인"
+  emojis: "이모지"
+  muted: "채팅 금지됨"
+switches:
+  free-fallback: "경제가 사용 불가일 때 무료 전송 허용"
+  pm-log: "개인 메시지를 로그에 기록"
+  discord: "discord.channels에 webhook이 있는 채팅 채널은 플레이어 이름과 머리와 함께 메시지를 Discord에 올립니다. 다른 모든 Discord 스위치에 이 설정이 필요합니다."
+  discord-user-mentions: "사용자 ID 멘션으로 Discord 사용자에게 알림을 보낼 수 있습니다. @everyone, @here, 역할은 알림을 보내지 않습니다."
+  discord-join: "플레이어가 접속하면 Discord에 한 줄을 올립니다."
+  discord-leave: "플레이어가 나가면 Discord에 한 줄을 올립니다."
+  discord-first-join: "신규 플레이어에게는 일반 접속 줄 대신 환영 줄을 올립니다."
+  discord-death: "사망 메시지를 Discord에 올립니다."
+  discord-advancement: "서버가 채팅에 알리는 발전 과제를 올립니다."
+  discord-server-start: "서버가 시작되면 한 줄을 올립니다."
+  discord-server-stop: "서버가 멈추면 한 줄을 올립니다."
+  discord-bot: "봇이 Discord에 연결하고 연결된 Discord 채널의 메시지를 Minecraft에 표시합니다. 봇 토큰과 Message Content Intent가 필요합니다."
+  discord-player-count: "봇 상태에 온라인 플레이어 수를 표시합니다."
+  discord-invite: "/discord가 discord.invite.link의 초대 링크를 보여 줍니다."
+  discord-reports: "새 플레이어 신고도 discord.reports.webhook에 올립니다. reports.enabled도 필요합니다."
+  chat: "플러그인 전체: 채널, 서식, 필터, 명령어"
+  quick-prefixes: "빠른 접두사로 채널에 메시지 1개 보내기"
+  paid-channels: "메시지당 가격이 있는 채널"
+  channel-choice: "플레이어가 채널을 숨기고 선택 채널에 참여"
+  nobody-heard: "아무도 못 들었을 때 작성자에게 알림"
+  family-links: "파티, 도시, 진영, 지역 채팅과 /vtrade"
+  client-tabs: "Vystorm 클라이언트 모드용 채팅 탭"
+  name-formats: "Vault 접두사·접미사가 있는 이름 서식"
+  placeholderapi: "채널 서식의 PlaceholderAPI 자리 표시자"
+  hover-cards: "플레이어 이름의 호버 카드"
+  timestamps: "호버 시 시각 표시"
+  showcase: "아이템, 인벤토리, 위치 토큰"
+  emojis: "이모지 코드를 기호로 변환"
+  links: "링크 필터와 클릭 가능한 링크"
+  mentions: "강조와 소리가 있는 언급"
+  plain-names: "이름만 써도 언급으로 취급"
+  mention-action-bar: "언급된 플레이어에게 액션바 알림"
+  player-formatting: "권한에 따라 플레이어가 자기 메시지 서식 지정"
+  keywords: "개인 키워드 알림"
+  private-messages: "/vchat msg와 /r로 개인 메시지"
+  ignore: "차단 목록"
+  social-spy: "운영진용 소셜 스파이"
+  spam: "도배 방지"
+  filter: "단어 필터"
+  notify-staff: "차단된 메시지를 운영진에게 알림"
+  mutes: "채팅 금지"
+  clear-chat: "/clearchat로 채팅 지우기"
+  slow-mode: "/slowmode로 느린 모드"
+  reports: "플레이어 신고와 운영진 사건"
+  log: "일별 채팅 로그 파일"
+  console-log: "채팅을 콘솔에 출력"
+  announcements: "예약 공지"
+  bubbles: "작성자 머리 위 말풍선"
+  chat-menu: "채팅 메뉴, 관리 메뉴, 설정 페이지"
+  relay: "등록된 채널을 다른 플러그인을 위해 서버 채팅에 유지"
+  rankings: "보드와 자리 표시자용 순위 chat:messages: 공개 채널 메시지 수를 집계 (Vystorm Core 0.67.0 필요)"
+  tutorial: "메인 메뉴의 튜토리얼"
+  compatibility-check: "다른 플러그인도 채팅을 서식 지정하거나 다시 보낼 때 콘솔 경고 (줄이 두 번 나오거나 서식이 틀림)"
+  chat-hud: "채팅 HUD: Core HUD 모서리에 최신 줄과 읽지 않은 수가 있는 채널 탭 (Vystorm Core 리소스 팩 필요)"
+  chat-history: "모든 채널과 개인 메시지가 있는 채팅 기록 화면 (/vchat ui)"
+  chat-tabs: "채팅의 클릭 가능한 채널 탭 (전체, 채널, Discord, 개인 대화)으로 쓰는 곳 선택; 읽지 않은 탭은 깜박임"
+  chat-look: "채팅의 Vystorm 모양: 채팅 상자와 입력을 Vystorm 패널로, 채널 색 막대, 탭을 칩으로 (Vystorm Core 0.83.0과 그 팩 필요)"
+  network-chat: "범위가 network인 채널은 Vystorm Core 네트워크의 모든 서버에 전달"
+  tablist: "탭 목록: 머리글, 바닥글, 접두사·접미사가 있는 이름, 순서, 구역"
+  tablist-header: "탭 목록의 머리글과 바닥글"
+  tablist-names: "탭 목록 이름의 접두사, 접미사, 그룹 색"
+  tablist-network: "탭 목록에 다른 네트워크 서버의 플레이어 (Vystorm Core와 프록시 허브 필요)"
+  tablist-sections: "탭 목록에 서버와 월드별 구역 줄"
+placeholder:
+  channel: "플레이어가 글을 쓰는 채널의 ID"
+  channel_name: "그 채널의 이름"
+  muted: "true 또는 false: 플레이어가 채팅 금지됨"
+  mute_remaining: "채팅 금지 남은 시간, 없으면 비어 있음"
+  party_name: "플레이어의 파티"
+  city_name: "플레이어의 도시"
+  faction_name: "플레이어의 진영"
+  prefix: "플레이어의 Vault 접두사"
+  suffix: "플레이어의 Vault 접미사"
+  group: "플레이어의 Vault 그룹"
+  ignored_count: "플레이어가 차단한 사람 수"
+  spy: "true 또는 false: 소셜 스파이 켜짐"
+  reply_partner: "마지막 개인 메시지 상대"
+switch-names:
+  free-fallback: "경제가 사용 불가일 때 무료 전송 허용"
+  pm-log: "개인 메시지를 로그에 기록"
+  discord: "Discord 연동 (webhook)"
+  discord-user-mentions: "Discord 사용자 알림"
+  discord-join: "Discord: 접속 줄"
+  discord-leave: "Discord: 퇴장 줄"
+  discord-first-join: "Discord: 첫 접속 줄"
+  discord-death: "Discord: 사망 메시지"
+  discord-advancement: "Discord: 발전 과제"
+  discord-server-start: "Discord: 서버 시작"
+  discord-server-stop: "Discord: 서버 정지"
+  discord-bot: "Discord 봇"
+  discord-player-count: "Discord 봇 상태"
+  discord-invite: "초대 링크 (/discord)"
+  discord-reports: "Discord로 신고"
+  chat: "채널"
+  quick-prefixes: "빠른 접두사"
+  paid-channels: "유료 채널"
+  channel-choice: "채널 숨기기와 참여"
+  nobody-heard: "\"아무도 못 들었어요\" 알림"
+  family-links: "Vystorm 패밀리 링크"
+  client-tabs: "클라이언트 채팅 탭"
+  name-formats: "이름 서식"
+  placeholderapi: "서식의 PlaceholderAPI"
+  hover-cards: "호버 카드"
+  timestamps: "시각 표시"
+  showcase: "아이템, 인벤토리, 위치 토큰"
+  emojis: "이모지 코드"
+  links: "링크"
+  mentions: "언급"
+  plain-names: "@ 없는 언급"
+  mention-action-bar: "액션바 언급 알림"
+  player-formatting: "자기 메시지 서식"
+  keywords: "키워드 알림"
+  private-messages: "개인 메시지"
+  ignore: "차단 목록"
+  social-spy: "소셜 스파이"
+  spam: "도배 방지"
+  filter: "단어 필터"
+  notify-staff: "차단된 메시지 운영진 알림"
+  mutes: "채팅 금지"
+  clear-chat: "채팅 지우기"
+  slow-mode: "느린 모드"
+  reports: "신고와 사건"
+  log: "채팅 로그"
+  console-log: "콘솔 로그"
+  announcements: "공지 플래너"
+  bubbles: "말풍선"
+  chat-menu: "채팅 메뉴와 설정"
+  relay: "릴레이 제어"
+  rankings: "순위"
+  tutorial: "튜토리얼"
+  compatibility-check: "채팅 플러그인 점검"
+  chat-hud: "채팅 HUD"
+  chat-history: "채팅 기록 화면"
+  chat-tabs: "채팅 탭"
+  chat-look: "Vystorm 채팅 모양"
+  network-chat: "네트워크 채팅"
+  tablist: "탭 목록"
+  tablist-header: "탭 목록 머리글과 바닥글"
+  tablist-names: "탭 목록 이름"
+  tablist-network: "탭 목록: 다른 서버"
+  tablist-sections: "탭 목록 구역"
+feature-needs: "<red>“{name}”({switch})이(가) 필요하지만 이 서버에서 꺼져 있습니다."
+config-broken: "<red>{file}을(를) 다시 불러오지 못했습니다: {problem}에서 YAML 오류. 파일은 변경되지 않았고 마지막으로 작동한 설정을 계속 사용합니다."
+
+# ---------------------------------------------------------------- Discord 연동 (1.18.0)
+discord:
+  word-on: "켜짐"
+  word-off: "꺼짐"
+  status-header: "<gold>Discord 연동"
+  status-switches: "<gray>Webhook: <white>{webhooks}</white>, 봇: <white>{bot}"
+  status-channels: "<gray>연동된 채널: <white>{channels}"
+  status-token: "<gray>봇 토큰 출처: <white>{source}"
+  status-queue: "<gray>대기열: 대기 <white>{queued}</white>, 전송 <white>{sent}</white>, 폐기 <white>{dropped}</white>"
+  status-error: "<gray>마지막 오류: <white>{error}"
+  token-environment: "환경 변수"
+  token-file: "discord-token.txt"
+  token-config: "config.yml (discord-token.txt로 옮기는 것이 좋음)"
+  token-none: "없음"
+  test-line: "Minecraft에서 보낸 테스트 메시지 ({channel}, 보낸 사람 {player})"
+  test-queued: "<green>{channel}의 테스트 줄이 Discord로 가는 중입니다. 오류는 /vchat discord status에서 확인하세요."
+  test-unmapped: "<red>{channel}은(는) 연동되지 않았습니다: discord.channels에 webhook (또는 봇이 켜진 경우 discord-id)을 지정하세요."
+  test-failed: "<red>테스트 줄을 대기열에 넣지 못했습니다 (대기열이 가득 찼거나 연동이 중지됨)."
+  invite: "<gray>Discord에서 만나요: <aqua>{link}"
+  invite-missing: "<red>Discord 초대 링크가 설정되지 않았습니다 (discord.invite.link)."
+  file: "[파일]"
+  reply: "({name}님에게 답장)"
+  presence: "{max}명 중 {online}명 온라인"
+  report: "**신고** {reporter}님이 **{player}**님에 대해: {reason}"
+  events:
+    join: "**{player}**님이 서버에 접속했습니다"
+    leave: "**{player}**님이 서버를 나갔습니다"
+    first-join: "**{player}**님이 처음 접속했습니다. 환영합니다!"
+    death: "{message}"
+    death-plain: "{player}님이 사망했습니다"
+    advancement: "**{player}**님이 발전 과제 **{advancement}**을(를) 달성했습니다"
+    server-start: "서버가 시작되었습니다"
+    server-stop: "서버가 정지되었습니다"
+  config:
+    avatar: "아바타 이미지"
+    avatar-desc: "Discord에서 플레이어 메시지 옆에 표시되는 이미지 (플레이어 UUID가 들어가는 머리 서비스 주소)."
+    webhook-name: "Discord에서의 이름"
+    webhook-name-desc: "Discord에서 플레이어 메시지 위에 표시되는 이름."
+    queue-size: "대기열 크기"
+    queue-size-desc: "Discord를 기다리는 최대 메시지 수. 초과분은 폐기되어 로그에 집계됩니다."
+    blocked-users: "차단된 Discord 사용자"
+    blocked-users-desc: "메시지가 Minecraft에 표시되지 않는 Discord 사용자 ID."
+    format: "Discord 메시지 줄"
+    format-desc: "Discord 메시지가 Minecraft에서 보이는 모양."
+    invite-link: "초대 링크"
+    invite-link-desc: "/discord가 보여 주는 Discord 초대 링크."
+rankings:
+  messages:
+    label: "가장 활발한 채팅 참여자"
+    description: "플레이어가 공개 채널에 쓴 메시지 수 (개인 메시지, 그룹·운영진 채널 제외)"
+
+ignore-already-on: "이미 {player}님을 차단 중입니다."
+ignore-already-off: "{player}님을 차단하고 있지 않습니다."
+clear-confirm: "채팅을 지우려면 /clearchat confirm을 입력하세요."
+send-once: "한 번만 전송"
+send-once-click: "Shift + 좌클릭으로 한 번만 전송"
+send-once-title: "{channel}에 한 번만 전송"
+reply-locked: "답장 상대를 {player}님으로 고정함"
+reply-unlocked: "답장 상대를 {player}님으로 고정"
+chat-hub: "허브"
+chat-close: "닫기"
+announce-delete-preview: "이 방송을 삭제할까요? {text}"
+
+choose-focus: "<red>채팅하기 전에 /channel [name]으로 채널을 고르세요."
+
+channel-unavailable: "<red>이 채널은 여기서 사용할 수 없습니다."
+
+slow-invalid: "<red>off 또는 1s~1h 사이의 기간을 쓰세요. 예: 30s, 5m."
+
+mute-storage-error: "mutes.yml을 고치고 /vchat reload로 관리 기능을 복구하세요."
+
+mute-time-required: "30m 같은 기간을 입력하거나 영구 금지는 perm을 입력하세요."
+
+pm-recorded: "이 서버는 개인 메시지를 기록합니다."
+
+pm-staff: "권한이 있는 운영진이 개인 메시지를 읽을 수 있습니다."
+
+profile-storage-error: "채팅 프로필을 읽지 못했습니다. 개인 메시지와 채널 전달이 중지되었습니다. 운영진에게 복구를 요청하고 다시 접속하세요."
+
+discord-outbound: "여기의 메시지는 이름과 아바타와 함께 Discord로 갑니다. 다시 보내면 게시됩니다."
+
+reports-new: "새 신고 변경이 {count}건 있습니다. 사건 목록을 여세요."
+
+filter-summary: "{player}님의 메시지 {count}건이 차단되었습니다. 최신 건은 {command}로 확인하세요."
+
+report-expiry: "{time} 후 만료"
+
+pm-me: "나"
+
+link-removed: "[링크 삭제됨]"
+
+channel-label-global: "전체"
+
+channel-label-local: "로컬"
+
+channel-label-world: "월드"
+
+channel-label-trade: "거래"
+
+channel-label-staff: "운영진"
+
+channel-label-party: "파티"
+
+channel-label-city: "도시"
+
+channel-label-faction: "진영"
+
+announce-worlds: "모든 월드"
+
+report-capacity: "신고 저장 공간이 가득 찼습니다. 새 신고를 받으려면 사건을 해결하세요."
+
+# ---------------------------------------------------------------- 탭 목록 (1.23.0)
+tablist:
+  header: "<gold><bold>VYSTORM</bold></gold>\n<gray>{server} <dark_gray>·</dark_gray> <white>{network_online}</white><gray> 온라인"
+  footer: "<gray>월드 <white>{world}</white> <dark_gray>·</dark_gray> <gray>TPS {tps} <dark_gray>·</dark_gray> <gray>Ping {ping}<gray> ms"
+  network-line: "<dark_gray>[{server}]</dark_gray> <gray>{count}명 온라인: <white>{players}"
+
+# ---------------------------------------------------------------- 채팅 HUD와 기록 화면 (1.24.0)
+hud:
+  pm: "PM"
+  tab: "채팅"
+  open-history: "기록 열기"
+history:
+  title: "채팅 기록"
+  subtitle: "읽는 중: {channel}"
+  channel: "채널"
+  from: "보낸 사람"
+  time: "시각"
+  message: "메시지"
+  write: "여기에 쓰기"
+  private: "개인"
+  open: "채팅 기록"
+  unavailable: "<red>채팅 기록을 열 수 없습니다."
+tabs:
+  all: "전체"
+  discord: "Discord"
+  hover-all: "클릭: 모든 채널 표시 · 현재 쓰는 채널은 {channel}"
+  hover-channel: "클릭: {tab} 읽기 및 쓰기"
+  hover-read-only: "클릭: {tab} 읽기 (쓸 수 없음)"
+  hover-unread: "<gold>읽지 않음 {count}개</gold>"
+  hover-private: "클릭: {player}님에게 개인 메시지 쓰기"
+  hover-close: "이 대화 닫기"
+  header: "<dark_gray>━━ </dark_gray><white>{tab}</white><dark_gray> ━━</dark_gray>"
+  empty: "<gray>아직 메시지가 없습니다.</gray>"
+  unknown: "<red>이 탭은 더 이상 사용할 수 없습니다.</red>"
+  private-offline: "<red>{player}님은 온라인이 아닙니다.</red>"
+  line-switch: "클릭: {tab}(으)로 전환"
+  line-copy: "클릭: 텍스트 복사 · 이름 클릭: 개인 메시지 쓰기"

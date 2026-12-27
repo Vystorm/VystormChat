@@ -1,0 +1,868 @@
+# Vystorm Chat - Ελληνικά. Μορφοποίηση MiniMessage, κράτορες θέσης μέσα σε {αγκύλες}.
+
+area-flag:
+  speech-bubbles: "Συννεφάκια ομιλίας"
+  speech-bubbles-desc: "Απαγόρευσε αυτή τη σημαία για να κρύψεις τα συννεφάκια ομιλίας πάνω από παίκτες που γράφουν σε αυτή την περιοχή."
+
+vmenu-chat: "Συνομιλία"
+vmenu-chat-desc: "Κανάλια, ιδιωτικά μηνύματα, λίστα αγνόησης και ρυθμίσεις συνομιλίας"
+
+# ---------------------------------------------------------------- γενικά
+no-permission: "<red>Δεν επιτρέπεται να το κάνεις αυτό."
+player-only: "<red>Μόνο οι παίκτες μπορούν να το κάνουν αυτό."
+player-not-found: "<red>Ο/Η {player} δεν είναι συνδεδεμένος/η."
+player-unknown: "<red>Ο/Η {player} δεν έχει παίξει ποτέ σε αυτόν τον διακομιστή."
+invalid-duration: "<red>Το '{input}' δεν είναι διάρκεια. Παραδείγματα: 30s, 10m, 2h, 7d, 1h30m."
+permanent: "μέχρι την άρση της σίγασης"
+all-channels: "όλα τα κανάλια"
+busy: "<red>Ο διακομιστής είναι απασχολημένος, στείλε ξανά το μήνυμά σου."
+chat-failed: "<red>Το μήνυμά σου δεν στάλθηκε λόγω σφάλματος. Κανείς δεν το είδε· δοκίμασε ξανά ή ενημέρωσε το προσωπικό."
+settings-unavailable: "<red>Οι ρυθμίσεις συνομιλίας δεν μπορούν να ανοίξουν τώρα."
+reloaded: "<green>Το Vystorm Chat φορτώθηκε ξανά: {channels} κανάλια, συνδέσεις: {hooks}."
+emojis-list: "<gold>Emoji <gray>– πληκτρολόγησε τον κωδικό στη συνομιλία ή σε ιδιωτικό μήνυμα: <white>{list}"
+emojis-off: "<gray>Οι κωδικοί emoji είναι απενεργοποιημένοι."
+feature-off: "<red>Αυτή η λειτουργία είναι απενεργοποιημένη σε αυτόν τον διακομιστή."
+
+usage-msg: "<gray>Χρήση: <yellow>/vchat msg PLAYER MESSAGE</yellow>"
+usage-reply: "<gray>Χρήση: <yellow>/r MESSAGE</yellow>"
+usage-unmute: "<gray>Χρήση: <yellow>/unmute PLAYER</yellow>"
+usage-mute: "<gray>Χρήση: <yellow>/mute PLAYER TIME [REASON]</yellow> <gray>με χρόνο όπως 30m, 2h, 7d ή <yellow>perm</yellow>"
+usage-slowmode: "<gray>Χρήση: <yellow>/slowmode SECONDS [CHANNEL]</yellow> <gray>ή</gray> <yellow>/slowmode off [CHANNEL]</yellow>"
+
+# ---------------------------------------------------------------- κανάλια
+channel-unknown: "<red>Δεν υπάρχει κανάλι '{channel}'. <gray>/channel list"
+channel-focused: "<green>Τώρα γράφεις στο <white>{channel}</white>."
+channel-no-write: "<red>Δεν μπορείς να γράψεις στο {channel}."
+channel-no-read: "<red>Δεν μπορείς να διαβάσεις το {channel}."
+channel-not-leavable: "<red>Το {channel} δεν μπορεί να κρυφτεί."
+channel-shown: "<green>Βλέπεις ξανά το {channel}."
+channel-hidden: "<gray>Το {channel} είναι πλέον κρυφό. Εμφάνισέ το ξανά από το μενού συνομιλίας ή με /channel join."
+channel-wrong-world: "<red>Το {channel} δεν είναι διαθέσιμο σε αυτόν τον κόσμο."
+channel-no-party: "<red>Δεν είσαι σε ομάδα."
+channel-no-city: "<red>Δεν είσαι μέλος κάποιας πόλης."
+channel-no-faction: "<red>Δεν ανήκεις σε κάποια φατρία."
+channel-no-region: "<red>Δεν βρίσκεσαι σε περιοχή με δική της συνομιλία."
+nobody-heard: "Κανένα άλλο μέλος του καναλιού δεν το έλαβε στο {channel}."
+channel-list-header: "<gold>Κανάλια <gray>(κλικ για να γράψεις εκεί)"
+channel-list-entry: "<gray>- <white>{channel}</white> {state} <dark_gray>πρόθεμα {prefix}"
+channel-list-focus: "<green>(γράφεις εδώ)"
+channel-list-listening: "<gray>(ακούς)"
+channel-list-hidden: "<dark_gray>(κρυφό)"
+channel-list-hover: "<gray>Κλικ για να γράψεις στο {channel}"
+
+# ---------------------------------------------------------------- αποστολή
+too-long: "<red>Το μήνυμά σου είναι πολύ μεγάλο (το πολύ {max} χαρακτήρες)."
+cooldown: "<red>Περίμενε {time} πριν γράψεις ξανά εδώ."
+slow-mode-wait: "<red>Η αργή λειτουργία είναι ενεργή: μπορείς να γράψεις ξανά σε {time}."
+spam-repeat: "Το έχεις ήδη στείλει εδώ. Δοκίμασε ξανά σε {time}."
+spam-flood: "<red>Πιο αργά, γράφεις πολύ γρήγορα."
+spam-caps: "<red>Μη φωνάζεις (πάρα πολλά κεφαλαία γράμματα)."
+filter-blocked: "<red>Το μήνυμά σου περιέχει μια λέξη που δεν επιτρέπεται εδώ."
+link-blocked: "<red>Δεν επιτρέπεται να αναρτάς συνδέσμους εδώ."
+cost-too-poor: "<red>Ένα μήνυμα στο {channel} κοστίζει {price}, το οποίο δεν έχεις."
+muted: "<red>Έχεις σίγαση για {time}. Αιτία: <gray>{reason}"
+muted-permanent: "<red>Έχεις σίγαση. Αιτία: <gray>{reason}"
+mentioned-by: "<yellow>Ο/Η {player} σε ανέφερε στο {channel}"
+spy-prefix: "<dark_gray>[Κατάσκοπος] "
+timestamp-hover: "<gray>Στάλθηκε στις <white>{time}"
+link-hover: "<gray>Κλικ για άνοιγμα\n<dark_gray>{url}"
+
+hover-card:
+  name: "<gold>{name}"
+  rank: "<gray>Βαθμός: <white>{rank}"
+  world: "<gray>Κόσμος: <white>{world}"
+  playtime: "<gray>Χρόνος παιχνιδιού: <white>{time}"
+  party: "<gray>Ομάδα: <light_purple>{party}"
+  city: "<gray>Πόλη: <yellow>{city}"
+  faction: "<gray>Φατρία: <aqua>{faction}"
+  click: "<yellow>Κλικ για να στείλεις μήνυμα στον/στην {player}"
+
+showcase-empty-hand: "<gray>[άδειο χέρι]"
+showcase-inventory: "<aqua>[Απόθεμα του/της {player}]"
+showcase-inventory-hover: "Δες το απόθεμα του/της {player} μέχρι τις {time}."
+showcase-inventory-title: "Απόθεμα του/της {player}"
+showcase-expired: "Το απόθεμα έληξε. Ζήτα από τον παίκτη να το μοιραστεί ξανά."
+
+# ---------------------------------------------------------------- ιδιωτικά μηνύματα
+msg-self: "<red>Δεν μπορείς να στείλεις μήνυμα στον εαυτό σου."
+msg-you-ignore: "<red>Αγνοείς τον/την {player}. Σταμάτα πρώτα την αγνόηση με /unignore {player}."
+msg-not-accepted: "<red>Ο/Η {player} δεν δέχεται τα ιδιωτικά σου μηνύματα."
+msg-name-hover: "<gray>Κλικ για απάντηση στον/στην {player}"
+reply-nobody: "<red>Κανείς δεν σου έχει γράψει ακόμη."
+reply-offline: "<red>Ο παίκτης με τον οποίο μίλησες τελευταία δεν είναι πια συνδεδεμένος."
+spy-on: "<green>Ο κοινωνικός κατάσκοπος είναι ενεργός: βλέπεις ιδιωτικά μηνύματα και κανάλια κατασκοπείας."
+spy-off: "<gray>Ο κοινωνικός κατάσκοπος είναι ανενεργός."
+
+# ---------------------------------------------------------------- αγνόηση
+ignore-self: "<red>Δεν μπορείς να αγνοήσεις τον εαυτό σου."
+ignore-exempt: "<red>Ο/Η {player} δεν μπορεί να αγνοηθεί."
+ignore-on: "<gray>Τώρα αγνοείς τον/την {player}: ούτε συνομιλία ούτε ιδιωτικά μηνύματα από αυτόν/ή."
+ignore-off: "<green>Δεν αγνοείς πια τον/την {player}."
+ignore-list-empty: "<gray>Δεν αγνοείς κανέναν."
+ignore-list: "<gray>Αγνοείς: <white>{players}"
+
+# ---------------------------------------------------------------- εποπτεία
+chat-cleared: "<gray>Η συνομιλία καθαρίστηκε από τον/την {player}."
+slow-mode-on: "<gold>Αργή λειτουργία: ένα μήνυμα κάθε {time} ({channel})."
+slow-mode-off: "<green>Η αργή λειτουργία είναι ανενεργή ({channel})."
+slow-mode-status: "<gray>Αργή λειτουργία για όλα τα κανάλια: <white>{time}"
+slow-mode-status-off: "<gray>Η αργή λειτουργία για όλα τα κανάλια είναι ανενεργή."
+mute-done: "<green>Ο/Η {player} έχει σίγαση ({time}). Αιτία: <gray>{reason}"
+mute-exempt: "<red>Ο/Η {player} δεν μπορεί να σιγαστεί."
+staff-muted: "<gray>Ο/Η {by} σίγασε τον/την {player} ({time}): {reason}"
+not-muted: "<red>Ο/Η {player} δεν έχει σίγαση."
+unmute-done: "<green>Ο/Η {player} μπορεί να γράψει ξανά."
+unmuted: "<green>Μπορείς να γράψεις ξανά στη συνομιλία."
+staff-filter-blocked: "<gray>[Φίλτρο] Αποκλείστηκε μήνυμα του/της {player}: <white>{message}"
+mute-list-header: "<gold>Παίκτες με σίγαση ({count}):"
+mute-list-entry: "<gray>- <white>{player}</white> {time}, από {by}: {reason}"
+
+# ---------------------------------------------------------------- μενού
+menu:
+  title: "Συνομιλία"
+  channel: "<white>{channel}"
+  state-focus: "<green>Γράφεις εδώ"
+  state-listening: "<gray>Διαβάζεις αυτό το κανάλι"
+  state-hidden: "<dark_gray>Κρυφό"
+  state-not-joined: "<dark_gray>Χωρίς συμμετοχή"
+  state-write-only: "<gray>Μπορείς μόνο να γράφεις εδώ"
+  scope-global: "<gray>Όλοι στον διακομιστή"
+  scope-world: "<gray>Όλοι στον κόσμο σου"
+  scope-local: "<gray>Παίκτες σε απόσταση {radius} μπλοκ"
+  scope-region: "<gray>Παίκτες στην ίδια περιοχή"
+  scope-party: "<gray>Η ομάδα σου"
+  scope-city: "<gray>Η πόλη σου"
+  scope-faction: "<gray>Η φατρία σου"
+  channel-prefix: "<gray>Γρήγορα: ξεκίνα το μήνυμα με <yellow>{prefix}</yellow>"
+  channel-command: "<gray>Εντολή: <yellow>{command}</yellow>"
+  channel-cost: "<gray>Κοστίζει <gold>{price}</gold> ανά μήνυμα"
+  channel-slow: "<gold>Αργή λειτουργία: {time}"
+  click-focus: "<yellow>Αριστερό κλικ: γράψε εδώ"
+  cannot-write: "<red>Δεν μπορείς να γράψεις εδώ"
+  click-hide: "<yellow>Δεξί κλικ: απόκρυψη"
+  click-show: "<yellow>Δεξί κλικ: εμφάνιση ξανά"
+  message: "<green>Ιδιωτικό μήνυμα"
+  message-lore: "<gray>Γράψε σε παίκτη που είναι συνδεδεμένος"
+  reply: "<green>Απάντηση στον/στην {player}"
+  reply-lore: "<gray>Η τελευταία σου συζήτηση"
+  ignored: "<gold>Παίκτες που αγνοείς"
+  ignored-lore: "<gray>Αγνοείς {count} παίκτες\n<yellow>Κλικ για διαχείριση"
+  settings: "<gold>Ρυθμίσεις συνομιλίας"
+  settings-lore: "<gray>Ήχοι, χρονοσφραγίδες, ιδιωτικά μηνύματα\n<gray>και ποια κανάλια βλέπεις"
+  spy-on: "<green>Κοινωνικός κατάσκοπος: ενεργός"
+  spy-off: "<gray>Κοινωνικός κατάσκοπος: ανενεργός"
+  spy-lore: "<gray>Δες ιδιωτικά μηνύματα και κανάλια κατασκοπείας\n<yellow>Κλικ για εναλλαγή"
+  moderation: "<red>Εποπτεία"
+  moderation-lore: "<gray>Καθαρισμός συνομιλίας, αργή λειτουργία, σιγάσεις"
+  back: "<gray>Πίσω"
+  ignored-title: "Παίκτες που αγνοείς"
+  ignored-entry: "<white>{player}"
+  ignored-entry-lore: "<yellow>Κλικ για να σταματήσεις την αγνόηση"
+  ignore-add: "<gold>Αγνόηση παίκτη"
+  ignore-add-lore: "<gray>Πληκτρολόγησε ένα όνομα"
+  moderation-title: "Εποπτεία συνομιλίας"
+  clear: "<red>Καθαρισμός συνομιλίας"
+  clear-lore: "<gray>Αδειάζει τη συνομιλία κάθε παίκτη\n<gray>(το προσωπικό κρατά τη δική του)"
+  slow-on: "<gold>Αργή λειτουργία: {time}"
+  slow-off: "<gray>Αργή λειτουργία: ανενεργή"
+  slow-lore: "<gray>Ένα μήνυμα ανά παίκτη σε αυτό το διάστημα\n<yellow>Αριστερό κλικ: μεγαλύτερο, δεξί κλικ: μικρότερο"
+  mutes: "<gold>Παίκτες με σίγαση ({count})"
+  mutes-lore: "<gray>Κλικ για προβολή και άρση σίγασης"
+  mute-player: "<red>Σίγαση παίκτη"
+  mute-player-lore: "<gray>Όνομα, χρόνος και αιτία"
+  mutes-title: "Παίκτες με σίγαση"
+  mute-entry: "<white>{player}"
+  mute-entry-lore: "<gray>Χρόνος που απομένει: <white>{time}\n<gray>Αιτία: <white>{reason}\n<gray>Από: <white>{by}\n<yellow>Κλικ για άρση σίγασης"
+  keywords: "<gold>Λέξεις-κλειδιά"
+  keywords-lore: "<gray>Αποθηκευμένες φράσεις: {count}/{limit}\n<yellow>Κλικ για διαχείριση"
+  keywords-title: "Ειδοποιήσεις λέξεων-κλειδιών"
+  keyword-entry: "<white>{keyword}"
+  keyword-entry-lore: "<yellow>Κλικ για αφαίρεση"
+  keyword-add: "<gold>Προσθήκη"
+  keyword-add-lore: "<gray>Πληκτρολόγησε μια λέξη ή φράση"
+  keyword-alerts-on: "<green>Ειδοπ. ενεργές"
+  keyword-alerts-off: "<gray>Ειδοπ. παύση"
+  keyword-alerts-lore: "<gray>Οι φράσεις μένουν αποθηκευμένες\n<yellow>Κλικ για εναλλαγή"
+  keyword-test: "<aqua>Δοκιμή"
+  keyword-test-lore: "<gray>Μόνο εσύ βλέπεις το αποτέλεσμα"
+
+announce:
+  prefix: "<gold>📢 </gold>"
+  disabled: "<gray>Οι ανακοινώσεις είναι απενεργοποιημένες σε αυτόν τον διακομιστή."
+  title: "📢 Ανακοινώσεις"
+  title-new: "Νέα ανακοίνωση"
+  title-edit: "Ανακοίνωση #{id}"
+  intro: "Χρονισμένες εκπομπές. Κάνε κλικ σε μία για να την επεξεργαστείς, να την παύσεις, να τη στείλεις ή να τη διαγράψεις."
+  empty: "Δεν υπάρχουν ακόμη ανακοινώσεις. Δημιούργησε την πρώτη."
+  row: "#{id} · κάθε {minutes} λεπτά · {text}"
+  row-off: "#{id} · σε παύση · {text}"
+  new: "＋ Νέα ανακοίνωση"
+  help: "Κείμενο: MiniMessage ή κωδικοί &. Διάστημα 1–10080 λεπτά. Κόσμος: κενό = όλοι."
+  input-text: "Κείμενο"
+  input-minutes: "Κάθε … λεπτά"
+  input-world: "Κόσμος (κενό = όλοι)"
+  save: "Αποθήκευση"
+  pause: "Παύση"
+  resume: "Συνέχιση"
+  send-now: "Αποστολή τώρα"
+  delete: "Διαγραφή"
+  saved: "<green>Η ανακοίνωση #{id} αποθηκεύτηκε."
+  deleted: "<green>Η ανακοίνωση #{id} διαγράφηκε."
+  error-text: "<red>Γράψε ένα κείμενο (έως 256 χαρακτήρες)."
+  error-minutes: "<red>Το διάστημα πρέπει να είναι από 1 έως 10080 λεπτά."
+  error-world: "<red>Δεν υπάρχει κόσμος με όνομα {world}."
+  error-storage: "<red>Οι ανακοινώσεις δεν μπόρεσαν να αποθηκευτούν."
+dialog:
+  keyword-add-title: "Προσθήκη λέξης-κλειδί"
+  keyword-add-question: "Λέξη ή φράση, 2 έως 48 χαρακτήρες. Τα κεφαλαία/πεζά δεν παίζουν ρόλο."
+  keyword-test-title: "Δοκιμή λέξεων-κλειδιών"
+  keyword-test-question: "Γράψε ένα δείγμα μηνύματος. Δεν στέλνεται στη συνομιλία."
+  cancel: "Ακύρωση"
+  send: "Αποστολή"
+  message-title: "Ιδιωτικό μήνυμα"
+  message-player: "Παίκτης"
+  message-text: "Μήνυμα"
+  ignore-title: "Αγνόηση παίκτη"
+  ignore-question: "Ποιον θέλεις να αγνοήσεις;"
+  clear-title: "Καθαρισμός συνομιλίας"
+  clear-question: "Να καθαριστεί η συνομιλία για όλους τους παίκτες;"
+  unmute-title: "Άρση σίγασης"
+  unmute-question: "Να μπορεί ο παίκτης να γράψει ξανά;"
+  mute-title: "Σίγαση παίκτη"
+  mute-help: "Γράψε μια διάρκεια όπως 30m ή γράψε perm για μόνιμη σίγαση."
+  mute-player: "Παίκτης"
+  mute-time: "Χρόνος"
+  mute-reason: "Αιτία"
+  mute: "Σίγαση"
+
+player-menu:
+  message: "<green>Μήνυμα στον/στην {player}"
+  message-lore: "<gray>Στείλε ένα ιδιωτικό μήνυμα"
+  ignore: "<gray>Αγνόηση του/της {player}"
+  ignore-lore: "<gray>Κρύψε τη συνομιλία και τα ιδιωτικά μηνύματά του/της"
+  unignore: "<green>Τέλος αγνόησης του/της {player}"
+  unignore-lore: "<gray>Αυτή τη στιγμή αγνοείς αυτόν τον παίκτη"
+  mute: "<red>Σίγαση του/της {player}"
+  mute-lore: "<gray>Διάλεξε χρόνο και αιτία"
+  unmute: "<green>Άρση σίγασης του/της {player}"
+  unmute-lore: "<gray>Αυτός ο παίκτης έχει σίγαση αυτή τη στιγμή"
+
+# ---------------------------------------------------------------- /vsettings
+settings:
+  chat-hud: "HUD συνομιλίας στη γωνία"
+  chat-hud-desc: "Εμφάνιση των πιο πρόσφατων γραμμών και των καναλιών με μη αναγνωσμένα μηνύματα στη γωνία της οθόνης σου"
+  mention-bar-desc: "Εμφάνιση αναφορών στη γραμμή ενεργειών"
+  mention-bar: "Εμφάνιση αναφορών στη γραμμή ενεργειών"
+  keyword-sound-desc: "Αναπαραγωγή ήχου για ειδοποιήσεις λέξεων-κλειδιών"
+  keyword-sound: "Αναπαραγωγή ήχου για ειδοποιήσεις λέξεων-κλειδιών"
+  bubbles: "Συννεφάκια ομιλίας"
+  bubbles-desc: "Εμφάνιση μηνυμάτων πάνω από τα κεφάλια κοντινών παικτών"
+  title: "Συνομιλία"
+  desc: "Ήχοι, χρονοσφραγίδες, ιδιωτικά μηνύματα και κανάλια"
+  mention-sound: "Ήχος όταν σε αναφέρουν"
+  mention-sound-desc: "Αναπαραγωγή ήχου όταν κάποιος γράφει το όνομά σου"
+  message-sound: "Ήχος για ιδιωτικά μηνύματα"
+  message-sound-desc: "Αναπαραγωγή ήχου όταν λαμβάνεις ιδιωτικό μήνυμα"
+  timestamps: "Χρονοσφραγίδες"
+  timestamps-desc: "Εμφάνιση της ώρας ενός μηνύματος όταν το δείχνεις"
+  allow-messages: "Να επιτρέπονται τα ιδιωτικά μηνύματα"
+  allow-messages-desc: "Ανενεργό: μόνο το προσωπικό μπορεί να σου στείλει μήνυμα"
+  spy: "Κοινωνικός κατάσκοπος"
+  spy-desc: "Δες ιδιωτικά μηνύματα και κανάλια κατασκοπείας (προσωπικό)"
+  show-channel-desc: "Ανενεργό: τα μηνύματα αυτού του καναλιού κρύβονται από εσένα"
+  show:
+    global: "Εμφάνιση καθολικής συνομιλίας"
+    local: "Εμφάνιση τοπικής συνομιλίας"
+    world: "Εμφάνιση συνομιλίας κόσμου"
+    trade: "Εμφάνιση συνομιλίας εμπορίου"
+    staff: "Εμφάνιση συνομιλίας προσωπικού"
+    party: "Εμφάνιση συνομιλίας ομάδας"
+    city: "Εμφάνιση συνομιλίας πόλης"
+    faction: "Εμφάνιση συνομιλίας φατρίας"
+
+# Εντολές μέσω Vystorm Core: περιγραφή, βοήθεια και συμπλήρωση με Tab ανά παίκτη. Τα "aliases" ακριβώς κάτω από μια εντολή είναι
+# πρόσθετες βασικές εντολές (σε όλον τον διακομιστή· ο διαχειριστής επιλέγει τις γλώσσες στο config του Core commands.localized-aliases)·
+# τα "name"/"aliases" μιας υποεντολής λειτουργούν σε κάθε γλώσσα, τα Αγγλικά λειτουργούν πάντα. Επισκόπηση όλων των εντολών: /vhelp
+commands:
+  discord:
+    description: "Σύνδεσμος πρόσκλησης στον διακομιστή Discord"
+    aliases: []
+  vchat:
+    description: "Μενού συνομιλίας, σιγάσεις, εποπτεία και επαναφόρτωση"
+    aliases: []
+    sub:
+      discord:
+        name: discord
+        aliases: []
+        description: "Γέφυρα Discord: κατάσταση και δοκιμαστική γραμμή"
+        sub:
+          status:
+            name: "status"
+            aliases: []
+            description: "Σύνδεση, ουρά και τελευταίο σφάλμα"
+          test:
+            name: "test"
+            aliases: []
+            description: "Στείλε μια δοκιμαστική γραμμή στην πλευρά Discord ενός καναλιού"
+            args:
+              channel: "CHANNEL"
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Άνοιγμα κοινόχρηστου αποθέματος"
+        args:
+          id: "ID"
+      incident:
+        name: incident
+        aliases: []
+        description: "Έλεγχος αποκλεισμένου μηνύματος"
+        args:
+          id: "ID"
+      report:
+        name: report
+        aliases: []
+        description: "Αναφορά παίκτη"
+        args:
+          player: PLAYER
+          reason: REASON
+      reports:
+        name: reports
+        aliases: []
+        description: "Αναφορές παικτών"
+      ui:
+        name: ui
+        aliases: []
+        description: "Άνοιγμα οθόνης ιστορικού συνομιλίας"
+      menu:
+        name: menu
+        aliases: []
+        description: "Άνοιγμα μενού συνομιλίας"
+      mutes:
+        name: mutes
+        aliases: []
+        description: "Παίκτες με σίγαση (μενού, ή λίστα στην κονσόλα)"
+      announcements:
+        name: announcements
+        aliases: []
+        description: "Προγραμματισμός χρονισμένων ανακοινώσεων"
+      moderation:
+        name: moderation
+        aliases: []
+        description: "Μενού εποπτείας: αναφορές, αργή λειτουργία, αρχείο συνομιλίας"
+      emojis:
+        name: emojis
+        aliases: [emoji]
+        description: "Κωδικοί emoji που μπορείς να γράψεις, όπως :heart:"
+      keywords:
+        name: keywords
+        aliases: []
+        description: "Προσωπικές ειδοποιήσεις λέξεων-κλειδιών"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Αποθήκευση λέξης ή φράσης ακριβώς όπως είναι"
+            args:
+              phrase: PHRASE
+          remove:
+            name: remove
+            aliases: []
+            description: "Αφαίρεση αποθηκευμένης φράσης"
+            args:
+              phrase: PHRASE
+          test:
+            name: test
+            aliases: []
+            description: "Ιδιωτική προεπισκόπηση αντιστοίχισης λέξης-κλειδιού"
+            args:
+              message: TEXT
+          pause:
+            name: pause
+            aliases: []
+            description: "Παύση ειδοποιήσεων λέξεων-κλειδιών"
+          resume:
+            name: resume
+            aliases: []
+            description: "Συνέχιση ειδοποιήσεων λέξεων-κλειδιών"
+      msg:
+        name: msg
+        description: "Αποστολή ιδιωτικού μηνύματος"
+        args:
+          player: PLAYER
+          message: MESSAGE
+      replylock:
+        name: replylock
+        aliases: []
+        description: "Κλείδωμα ή ξεκλείδωμα του τρέχοντος συνομιλητή /r μέχρι την αποσύνδεση"
+      reload:
+        name: reload
+        aliases: []
+        description: "Επαναφόρτωση αρχείων ρυθμίσεων και γλώσσας"
+  channel:
+    description: "Άλλαξε το κανάλι στο οποίο γράφεις ή γράψε ένα μήνυμα εκεί"
+    aliases: []
+    args:
+      channel: CHANNEL
+      message: MESSAGE
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Όλα τα κανάλια· κλικ σε ένα για να γράψεις εκεί"
+      join:
+        name: join
+        aliases: []
+        description: "Εμφάνιση καναλιού ξανά"
+        args:
+          channel: CHANNEL
+      leave:
+        name: leave
+        aliases: []
+        description: "Απόκρυψη καναλιού"
+        args:
+          channel: CHANNEL
+  msg:
+    description: "Αποστολή ιδιωτικού μηνύματος"
+    aliases: []
+    args:
+      player: PLAYER
+      message: MESSAGE
+  reply:
+    description: "Απάντηση στο τελευταίο ιδιωτικό μήνυμα"
+    aliases: []
+    args:
+      message: MESSAGE
+  ignore:
+    description: "Αγνόηση παίκτη"
+    aliases: []
+    args:
+      player: PLAYER
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Παίκτες που αγνοείς"
+  unignore:
+    description: "Τέλος αγνόησης παίκτη"
+    args:
+      player: PLAYER
+  socialspy:
+    description: "Δες ιδιωτικά μηνύματα και κανάλια κατασκοπείας άλλων παικτών"
+    aliases: []
+  mute:
+    description: "Σίγαση παίκτη για κάποιο χρόνο (30m, 2h, 7d) ή μέχρι την άρση· χωρίς όνομα ανοίγει η λίστα σιγάσεων"
+    aliases: []
+    args:
+      player: PLAYER
+      time-reason: "[TIME] [REASON]"
+  unmute:
+    description: "Άρση σίγασης παίκτη"
+    aliases: []
+    args:
+      player: PLAYER
+  clearchat:
+    description: "Καθαρισμός της συνομιλίας για όλους (το προσωπικό δεν επηρεάζεται)"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        description: "Επιβεβαίωση καθαρισμού συνομιλίας"
+  slowmode:
+    description: "Αργή λειτουργία για όλα τα κανάλια ή για ένα κανάλι"
+    aliases: []
+    args:
+      seconds: "SECONDS|off"
+      channel: CHANNEL
+
+reply-lock-on: "<green>Ο συνομιλητής απάντησης κλειδώθηκε στον/στην {player} μέχρι να αποσυνδεθείς. Χρησιμοποίησε /vchat replylock για ξεκλείδωμα."
+reply-lock-off: "<green>Ο συνομιλητής απάντησης ξεκλειδώθηκε· το /r ακολουθεί ξανά την τελευταία ιδιωτική σου συζήτηση."
+
+keyword-hit: "<yellow>{player} στο {channel}: λέξη-κλειδί {keyword}"
+keywords-list: "<gold>Λέξεις-κλειδιά ({count}/{limit}): <white>{list}"
+keywords-disabled: "<gray>Οι ειδοποιήσεις λέξεων-κλειδιών έχουν απενεργοποιηθεί από τον διακομιστή."
+keywords-active: "<green>Οι ειδοποιήσεις λέξεων-κλειδιών είναι ενεργές. Διαχείριση με /vchat keywords add|remove PHRASE ή pause|resume."
+keywords-paused: "<gray>Οι ειδοποιήσεις λέξεων-κλειδιών σε παύση. Οι φράσεις μένουν αποθηκευμένες· το /vchat keywords resume τις ενεργοποιεί ξανά."
+keyword-added: "<green>Η λέξη-κλειδί αποθηκεύτηκε. Οι κατά γράμμα αντιστοιχίσεις αγνοούν κεφαλαία/πεζά."
+keyword-invalid: "<red>Χρησιμοποίησε μοναδική φράση 2-48 χαρακτήρων χωρίς χαρακτήρες ελέγχου. Όριο: {limit} φράσεις."
+keyword-removed: "<green>Η λέξη-κλειδί αφαιρέθηκε."
+keyword-missing: "<red>Αυτή η φράση δεν είναι στη λίστα λέξεων-κλειδιών σου."
+
+keyword-test-hit: "<green>Προεπισκόπηση: ταιριάζει με {keyword}. Αυτό το κείμενο δεν στάλθηκε στη συνομιλία."
+keyword-test-miss: "<gray>Προεπισκόπηση: καμία αντιστοίχιση με τις ενεργές αποθηκευμένες φράσεις σου."
+
+# Έκδοση δωρεάν λειτουργιών: αναφορές
+reports:
+  result-full: "Ο χώρος αποθήκευσης αναφορών είναι γεμάτος. Επικοινώνησε με έναν επόπτη."
+  result-personal_limit: "Έχεις δέκα ανοιχτές αναφορές."
+  result-cooldown: "Υπέβαλε ξανά σε {time}."
+  event-outcome: "Αποτέλεσμα εποπτείας"
+  event-evidence: "Στοιχεία αναφέροντος"
+  previous: "Προηγούμενη σελίδα"
+  next: "Επόμενη σελίδα"
+  mute-reason: "Αναφορά {id}: {reason}"
+  title: "Αναφορές παικτών"
+  submit: "Αναφορά παίκτη"
+  player-prompt: "Όνομα παίκτη"
+  reason-prompt: "Περιέγραψε τι συνέβη (έως 500 χαρακτήρες). Το προσωπικό θα εξετάσει την αναφορά σου."
+  by: "Αναφορά από {player}"
+  open: "Ανοιχτή αναφορά · ανεπιβεβαίωτη καταγγελία"
+  closed: "Επιλύθηκε"
+  expired: "Έληξε μετά από 30 ημέρες"
+  case: "Αναφορά: {player}"
+  current-mute: "Τρέχων περιορισμός συνομιλίας"
+  none: "Κανένας"
+  back: "Πίσω"
+  note: "Προσθήκη σημείωσης προσωπικού"
+  note-prompt: "Σημείωση προσωπικού ή αιτία απόφασης (έως 500 χαρακτήρες)"
+  resolve: "Επίλυση αναφοράς"
+  reopen: "Επανάνοιγμα αναφοράς"
+  mute: "Εφαρμογή χρονικής σίγασης"
+  unmute: "Άρση σίγασης"
+  duration-prompt: "Διάρκεια σίγασης: π.χ. 10m, 30m, 1h· το πολύ 7d"
+  action-confirm: "Να εφαρμοστεί αυτή η ενέργεια εποπτείας στον παίκτη που αναφέρθηκε; Επιβεβαίωσε πρώτα την καταγγελία. Το ιστορικό καταγράφει το αίτημα· ο τρέχων περιορισμός δείχνει το αποτέλεσμα."
+  event-note: "Σημείωση προσωπικού"
+  event-resolve: "Η αναφορά επιλύθηκε"
+  event-reopen: "Η αναφορά άνοιξε ξανά"
+  event-mute-request: "Ζητήθηκε χρονική σίγαση"
+  event-unmute-request: "Ζητήθηκε άρση σίγασης"
+  result-saved: "<green>Η αναφορά ή η ενημέρωση υπόθεσης αποθηκεύτηκε."
+  result-invalid: "<red>Μη έγκυρος παίκτης, κείμενο ή διάρκεια. Μια αναφορά λήγει μετά από 30 ημέρες."
+  result-limited: "<red>Περίμενε ένα λεπτό ανάμεσα στις αναφορές· μην διπλασιάζεις μια ανοιχτή αναφορά. Όρια αποθήκευσης: 10 ανοιχτές αναφορές ανά παίκτη, 100 εγγραφές ανά υπόθεση, 1000 υποθέσεις."
+  result-missing: "<red>Η αναφορά δεν βρέθηκε."
+  result-unavailable: "<red>Ο χώρος αποθήκευσης δεν είναι διαθέσιμος. Η αλλαγή που ζητήθηκε δεν αποθηκεύτηκε."
+panel:
+  empty: "Καμία εγγραφή."
+  stale: "Αυτή η εγγραφή άλλαξε. Άνοιξε ξανά το μενού."
+  page: "Σελίδα {page} από {pages}"
+  channels: "Κανάλια"
+  select: "Διάλεξε μια εγγραφή για να δεις τις λεπτομέρειες."
+  audience: "Κοινό"
+  shortcut: "Συντόμευση"
+  command: "Εντολή"
+  cost: "Τιμή"
+  slow: "Αργή λειτ."
+  focus: "Γράψε εδώ"
+  listen: "Εμφάνιση αυτού του καναλιού"
+  console: "Κονσόλα"
+  moderation: "Διαχειρίσου τη συνομιλία και εξέτασε τις αναφορές παικτών."
+  slow-seconds: "Αργή λειτουργία (δευτερόλεπτα· 0 = ανενεργή)"
+  by: "Από"
+  case-id: "ID υπόθεσης"
+  reporter: "Αναφορά από"
+  created: "Δημιουργία"
+  state: "Κατάσταση"
+  open-case: "Άνοιγμα υπόθεσης"
+  history: "Ιστορικό υπόθεσης"
+  note: "Σημείωση"
+  inventory-slot: "Θέση αποθέματος {slot}"
+  equipment-slot: "Θέση εξοπλισμού {slot}"
+  item: "Αντικείμενο"
+  amount: "Ποσότητα"
+  read-only: "Στιγμιότυπο μόνο για ανάγνωση. Τα αντικείμενα δεν μετακινούνται."
+  inventory: "Απόθεμα"
+  inventory-view: "Προβολή αρχικού αποθέματος"
+  keywords: "Λέξεις-κλειδιά"
+  keywords-desc: "Λάβε μια υπόδειξη όταν η συνομιλία αναφέρει μία από τις φράσεις σου."
+  keyword-count: "Φράσεις"
+  keyword-add: "Προσθήκη"
+  keyword-phrase: "Λέξη ή φράση"
+  keyword-remove: "Αφαίρεση"
+  keyword-alerts: "Ειδοπ. ενεργές"
+  keyword-test: "Δοκιμή"
+  keyword-sample: "Δείγμα"
+  personal: "Προσωπικά"
+  emojis: "Emoji"
+  muted: "Με σίγαση"
+switches:
+  free-fallback: "Να επιτρέπεται η δωρεάν αποστολή όταν η οικονομία δεν είναι διαθέσιμη"
+  pm-log: "Καταγραφή ιδιωτικών μηνυμάτων"
+  discord: "Τα κανάλια συνομιλίας με webhook στο discord.channels δημοσιεύουν τα μηνύματά τους στο Discord με το όνομα και το κεφάλι του παίκτη. Κάθε άλλος διακόπτης Discord το χρειάζεται."
+  discord-user-mentions: "Οι παίκτες μπορούν να κάνουν ping σε χρήστες Discord με αναφορά του ID χρήστη. Τα @everyone, @here και οι ρόλοι δεν κάνουν ποτέ ping."
+  discord-join: "Δημοσιεύει μια γραμμή στο Discord όταν μπαίνει ένας παίκτης."
+  discord-leave: "Δημοσιεύει μια γραμμή στο Discord όταν φεύγει ένας παίκτης."
+  discord-first-join: "Οι νέοι παίκτες παίρνουν γραμμή καλωσορίσματος αντί για την κανονική γραμμή εισόδου."
+  discord-death: "Δημοσιεύει μηνύματα θανάτου στο Discord."
+  discord-advancement: "Δημοσιεύει τις προόδους που ανακοινώνει ο διακομιστής στη συνομιλία."
+  discord-server-start: "Δημοσιεύει μια γραμμή όταν ξεκινήσει ο διακομιστής."
+  discord-server-stop: "Δημοσιεύει μια γραμμή όταν σταματήσει ο διακομιστής."
+  discord-bot: "Το bot συνδέεται στο Discord και εμφανίζει στο Minecraft μηνύματα από τα αντιστοιχισμένα κανάλια Discord. Χρειάζεται token bot και το Message Content Intent."
+  discord-player-count: "Η κατάσταση του bot δείχνει πόσοι παίκτες είναι συνδεδεμένοι."
+  discord-invite: "Το /discord δείχνει στους παίκτες τον σύνδεσμο πρόσκλησης από το discord.invite.link."
+  discord-reports: "Οι νέες αναφορές παικτών δημοσιεύονται και στο discord.reports.webhook. Χρειάζεται και το reports.enabled."
+  chat: "Ολόκληρο το πρόσθετο: κανάλια, μορφές, φίλτρα και εντολές"
+  quick-prefixes: "Τα γρήγορα προθέματα στέλνουν ένα μήνυμα σε κανάλι"
+  paid-channels: "Κανάλια με τιμή ανά μήνυμα"
+  channel-choice: "Οι παίκτες κρύβουν κανάλια και μπαίνουν σε προαιρετικά"
+  nobody-heard: "Ενημέρωση του γράφοντος όταν κανείς δεν άκουσε ένα μήνυμα"
+  family-links: "Συνομιλίες ομάδας, πόλης, φατρίας και περιοχής και /vtrade"
+  client-tabs: "Καρτέλες συνομιλίας για το mod πελάτη Vystorm"
+  name-formats: "Μορφές ονομάτων με πρόθεμα και επίθημα Vault"
+  placeholderapi: "Κράτορες θέσης PlaceholderAPI σε μορφές καναλιών"
+  hover-cards: "Κάρτα στο πέρασμα του δείκτη πάνω από ονόματα παικτών"
+  timestamps: "Χρονοσφραγίδες στο πέρασμα του δείκτη"
+  showcase: "Σημάνσεις αντικειμένου, αποθέματος και θέσης"
+  emojis: "Οι κωδικοί emoji γίνονται σύμβολα"
+  links: "Φίλτρο συνδέσμων και συνδέσμοι με κλικ"
+  mentions: "Αναφορές με επισήμανση και ήχο"
+  plain-names: "Τα απλά ονόματα μετρούν ως αναφορές"
+  mention-action-bar: "Σημείωση στη γραμμή ενεργειών για παίκτες που αναφέρονται"
+  player-formatting: "Οι παίκτες μορφοποιούν τα μηνύματά τους ανάλογα με το δικαίωμα"
+  keywords: "Προσωπικές ειδοποιήσεις λέξεων-κλειδιών"
+  private-messages: "Ιδιωτικά μηνύματα με /vchat msg και /r"
+  ignore: "Λίστες αγνόησης"
+  social-spy: "Κοινωνικός κατάσκοπος για το προσωπικό"
+  spam: "Αντι-spam"
+  filter: "Φίλτρο λέξεων"
+  notify-staff: "Ενημέρωση προσωπικού για αποκλεισμένα μηνύματα"
+  mutes: "Σιγάσεις"
+  clear-chat: "Καθαρισμός συνομιλίας με /clearchat"
+  slow-mode: "Αργή λειτουργία με /slowmode"
+  reports: "Αναφορές παικτών και υποθέσεις προσωπικού"
+  log: "Ημερήσια αρχεία καταγραφής συνομιλίας"
+  console-log: "Εκτύπωση της συνομιλίας στην κονσόλα"
+  announcements: "Χρονισμένες ανακοινώσεις"
+  bubbles: "Συννεφάκια ομιλίας πάνω από αυτόν που γράφει"
+  chat-menu: "Μενού συνομιλίας, μενού εποπτείας και σελίδα ρυθμίσεων"
+  relay: "Τα καταγεγραμμένα κανάλια μένουν στη συνομιλία του διακομιστή για άλλα πρόσθετα"
+  rankings: "Κατάταξη chat:messages για πίνακες και κράτορες θέσης: μετρά μηνύματα δημόσιων καναλιών (χρειάζεται Vystorm Core 0.67.0)"
+  tutorial: "Εκπαιδευτικό στο κύριο μενού"
+  compatibility-check: "Προειδοποίηση κονσόλας όταν και άλλο πρόσθετο μορφοποιεί ή ξαναστέλνει τη συνομιλία (γραμμές δύο φορές ή σε λάθος μορφή)"
+  chat-hud: "HUD συνομιλίας: πιο πρόσφατες γραμμές και καρτέλες καναλιών με πλήθος μη αναγνωσμένων στη γωνία HUD του Core (χρειάζεται το resource pack του Vystorm Core)"
+  chat-history: "Οθόνη ιστορικού συνομιλίας με όλα τα κανάλια και τα ιδιωτικά μηνύματα (/vchat ui)"
+  chat-tabs: "Καρτέλες καναλιών με κλικ στη συνομιλία (Όλα, κανάλια, Discord, ιδιωτικές συζητήσεις) επιλέγουν πού γράφεις· οι μη αναγνωσμένες αναβοσβήνουν"
+  chat-look: "Εμφάνιση Vystorm για τη συνομιλία: πλαίσιο συνομιλίας και εισαγωγή ως πάνελ Vystorm, μπάρα στο χρώμα του καναλιού, καρτέλες ως chips (χρειάζεται Vystorm Core 0.83.0 και το πακέτο του)"
+  network-chat: "Τα κανάλια με εμβέλεια network φτάνουν σε κάθε διακομιστή του δικτύου Vystorm Core"
+  tablist: "Λίστα Tab: κεφαλίδα, υποσέλιδο, ονόματα με πρόθεμα και επίθημα, σειρά και ενότητες"
+  tablist-header: "Κεφαλίδα και υποσέλιδο της λίστας Tab"
+  tablist-names: "Πρόθεμα, επίθημα και χρώμα ομάδας στα ονόματα της λίστας Tab"
+  tablist-network: "Παίκτες των άλλων διακομιστών του δικτύου στη λίστα Tab (χρειάζεται Vystorm Core και proxy hub)"
+  tablist-sections: "Γραμμές ενοτήτων ανά διακομιστή και κόσμο στη λίστα Tab"
+placeholder:
+  channel: "ID του καναλιού στο οποίο γράφει ο παίκτης"
+  channel_name: "Όνομα αυτού του καναλιού"
+  muted: "true ή false: ο παίκτης έχει σίγαση"
+  mute_remaining: "Χρόνος που απομένει στη σίγαση, κενό χωρίς σίγαση"
+  party_name: "Ομάδα του παίκτη"
+  city_name: "Πόλη του παίκτη"
+  faction_name: "Φατρία του παίκτη"
+  prefix: "Πρόθεμα Vault του παίκτη"
+  suffix: "Επίθημα Vault του παίκτη"
+  group: "Ομάδα Vault του παίκτη"
+  ignored_count: "Παίκτες που αγνοεί ο παίκτης"
+  spy: "true ή false: ο κοινωνικός κατάσκοπος είναι ενεργός"
+  reply_partner: "Τελευταίος συνομιλητής ιδιωτικών μηνυμάτων"
+switch-names:
+  free-fallback: "Να επιτρέπεται η δωρεάν αποστολή όταν η οικονομία δεν είναι διαθέσιμη"
+  pm-log: "Καταγραφή ιδιωτικών μηνυμάτων"
+  discord: "Γέφυρα Discord (webhooks)"
+  discord-user-mentions: "Ping χρηστών Discord"
+  discord-join: "Discord: γραμμή εισόδου"
+  discord-leave: "Discord: γραμμή αποχώρησης"
+  discord-first-join: "Discord: γραμμή πρώτης εισόδου"
+  discord-death: "Discord: μηνύματα θανάτου"
+  discord-advancement: "Discord: πρόοδοι"
+  discord-server-start: "Discord: εκκίνηση διακομιστή"
+  discord-server-stop: "Discord: διακοπή διακομιστή"
+  discord-bot: "Bot Discord"
+  discord-player-count: "Κατάσταση bot Discord"
+  discord-invite: "Σύνδεσμος πρόσκλησης (/discord)"
+  discord-reports: "Αναφορές στο Discord"
+  chat: "Κανάλια"
+  quick-prefixes: "Γρήγορα προθέματα"
+  paid-channels: "Πληρωμένα κανάλια"
+  channel-choice: "Απόκρυψη και συμμετοχή σε κανάλια"
+  nobody-heard: "Υπόδειξη \"Κανείς δεν σε άκουσε\""
+  family-links: "Σύνδεσμοι οικογένειας Vystorm"
+  client-tabs: "Καρτέλες συνομιλίας πελάτη"
+  name-formats: "Μορφές ονομάτων"
+  placeholderapi: "PlaceholderAPI σε μορφές"
+  hover-cards: "Κάρτες στο πέρασμα του δείκτη"
+  timestamps: "Χρονοσφραγίδες"
+  showcase: "Σημάνσεις αντικειμένου, αποθέματος και θέσης"
+  emojis: "Κωδικοί emoji"
+  links: "Σύνδεσμοι"
+  mentions: "Αναφορές"
+  plain-names: "Αναφορές χωρίς @"
+  mention-action-bar: "Σημείωση αναφοράς στη γραμμή ενεργειών"
+  player-formatting: "Δική σου μορφοποίηση μηνυμάτων"
+  keywords: "Ειδοποιήσεις λέξεων-κλειδιών"
+  private-messages: "Ιδιωτικά μηνύματα"
+  ignore: "Λίστες αγνόησης"
+  social-spy: "Κοινωνικός κατάσκοπος"
+  spam: "Αντι-spam"
+  filter: "Φίλτρο λέξεων"
+  notify-staff: "Σημειώσεις προσωπικού για αποκλεισμένα μηνύματα"
+  mutes: "Σιγάσεις"
+  clear-chat: "Καθαρισμός συνομιλίας"
+  slow-mode: "Αργή λειτουργία"
+  reports: "Αναφορές και υποθέσεις"
+  log: "Αρχείο συνομιλίας"
+  console-log: "Αρχείο κονσόλας"
+  announcements: "Προγραμματιστής ανακοινώσεων"
+  bubbles: "Συννεφάκια ομιλίας"
+  chat-menu: "Μενού συνομιλίας και ρυθμίσεις"
+  relay: "Έλεγχος αναμετάδοσης"
+  rankings: "Κατατάξεις"
+  tutorial: "Εκπαιδευτικό"
+  compatibility-check: "Έλεγχος πρόσθετων συνομιλίας"
+  chat-hud: "HUD συνομιλίας"
+  chat-history: "Οθόνη ιστορικού συνομιλίας"
+  chat-tabs: "Καρτέλες συνομιλίας"
+  chat-look: "Εμφάνιση Vystorm συνομιλίας"
+  network-chat: "Συνομιλία δικτύου"
+  tablist: "Λίστα Tab"
+  tablist-header: "Κεφαλίδα και υποσέλιδο λίστας Tab"
+  tablist-names: "Ονόματα λίστας Tab"
+  tablist-network: "Λίστα Tab: άλλοι διακομιστές"
+  tablist-sections: "Ενότητες λίστας Tab"
+feature-needs: "<red>Αυτό χρειάζεται το «{name}» ({switch}), που είναι απενεργοποιημένο σε αυτόν τον διακομιστή."
+config-broken: "<red>Το {file} δεν φορτώθηκε ξανά: σφάλμα YAML στο {problem}. Το αρχείο έμεινε αμετάβλητο· οι τελευταίες λειτουργικές ρυθμίσεις παραμένουν σε χρήση."
+
+# ---------------------------------------------------------------- Γέφυρα Discord (1.18.0)
+discord:
+  word-on: "ενεργό"
+  word-off: "ανενεργό"
+  status-header: "<gold>Γέφυρα Discord"
+  status-switches: "<gray>Webhooks: <white>{webhooks}</white>, bot: <white>{bot}"
+  status-channels: "<gray>Κανάλια με γέφυρα: <white>{channels}"
+  status-token: "<gray>Token bot από: <white>{source}"
+  status-queue: "<gray>Ουρά: <white>{queued}</white> σε αναμονή, <white>{sent}</white> σταλμένα, <white>{dropped}</white> απορριφθέντα"
+  status-error: "<gray>Τελευταίο σφάλμα: <white>{error}"
+  token-environment: "μεταβλητή περιβάλλοντος"
+  token-file: "discord-token.txt"
+  token-config: "config.yml (καλύτερα μετέφερέ το στο discord-token.txt)"
+  token-none: "κανένα"
+  test-line: "Δοκιμαστικό μήνυμα από το Minecraft ({channel}, από {player})"
+  test-queued: "<green>Η δοκιμαστική γραμμή για το {channel} πηγαίνει στο Discord. Το /vchat discord status δείχνει σφάλματα."
+  test-unmapped: "<red>Το {channel} δεν έχει γέφυρα: δώσε του webhook (ή discord-id με ενεργό bot) στο discord.channels."
+  test-failed: "<red>Η δοκιμαστική γραμμή δεν μπήκε στην ουρά (γεμάτη ουρά ή σταματημένη γέφυρα)."
+  invite: "<gray>Έλα μαζί μας στο Discord: <aqua>{link}"
+  invite-missing: "<red>Δεν έχει οριστεί σύνδεσμος πρόσκλησης Discord (discord.invite.link)."
+  file: "[αρχείο]"
+  reply: "(απάντηση στον/στην {name})"
+  presence: "{online} από {max} παίκτες συνδεδεμένοι"
+  report: "**Αναφορά** από {reporter} για τον/την **{player}**: {reason}"
+  events:
+    join: "Ο/Η **{player}** μπήκε στον διακομιστή"
+    leave: "Ο/Η **{player}** έφυγε από τον διακομιστή"
+    first-join: "Ο/Η **{player}** μπήκε για πρώτη φορά. Καλώς ήρθες!"
+    death: "{message}"
+    death-plain: "Ο/Η {player} πέθανε"
+    advancement: "Ο/Η **{player}** πέτυχε την πρόοδο **{advancement}**"
+    server-start: "Ο διακομιστής ξεκίνησε"
+    server-stop: "Ο διακομιστής σταμάτησε"
+  config:
+    avatar: "Εικόνα avatar"
+    avatar-desc: "Εικόνα δίπλα στα μηνύματα ενός παίκτη στο Discord (διεύθυνση υπηρεσίας κεφαλιών με το UUID του παίκτη)."
+    webhook-name: "Όνομα στο Discord"
+    webhook-name-desc: "Όνομα πάνω από τα μηνύματα ενός παίκτη στο Discord."
+    queue-size: "Μέγεθος ουράς"
+    queue-size-desc: "Το πολύ μηνύματα που περιμένουν το Discord· τα υπόλοιπα απορρίπτονται και μετριούνται στο αρχείο καταγραφής."
+    blocked-users: "Αποκλεισμένοι χρήστες Discord"
+    blocked-users-desc: "ID χρηστών Discord των οποίων τα μηνύματα δεν εμφανίζονται ποτέ στο Minecraft."
+    format: "Γραμμή για μηνύματα Discord"
+    format-desc: "Πώς φαίνεται ένα μήνυμα από το Discord στο Minecraft."
+    invite-link: "Σύνδεσμος πρόσκλησης"
+    invite-link-desc: "Ο σύνδεσμος πρόσκλησης Discord που δείχνει το /discord."
+rankings:
+  messages:
+    label: "Πιο ενεργοί συνομιλητές"
+    description: "Μηνύματα που έγραψε ένας παίκτης σε δημόσια κανάλια (όχι ιδιωτικά μηνύματα, κανάλια ομάδων ή προσωπικού)"
+
+ignore-already-on: "Ήδη αγνοείς τον/την {player}."
+ignore-already-off: "Δεν αγνοείς τον/την {player}."
+clear-confirm: "Γράψε /clearchat confirm για να καθαρίσεις τη συνομιλία."
+send-once: "Αποστολή μία φορά"
+send-once-click: "Shift + αριστερό κλικ για αποστολή μία φορά"
+send-once-title: "Αποστολή μία φορά στο {channel}"
+reply-locked: "Ο συνομιλητής απάντησης κλειδώθηκε στον/στην {player}"
+reply-unlocked: "Κλείδωμα συνομιλητή απάντησης στον/στην {player}"
+chat-hub: "Hub"
+chat-close: "Κλείσιμο"
+announce-delete-preview: "Να διαγραφεί αυτή η εκπομπή; {text}"
+
+choose-focus: "<red>Διάλεξε κανάλι με /channel [name] πριν συνομιλήσεις."
+
+channel-unavailable: "<red>Αυτό το κανάλι δεν είναι διαθέσιμο εδώ."
+
+slow-invalid: "<red>Χρησιμοποίησε off ή διάρκεια από 1s έως 1h, για παράδειγμα 30s ή 5m."
+
+mute-storage-error: "Επισκεύασε το mutes.yml και τρέξε /vchat reload για να επαναφέρεις την εποπτεία."
+
+mute-time-required: "Γράψε μια διάρκεια όπως 30m ή γράψε perm για μόνιμη σίγαση."
+
+pm-recorded: "Αυτός ο διακομιστής καταγράφει τα ιδιωτικά μηνύματα."
+
+pm-staff: "Εξουσιοδοτημένο προσωπικό μπορεί να διαβάσει ιδιωτικά μηνύματα."
+
+profile-storage-error: "Το προφίλ συνομιλίας σου δεν διαβάστηκε. Τα ιδιωτικά μηνύματα και η παράδοση καναλιών είναι σε παύση. Ζήτα από το προσωπικό να επαναφέρει το προφίλ σου και συνδέσου ξανά."
+
+discord-outbound: "Τα μηνύματα εδώ πάνε στο Discord με το όνομα και το avatar σου. Στείλε ξανά για δημοσίευση."
+
+reports-new: "{count} νέες ενημερώσεις αναφορών. Άνοιξε την ουρά υποθέσεων."
+
+filter-summary: "Ο/Η {player} είχε {count} μηνύματα αποκλεισμένα. Δες το πιο πρόσφατο με {command}."
+
+report-expiry: "Λήγει σε {time}"
+
+pm-me: "εγώ"
+
+link-removed: "[σύνδεσμος αφαιρέθηκε]"
+
+channel-label-global: "Καθολικό"
+
+channel-label-local: "Τοπικό"
+
+channel-label-world: "Κόσμος"
+
+channel-label-trade: "Εμπόριο"
+
+channel-label-staff: "Προσωπικό"
+
+channel-label-party: "Ομάδα"
+
+channel-label-city: "Πόλη"
+
+channel-label-faction: "Φατρία"
+
+announce-worlds: "Όλοι οι κόσμοι"
+
+report-capacity: "Ο χώρος αποθήκευσης αναφορών είναι γεμάτος. Επίλυσε μια υπόθεση για να επιτραπούν νέες αναφορές."
+
+# ---------------------------------------------------------------- Λίστα Tab (1.23.0)
+tablist:
+  header: "<gold><bold>VYSTORM</bold></gold>\n<gray>{server} <dark_gray>·</dark_gray> <white>{network_online}</white><gray> συνδεδεμένοι"
+  footer: "<gray>Κόσμος <white>{world}</white> <dark_gray>·</dark_gray> <gray>TPS {tps} <dark_gray>·</dark_gray> <gray>Ping {ping}<gray> ms"
+  network-line: "<dark_gray>[{server}]</dark_gray> <gray>{count} συνδεδεμένοι: <white>{players}"
+
+# ---------------------------------------------------------------- HUD συνομιλίας και οθόνη ιστορικού (1.24.0)
+hud:
+  pm: "ΙΜ"
+  tab: "Συνομιλία"
+  open-history: "Άνοιγμα ιστορικού"
+history:
+  title: "Ιστορικό συνομιλίας"
+  subtitle: "Διαβάζεις: {channel}"
+  channel: "Κανάλι"
+  from: "Από"
+  time: "Ώρα"
+  message: "Μήνυμα"
+  write: "Γράψε εδώ"
+  private: "Ιδιωτικά"
+  open: "Ιστορικό συνομιλίας"
+  unavailable: "<red>Το ιστορικό συνομιλίας δεν μπόρεσε να ανοίξει."
+tabs:
+  all: "Όλα"
+  discord: "Discord"
+  hover-all: "Κλικ: εμφάνιση όλων των καναλιών · Γράφεις στο {channel}"
+  hover-channel: "Κλικ: διάβασε και γράψε στο {tab}"
+  hover-read-only: "Κλικ: διάβασε το {tab} (δεν μπορείς να γράψεις εκεί)"
+  hover-unread: "<gold>{count} μη αναγνωσμένα</gold>"
+  hover-private: "Κλικ: γράψε ιδιωτικά στον/στην {player}"
+  hover-close: "Κλείσιμο αυτής της συζήτησης"
+  header: "<dark_gray>━━ </dark_gray><white>{tab}</white><dark_gray> ━━</dark_gray>"
+  empty: "<gray>Δεν υπάρχουν ακόμη μηνύματα εδώ.</gray>"
+  unknown: "<red>Αυτή η καρτέλα δεν είναι πια διαθέσιμη.</red>"
+  private-offline: "<red>Ο/Η {player} δεν είναι συνδεδεμένος/η.</red>"
+  line-switch: "Κλικ: μετάβαση στο {tab}"
+  line-copy: "Κλικ: αντιγραφή κειμένου · Κλικ στο όνομα: ιδιωτικό μήνυμα"

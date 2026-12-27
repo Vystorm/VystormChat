@@ -212,9 +212,23 @@ public final class ChatPlugin {
         getLogger().info("Vystorm Chat " + owner.getDescription().getVersion() + ": " + service.settings().channels.size() + " channels");
     }
 
+    /**
+     * Whether an open inventory is one of this plugin's chest views ([inv] showcase copy, chat menu or any later one):
+     * its holder is a class of this plugin. Internal, not API.
+     */
+    public static boolean ownMenu(Object holder) {
+        return holder != null && holder.getClass().getName().startsWith("at.esoren.vystormchat.");
+    }
+
     void onDisable() {
         enabled = false;
         if (panels != null) { panels.close(); panels = null; }
+        var inventory = core == null ? null : core.compat().inventory();
+        if (inventory != null) for (Player player : getServer().getOnlinePlayers()) {
+            if (!ownsPlayer(player)) continue; // Folia: players are kicked before plugins stop
+            var holder = inventory.top(player.getOpenInventory()).getHolder();
+            if (ownMenu(holder)) player.closeInventory();   // without the click listener the [inv] copies could be taken out
+        }
         if (bubbles != null) bubbles.removeAll();
         if (tabList != null) { tabList.stop(); tabList = null; }
         if (hud != null) { hud.hideAll(); hud = null; }

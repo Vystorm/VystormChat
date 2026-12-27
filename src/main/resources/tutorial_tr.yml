@@ -1,0 +1,12 @@
+title: 'Sohbet'
+pages:
+  - title: 'Kanallar'
+    text: |
+      /vchat sohbet menüsünü açar. /channel ile genel, yerel, ticaret ve diğer kanallar arasında geçiş yap.
+  - title: 'Mesajlar ve gösterimler'
+    text: |
+      /vchat msg PLAYER MESSAGE özel mesaj gönderir, /reply yanıtlar. Elindeki eşyayı göstermek için [item], emoji için :heart: yaz.
+  - title: 'Sakin ve güvenli'
+    text: |
+      /ignore PLAYER birini gizler, anahtar kelime uyarıları adın geçtiğinde seni haberdar eder ve oyuncuları menüden bildirebilirsin.
+      Tüm komutları görmek için /vchat help yaz.

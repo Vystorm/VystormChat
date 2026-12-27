@@ -24,7 +24,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The ranking chat:messages in Core's placeholders (Core 0.67.0). Runs on any thread with isolated fixtures. */
 class ChatRankingsTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el");
     private static final Plugin CHAT = PlaceholderTesting.plugin("VystormChat");
     private static final Logger LOG = Logger.getLogger("ChatRankingsTest");
     private static final UUID ALEX = UUID.nameUUIDFromBytes("alex".getBytes()), SAM = UUID.nameUUIDFromBytes("sam".getBytes()),

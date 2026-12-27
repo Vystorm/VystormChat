@@ -1,0 +1,12 @@
+title: 'チャット'
+pages:
+  - title: 'チャンネル'
+    text: |
+      /vchat でチャットメニューを開きます。/channel で全体、ローカル、取引などのチャンネルを切り替えます。
+  - title: 'メッセージと共有'
+    text: |
+      /vchat msg PLAYER MESSAGE でプライベートメッセージを送り、/reply で返信します。[item] で手に持ったアイテムを、:heart: で絵文字を表示します。
+  - title: '静かで安全'
+    text: |
+      /ignore PLAYER で相手を非表示にでき、キーワード通知で名前が呼ばれたことが分かります。メニューからプレイヤーを通報もできます。
+      /vchat help で全コマンドを確認できます。

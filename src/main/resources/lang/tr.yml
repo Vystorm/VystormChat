@@ -1,0 +1,868 @@
+# Vystorm Chat - Türkçe. MiniMessage biçimlendirmesi, yer tutucular {süslü parantez} içinde.
+
+area-flag:
+  speech-bubbles: "Konuşma balonları"
+  speech-bubbles-desc: "Bu alanda yazan oyuncuların üstündeki konuşma balonlarını gizlemek için bu bayrağı reddet."
+
+vmenu-chat: "Sohbet"
+vmenu-chat-desc: "Kanallar, özel mesajlar, yok sayma listesi ve sohbet ayarları"
+
+# ---------------------------------------------------------------- genel
+no-permission: "<red>Bunu yapamazsın."
+player-only: "<red>Bunu yalnızca oyuncular yapabilir."
+player-not-found: "<red>{player} çevrimiçi değil."
+player-unknown: "<red>{player} bu sunucuda hiç oynamadı."
+invalid-duration: "<red>'{input}' bir süre değil. Örnekler: 30s, 10m, 2h, 7d, 1h30m."
+permanent: "susturma kalkana kadar"
+all-channels: "tüm kanallar"
+busy: "<red>Sunucu meşgul, lütfen mesajını tekrar gönder."
+chat-failed: "<red>Mesajın bir hata yüzünden gönderilemedi. Kimse görmedi; tekrar dene ya da yetkililere haber ver."
+settings-unavailable: "<red>Sohbet ayarları şu an açılamıyor."
+reloaded: "<green>Vystorm Chat yeniden yüklendi: {channels} kanal, bağlantılar: {hooks}."
+emojis-list: "<gold>Emojiler <gray>– kodu sohbete veya özel mesaja yaz: <white>{list}"
+emojis-off: "<gray>Emoji kodları kapalı."
+feature-off: "<red>Bu özellik bu sunucuda kapalı."
+
+usage-msg: "<gray>Kullanım: <yellow>/vchat msg PLAYER MESSAGE</yellow>"
+usage-reply: "<gray>Kullanım: <yellow>/r MESSAGE</yellow>"
+usage-unmute: "<gray>Kullanım: <yellow>/unmute PLAYER</yellow>"
+usage-mute: "<gray>Kullanım: <yellow>/mute PLAYER TIME [REASON]</yellow> <gray>30m, 2h, 7d gibi bir süreyle ya da <yellow>perm</yellow>"
+usage-slowmode: "<gray>Kullanım: <yellow>/slowmode SECONDS [CHANNEL]</yellow> <gray>veya</gray> <yellow>/slowmode off [CHANNEL]</yellow>"
+
+# ---------------------------------------------------------------- kanallar
+channel-unknown: "<red>'{channel}' adında bir kanal yok. <gray>/channel list"
+channel-focused: "<green>Artık <white>{channel}</white> kanalına yazıyorsun."
+channel-no-write: "<red>{channel} kanalına yazamazsın."
+channel-no-read: "<red>{channel} kanalını okuyamazsın."
+channel-not-leavable: "<red>{channel} gizlenemez."
+channel-shown: "<green>{channel} kanalını yeniden görüyorsun."
+channel-hidden: "<gray>{channel} artık gizli. Sohbet menüsünden ya da /channel join ile yeniden göster."
+channel-wrong-world: "<red>{channel} bu dünyada kullanılamıyor."
+channel-no-party: "<red>Bir grupta değilsin."
+channel-no-city: "<red>Bir şehrin üyesi değilsin."
+channel-no-faction: "<red>Hiçbir gruba ait değilsin."
+channel-no-region: "<red>Kendi sohbeti olan bir bölgede değilsin."
+nobody-heard: "{channel} kanalındaki diğer üyelerden hiçbiri bunu almadı."
+channel-list-header: "<gold>Kanallar <gray>(yazmak için tıkla)"
+channel-list-entry: "<gray>- <white>{channel}</white> {state} <dark_gray>önek {prefix}"
+channel-list-focus: "<green>(burada yazıyorsun)"
+channel-list-listening: "<gray>(dinliyorsun)"
+channel-list-hidden: "<dark_gray>(gizli)"
+channel-list-hover: "<gray>{channel} kanalına yazmak için tıkla"
+
+# ---------------------------------------------------------------- gönderme
+too-long: "<red>Mesajın çok uzun (en fazla {max} karakter)."
+cooldown: "<red>Burada tekrar yazmadan önce {time} bekle."
+slow-mode-wait: "<red>Yavaş mod açık: {time} sonra tekrar yazabilirsin."
+spam-repeat: "Bunu buraya zaten gönderdin. {time} sonra tekrar dene."
+spam-flood: "<red>Biraz yavaşla, çok hızlı yazıyorsun."
+spam-caps: "<red>Lütfen bağırma (çok fazla büyük harf)."
+filter-blocked: "<red>Mesajın burada izin verilmeyen bir kelime içeriyor."
+link-blocked: "<red>Burada bağlantı paylaşamazsın."
+cost-too-poor: "<red>{channel} kanalında bir mesaj {price} tutuyor ve sende yok."
+muted: "<red>{time} süreyle susturuldun. Sebep: <gray>{reason}"
+muted-permanent: "<red>Susturuldun. Sebep: <gray>{reason}"
+mentioned-by: "<yellow>{player} seni {channel} kanalında andı"
+spy-prefix: "<dark_gray>[Casus] "
+timestamp-hover: "<gray>Gönderilme saati <white>{time}"
+link-hover: "<gray>Açmak için tıkla\n<dark_gray>{url}"
+
+hover-card:
+  name: "<gold>{name}"
+  rank: "<gray>Rütbe: <white>{rank}"
+  world: "<gray>Dünya: <white>{world}"
+  playtime: "<gray>Oynama süresi: <white>{time}"
+  party: "<gray>Grup: <light_purple>{party}"
+  city: "<gray>Şehir: <yellow>{city}"
+  faction: "<gray>Hizip: <aqua>{faction}"
+  click: "<yellow>{player} oyuncusuna mesaj göndermek için tıkla"
+
+showcase-empty-hand: "<gray>[boş el]"
+showcase-inventory: "<aqua>[{player} envanteri]"
+showcase-inventory-hover: "{player} envanterini {time} saatine kadar gör."
+showcase-inventory-title: "{player} envanteri"
+showcase-expired: "Envanterin süresi doldu. Oyuncudan yeniden paylaşmasını iste."
+
+# ---------------------------------------------------------------- özel mesajlar
+msg-self: "<red>Kendine mesaj gönderemezsin."
+msg-you-ignore: "<red>{player} oyuncusunu yok sayıyorsun. Önce /unignore {player} ile yok saymayı kaldır."
+msg-not-accepted: "<red>{player} özel mesajlarını kabul etmiyor."
+msg-name-hover: "<gray>{player} oyuncusuna yanıt vermek için tıkla"
+reply-nobody: "<red>Henüz kimse sana yazmadı."
+reply-offline: "<red>En son konuştuğun oyuncu artık çevrimiçi değil."
+spy-on: "<green>Sosyal casus açık: özel mesajları ve casus kanallarını görüyorsun."
+spy-off: "<gray>Sosyal casus kapalı."
+
+# ---------------------------------------------------------------- yok sayma
+ignore-self: "<red>Kendini yok sayamazsın."
+ignore-exempt: "<red>{player} yok sayılamaz."
+ignore-on: "<gray>Artık {player} oyuncusunu yok sayıyorsun: sohbeti ve özel mesajları gelmez."
+ignore-off: "<green>Artık {player} oyuncusunu yok saymıyorsun."
+ignore-list-empty: "<gray>Kimseyi yok saymıyorsun."
+ignore-list: "<gray>Yok saydıkların: <white>{players}"
+
+# ---------------------------------------------------------------- moderasyon
+chat-cleared: "<gray>Sohbet {player} tarafından temizlendi."
+slow-mode-on: "<gold>Yavaş mod: {time} içinde bir mesaj ({channel})."
+slow-mode-off: "<green>Yavaş mod kapalı ({channel})."
+slow-mode-status: "<gray>Tüm kanallar için yavaş mod: <white>{time}"
+slow-mode-status-off: "<gray>Tüm kanallar için yavaş mod kapalı."
+mute-done: "<green>{player} susturuldu ({time}). Sebep: <gray>{reason}"
+mute-exempt: "<red>{player} susturulamaz."
+staff-muted: "<gray>{by}, {player} oyuncusunu susturdu ({time}): {reason}"
+not-muted: "<red>{player} susturulmuş değil."
+unmute-done: "<green>{player} yeniden yazabilir."
+unmuted: "<green>Sohbette yeniden yazabilirsin."
+staff-filter-blocked: "<gray>[Filtre] {player} oyuncusunun mesajı engellendi: <white>{message}"
+mute-list-header: "<gold>Susturulan oyuncular ({count}):"
+mute-list-entry: "<gray>- <white>{player}</white> {time}, yapan {by}: {reason}"
+
+# ---------------------------------------------------------------- menüler
+menu:
+  title: "Sohbet"
+  channel: "<white>{channel}"
+  state-focus: "<green>Burada yazıyorsun"
+  state-listening: "<gray>Bu kanalı okuyorsun"
+  state-hidden: "<dark_gray>Gizli"
+  state-not-joined: "<dark_gray>Katılınmadı"
+  state-write-only: "<gray>Burada yalnızca yazabilirsin"
+  scope-global: "<gray>Sunucudaki herkes"
+  scope-world: "<gray>Dünyandaki herkes"
+  scope-local: "<gray>{radius} blok içindeki oyuncular"
+  scope-region: "<gray>Aynı bölgedeki oyuncular"
+  scope-party: "<gray>Grubun"
+  scope-city: "<gray>Şehrin"
+  scope-faction: "<gray>Hizbin"
+  channel-prefix: "<gray>Hızlı: mesaja <yellow>{prefix}</yellow> ile başla"
+  channel-command: "<gray>Komut: <yellow>{command}</yellow>"
+  channel-cost: "<gray>Mesaj başına <gold>{price}</gold>"
+  channel-slow: "<gold>Yavaş mod: {time}"
+  click-focus: "<yellow>Sol tık: buraya yaz"
+  cannot-write: "<red>Buraya yazamazsın"
+  click-hide: "<yellow>Sağ tık: gizle"
+  click-show: "<yellow>Sağ tık: yeniden göster"
+  message: "<green>Özel mesaj"
+  message-lore: "<gray>Çevrimiçi bir oyuncuya yaz"
+  reply: "<green>{player} oyuncusuna yanıt ver"
+  reply-lore: "<gray>Son konuşman"
+  ignored: "<gold>Yok sayılan oyuncular"
+  ignored-lore: "<gray>{count} oyuncuyu yok sayıyorsun\n<yellow>Yönetmek için tıkla"
+  settings: "<gold>Sohbet ayarları"
+  settings-lore: "<gray>Sesler, zaman damgaları, özel mesajlar\n<gray>ve gördüğün kanallar"
+  spy-on: "<green>Sosyal casus: açık"
+  spy-off: "<gray>Sosyal casus: kapalı"
+  spy-lore: "<gray>Özel mesajları ve casus kanallarını gör\n<yellow>Değiştirmek için tıkla"
+  moderation: "<red>Moderasyon"
+  moderation-lore: "<gray>Sohbeti temizle, yavaş mod, susturmalar"
+  back: "<gray>Geri"
+  ignored-title: "Yok sayılan oyuncular"
+  ignored-entry: "<white>{player}"
+  ignored-entry-lore: "<yellow>Yok saymayı bırakmak için tıkla"
+  ignore-add: "<gold>Bir oyuncuyu yok say"
+  ignore-add-lore: "<gray>Bir isim yaz"
+  moderation-title: "Sohbet moderasyonu"
+  clear: "<red>Sohbeti temizle"
+  clear-lore: "<gray>Her oyuncunun sohbetini boşaltır\n<gray>(yetkililer kendi sohbetini korur)"
+  slow-on: "<gold>Yavaş mod: {time}"
+  slow-off: "<gray>Yavaş mod: kapalı"
+  slow-lore: "<gray>Bu sürede oyuncu başına bir mesaj\n<yellow>Sol tık: daha uzun, sağ tık: daha kısa"
+  mutes: "<gold>Susturulan oyuncular ({count})"
+  mutes-lore: "<gray>Görmek ve susturmayı kaldırmak için tıkla"
+  mute-player: "<red>Bir oyuncuyu sustur"
+  mute-player-lore: "<gray>İsim, süre ve sebep"
+  mutes-title: "Susturulan oyuncular"
+  mute-entry: "<white>{player}"
+  mute-entry-lore: "<gray>Kalan süre: <white>{time}\n<gray>Sebep: <white>{reason}\n<gray>Yapan: <white>{by}\n<yellow>Susturmayı kaldırmak için tıkla"
+  keywords: "<gold>Anahtar kelime"
+  keywords-lore: "<gray>Kayıtlı ifadeler: {count}/{limit}\n<yellow>Yönetmek için tıkla"
+  keywords-title: "Anahtar kelime uyarıları"
+  keyword-entry: "<white>{keyword}"
+  keyword-entry-lore: "<yellow>Kaldırmak için tıkla"
+  keyword-add: "<gold>Kelime ekle"
+  keyword-add-lore: "<gray>Bir kelime ya da ifade yaz"
+  keyword-alerts-on: "<green>Uyarı: açık"
+  keyword-alerts-off: "<gray>Uyarı: durdu"
+  keyword-alerts-lore: "<gray>İfadeler kayıtlı kalır\n<yellow>Değiştirmek için tıkla"
+  keyword-test: "<aqua>Test mesajı"
+  keyword-test-lore: "<gray>Sonucu yalnızca sen görürsün"
+
+announce:
+  prefix: "<gold>📢 </gold>"
+  disabled: "<gray>Duyurular bu sunucuda kapalı."
+  title: "📢 Duyurular"
+  title-new: "Yeni duyuru"
+  title-edit: "Duyuru #{id}"
+  intro: "Zamanlı yayınlar. Düzenlemek, duraklatmak, göndermek veya silmek için birine tıkla."
+  empty: "Henüz duyuru yok. İlkini oluştur."
+  row: "#{id} · her {minutes} dk · {text}"
+  row-off: "#{id} · duraklatıldı · {text}"
+  new: "＋ Yeni duyuru"
+  help: "Metin: MiniMessage veya & kodları. Aralık 1–10080 dakika. Dünya: boş = herkes."
+  input-text: "Metin"
+  input-minutes: "Her … dakikada"
+  input-world: "Dünya (boş = hepsi)"
+  save: "Kaydet"
+  pause: "Duraklat"
+  resume: "Sürdür"
+  send-now: "Şimdi gönder"
+  delete: "Sil"
+  saved: "<green>#{id} numaralı duyuru kaydedildi."
+  deleted: "<green>#{id} numaralı duyuru silindi."
+  error-text: "<red>Bir metin gir (en fazla 256 karakter)."
+  error-minutes: "<red>Aralık 1 ile 10080 dakika arasında olmalı."
+  error-world: "<red>{world} adında bir dünya yok."
+  error-storage: "<red>Duyurular kaydedilemedi."
+dialog:
+  keyword-add-title: "Anahtar kelime ekle"
+  keyword-add-question: "Kelime veya ifade, 2 ila 48 karakter. Büyük/küçük harf fark etmez."
+  keyword-test-title: "Anahtar kelimeleri test et"
+  keyword-test-question: "Örnek bir mesaj yaz. Sohbete gönderilmez."
+  cancel: "İptal"
+  send: "Gönder"
+  message-title: "Özel mesaj"
+  message-player: "Oyuncu"
+  message-text: "Mesaj"
+  ignore-title: "Bir oyuncuyu yok say"
+  ignore-question: "Kimi yok saymak istiyorsun?"
+  clear-title: "Sohbeti temizle"
+  clear-question: "Sohbet her oyuncu için temizlensin mi?"
+  unmute-title: "Susturmayı kaldır"
+  unmute-question: "Bu oyuncu yeniden yazabilsin mi?"
+  mute-title: "Bir oyuncuyu sustur"
+  mute-help: "30m gibi bir süre gir ya da kalıcı susturma için perm yaz."
+  mute-player: "Oyuncu"
+  mute-time: "Süre"
+  mute-reason: "Sebep"
+  mute: "Sustur"
+
+player-menu:
+  message: "<green>{player} oyuncusuna mesaj gönder"
+  message-lore: "<gray>Özel mesaj gönder"
+  ignore: "<gray>{player} oyuncusunu yok say"
+  ignore-lore: "<gray>Sohbetini ve özel mesajlarını gizle"
+  unignore: "<green>{player} oyuncusunu yok saymayı bırak"
+  unignore-lore: "<gray>Bu oyuncuyu şu an yok sayıyorsun"
+  mute: "<red>{player} oyuncusunu sustur"
+  mute-lore: "<gray>Süre ve sebep seç"
+  unmute: "<green>{player} oyuncusunun susturmasını kaldır"
+  unmute-lore: "<gray>Bu oyuncu şu an susturulmuş"
+
+# ---------------------------------------------------------------- /vsettings
+settings:
+  chat-hud: "Köşede sohbet HUD'u"
+  chat-hud-desc: "Ekranının köşesinde en yeni sohbet satırlarını ve okunmamış mesajı olan kanalları göster"
+  mention-bar-desc: "Anmaları eylem çubuğunda göster"
+  mention-bar: "Anmaları eylem çubuğunda göster"
+  keyword-sound-desc: "Anahtar kelime uyarılarında ses çal"
+  keyword-sound: "Anahtar kelime uyarılarında ses çal"
+  bubbles: "Konuşma balonları"
+  bubbles-desc: "Yakındaki oyuncuların başının üstünde sohbet mesajlarını göster"
+  title: "Sohbet"
+  desc: "Sesler, zaman damgaları, özel mesajlar ve kanallar"
+  mention-sound: "Anıldığında ses"
+  mention-sound-desc: "Biri adını yazdığında ses çal"
+  message-sound: "Özel mesajlar için ses"
+  message-sound-desc: "Özel mesaj aldığında ses çal"
+  timestamps: "Zaman damgaları"
+  timestamps-desc: "İmleci bir mesajın üstüne getirince saatini göster"
+  allow-messages: "Özel mesajlara izin ver"
+  allow-messages-desc: "Kapalı: sana yalnızca yetkililer mesaj atabilir"
+  spy: "Sosyal casus"
+  spy-desc: "Özel mesajları ve casus kanallarını gör (yetkili)"
+  show-channel-desc: "Kapalı: bu kanalın mesajları senden gizlenir"
+  show:
+    global: "Genel sohbeti göster"
+    local: "Yerel sohbeti göster"
+    world: "Dünya sohbetini göster"
+    trade: "Ticaret sohbetini göster"
+    staff: "Yetkili sohbetini göster"
+    party: "Grup sohbetini göster"
+    city: "Şehir sohbetini göster"
+    faction: "Hizip sohbetini göster"
+
+# Vystorm Core üzerinden komutlar: oyuncu başına açıklama, yardım ve sekme tamamlama. Bir komutun hemen altındaki "aliases" ek
+# kök komutlardır (sunucu genelinde; yönetici dilleri Core'un config dosyasındaki commands.localized-aliases ile seçer);
+# bir alt komutun "name"/"aliases" değerleri her dilde çalışır, İngilizce her zaman çalışır. Tüm komutlara genel bakış: /vhelp
+commands:
+  discord:
+    description: "Discord sunucusunun davet bağlantısı"
+    aliases: []
+  vchat:
+    description: "Sohbet menüsü, susturmalar, moderasyon ve yeniden yükleme"
+    aliases: []
+    sub:
+      discord:
+        name: discord
+        aliases: []
+        description: "Discord köprüsü: durum ve test satırı"
+        sub:
+          status:
+            name: "status"
+            aliases: []
+            description: "Bağlantı, kuyruk ve son hata"
+          test:
+            name: "test"
+            aliases: []
+            description: "Bir kanalın Discord tarafına test satırı gönder"
+            args:
+              channel: "CHANNEL"
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Paylaşılan bir envanteri aç"
+        args:
+          id: "ID"
+      incident:
+        name: incident
+        aliases: []
+        description: "Engellenen bir mesajı incele"
+        args:
+          id: "ID"
+      report:
+        name: report
+        aliases: []
+        description: "Bir oyuncuyu bildir"
+        args:
+          player: PLAYER
+          reason: REASON
+      reports:
+        name: reports
+        aliases: []
+        description: "Oyuncu bildirimleri"
+      ui:
+        name: ui
+        aliases: []
+        description: "Sohbet geçmişi ekranını aç"
+      menu:
+        name: menu
+        aliases: []
+        description: "Sohbet menüsünü aç"
+      mutes:
+        name: mutes
+        aliases: []
+        description: "Susturulan oyuncular (menü, konsolda liste)"
+      announcements:
+        name: announcements
+        aliases: []
+        description: "Zamanlı duyuruları planla"
+      moderation:
+        name: moderation
+        aliases: []
+        description: "Moderasyon menüsü: bildirimler, yavaş mod, sohbet günlüğü"
+      emojis:
+        name: emojis
+        aliases: [emoji]
+        description: "Yazabileceğin emoji kodları, örneğin :heart:"
+      keywords:
+        name: keywords
+        aliases: []
+        description: "Kişisel anahtar kelime uyarıları"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Kelimeyi ya da ifadeyi olduğu gibi kaydet"
+            args:
+              phrase: PHRASE
+          remove:
+            name: remove
+            aliases: []
+            description: "Kayıtlı bir ifadeyi kaldır"
+            args:
+              phrase: PHRASE
+          test:
+            name: test
+            aliases: []
+            description: "Bir anahtar kelime eşleşmesini özel olarak önizle"
+            args:
+              message: TEXT
+          pause:
+            name: pause
+            aliases: []
+            description: "Anahtar kelime uyarılarını duraklat"
+          resume:
+            name: resume
+            aliases: []
+            description: "Anahtar kelime uyarılarını sürdür"
+      msg:
+        name: msg
+        description: "Özel mesaj gönder"
+        args:
+          player: PLAYER
+          message: MESSAGE
+      replylock:
+        name: replylock
+        aliases: []
+        description: "Mevcut /r kişisini çıkış yapana kadar kilitle veya kilidi aç"
+      reload:
+        name: reload
+        aliases: []
+        description: "Yapılandırma ve dil dosyalarını yeniden yükle"
+  channel:
+    description: "Yazdığın kanalı değiştir ya da oraya tek bir mesaj yaz"
+    aliases: []
+    args:
+      channel: CHANNEL
+      message: MESSAGE
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Tüm kanallar; yazmak için birine tıkla"
+      join:
+        name: join
+        aliases: []
+        description: "Bir kanalı yeniden göster"
+        args:
+          channel: CHANNEL
+      leave:
+        name: leave
+        aliases: []
+        description: "Bir kanalı gizle"
+        args:
+          channel: CHANNEL
+  msg:
+    description: "Özel mesaj gönder"
+    aliases: []
+    args:
+      player: PLAYER
+      message: MESSAGE
+  reply:
+    description: "Son özel mesajına yanıt ver"
+    aliases: []
+    args:
+      message: MESSAGE
+  ignore:
+    description: "Bir oyuncuyu yok say"
+    aliases: []
+    args:
+      player: PLAYER
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Yok saydığın oyuncular"
+  unignore:
+    description: "Bir oyuncuyu yok saymayı bırak"
+    args:
+      player: PLAYER
+  socialspy:
+    description: "Diğer oyuncuların özel mesajlarını ve casus kanallarını gör"
+    aliases: []
+  mute:
+    description: "Bir oyuncuyu süreli (30m, 2h, 7d) ya da kaldırılana kadar sustur; isim yoksa susturma listesi açılır"
+    aliases: []
+    args:
+      player: PLAYER
+      time-reason: "[TIME] [REASON]"
+  unmute:
+    description: "Bir oyuncunun susturmasını kaldır"
+    aliases: []
+    args:
+      player: PLAYER
+  clearchat:
+    description: "Sohbeti herkes için temizle (yetkililer etkilenmez)"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        description: "Sohbet temizlemeyi onayla"
+  slowmode:
+    description: "Tüm kanallar veya tek kanal için yavaş mod"
+    aliases: []
+    args:
+      seconds: "SECONDS|off"
+      channel: CHANNEL
+
+reply-lock-on: "<green>Yanıt kişisi çıkış yapana kadar {player} olarak kilitlendi. Kilidi açmak için /vchat replylock kullan."
+reply-lock-off: "<green>Yanıt kişisinin kilidi açıldı; /r yine son özel konuşmanı izliyor."
+
+keyword-hit: "<yellow>{channel} kanalında {player}: anahtar kelime {keyword}"
+keywords-list: "<gold>Anahtar kelimeler ({count}/{limit}): <white>{list}"
+keywords-disabled: "<gray>Anahtar kelime uyarıları sunucu tarafından kapatıldı."
+keywords-active: "<green>Anahtar kelime uyarıları etkin. /vchat keywords add|remove PHRASE veya pause|resume ile yönet."
+keywords-paused: "<gray>Anahtar kelime uyarıları duraklatıldı. İfadeler kayıtlı kalır; /vchat keywords resume ile yeniden açılır."
+keyword-added: "<green>Anahtar kelime kaydedildi. Birebir eşleşmeler büyük/küçük harfe bakmaz."
+keyword-invalid: "<red>Kontrol karakteri içermeyen, 2-48 karakterlik benzersiz bir ifade kullan. Sınır: {limit} ifade."
+keyword-removed: "<green>Anahtar kelime kaldırıldı."
+keyword-missing: "<red>Bu ifade anahtar kelime listende yok."
+
+keyword-test-hit: "<green>Önizleme: {keyword} ile eşleşiyor. Bu metin sohbete gönderilmedi."
+keyword-test-miss: "<gray>Önizleme: etkin kayıtlı ifadelerinle eşleşme yok."
+
+# Ücretsiz özellik sürümü: bildirimler
+reports:
+  result-full: "Bildirim deposu dolu. Bir moderatörle iletişime geç."
+  result-personal_limit: "On açık bildirimin var."
+  result-cooldown: "{time} sonra yeniden gönder."
+  event-outcome: "Moderasyon sonucu"
+  event-evidence: "Bildirenin kanıtı"
+  previous: "Önceki sayfa"
+  next: "Sonraki sayfa"
+  mute-reason: "Bildirim {id}: {reason}"
+  title: "Oyuncu bildirimleri"
+  submit: "Bir oyuncuyu bildir"
+  player-prompt: "Oyuncu adı"
+  reason-prompt: "Ne olduğunu anlat (en fazla 500 karakter). Yetkililer bildirimini inceler."
+  by: "Bildiren: {player}"
+  open: "Açık bildirim · doğrulanmamış iddia"
+  closed: "Çözüldü"
+  expired: "30 gün sonra süresi doldu"
+  case: "Bildirim: {player}"
+  current-mute: "Mevcut sohbet kısıtlaması"
+  none: "Yok"
+  back: "Geri"
+  note: "Yetkili notu ekle"
+  note-prompt: "Yetkili notu veya karar sebebi (en fazla 500 karakter)"
+  resolve: "Bildirimi çöz"
+  reopen: "Bildirimi yeniden aç"
+  mute: "Süreli susturma uygula"
+  unmute: "Susturmayı kaldır"
+  duration-prompt: "Susturma süresi: örn. 10m, 30m, 1h; en fazla 7d"
+  action-confirm: "Bu moderasyon işlemi bildirilen oyuncuya uygulansın mı? Önce iddiayı doğrula. Geçmiş isteği kaydeder; mevcut kısıtlama sonucunu gösterir."
+  event-note: "Yetkili notu"
+  event-resolve: "Bildirim çözüldü"
+  event-reopen: "Bildirim yeniden açıldı"
+  event-mute-request: "Süreli susturma istendi"
+  event-unmute-request: "Susturmayı kaldırma istendi"
+  result-saved: "<green>Bildirim veya dosya güncellemesi kaydedildi."
+  result-invalid: "<red>Geçersiz oyuncu, metin veya süre. Bir bildirimin süresi 30 gün sonra dolar."
+  result-limited: "<red>Bildirimler arasında bir dakika bekle; açık bir bildirimi tekrarlama. Depolama sınırları: oyuncu başına 10 açık bildirim, dosya başına 100 kayıt, toplam 1000 dosya."
+  result-missing: "<red>Bildirim bulunamadı."
+  result-unavailable: "<red>Depolama kullanılamıyor. İstenen değişiklik kaydedilmedi."
+panel:
+  empty: "Kayıt yok."
+  stale: "Bu kayıt değişti. Menüyü yeniden aç."
+  page: "Sayfa {page} / {pages}"
+  channels: "Kanallar"
+  select: "Ayrıntıları görmek için bir kayıt seç."
+  audience: "Hedef kitle"
+  shortcut: "Kısayol"
+  command: "Komut"
+  cost: "Fiyat"
+  slow: "Yavaş mod"
+  focus: "Buraya yaz"
+  listen: "Bu kanalı göster"
+  console: "Konsol"
+  moderation: "Sohbeti yönet ve oyuncu bildirimlerini incele."
+  slow-seconds: "Yavaş mod (saniye; 0 = kapalı)"
+  by: "Yapan"
+  case-id: "Dosya no"
+  reporter: "Bildiren"
+  created: "Oluşturulma"
+  state: "Durum"
+  open-case: "Dosyayı aç"
+  history: "Dosya geçmişi"
+  note: "Not"
+  inventory-slot: "Envanter yuvası {slot}"
+  equipment-slot: "Ekipman yuvası {slot}"
+  item: "Eşya"
+  amount: "Miktar"
+  read-only: "Salt okunur anlık görüntü. Eşyalar taşınamaz."
+  inventory: "Envanter"
+  inventory-view: "Orijinal envanteri göster"
+  keywords: "Kelimeler"
+  keywords-desc: "Sohbette ifadelerinden biri geçtiğinde ipucu al."
+  keyword-count: "İfadeler"
+  keyword-add: "Kelime ekle"
+  keyword-phrase: "Kelime/ifade"
+  keyword-remove: "Kaldır"
+  keyword-alerts: "Uyarılar açık"
+  keyword-test: "Test"
+  keyword-sample: "Örnek mesaj"
+  personal: "Kişisel"
+  emojis: "Emojiler"
+  muted: "Susturuldu"
+switches:
+  free-fallback: "Ekonomi kullanılamıyorken ücretsiz göndermeye izin ver"
+  pm-log: "Özel mesajları günlüğe kaydet"
+  discord: "discord.channels altında webhook'u olan sohbet kanalları mesajlarını oyuncunun adı ve kafasıyla Discord'a gönderir. Diğer tüm Discord anahtarları buna ihtiyaç duyar."
+  discord-user-mentions: "Oyuncular Discord kullanıcılarını kullanıcı kimliğiyle anarak etiketleyebilir. @everyone, @here ve roller asla etiketlenmez."
+  discord-join: "Bir oyuncu katıldığında Discord'a bir satır gönderir."
+  discord-leave: "Bir oyuncu ayrıldığında Discord'a bir satır gönderir."
+  discord-first-join: "Yeni oyuncular normal katılma satırı yerine karşılama satırı alır."
+  discord-death: "Ölüm mesajlarını Discord'a gönderir."
+  discord-advancement: "Sunucunun sohbette duyurduğu gelişmeleri gönderir."
+  discord-server-start: "Sunucu başladığında bir satır gönderir."
+  discord-server-stop: "Sunucu durduğunda bir satır gönderir."
+  discord-bot: "Bot Discord'a bağlanır ve eşlenen Discord kanallarındaki mesajları Minecraft'ta gösterir. Bir bot jetonu ve Message Content Intent gerekir."
+  discord-player-count: "Botun durumu kaç oyuncunun çevrimiçi olduğunu gösterir."
+  discord-invite: "/discord oyunculara discord.invite.link içindeki davet bağlantısını gösterir."
+  discord-reports: "Yeni oyuncu bildirimleri ayrıca discord.reports.webhook adresine gönderilir. reports.enabled da gerekir."
+  chat: "Tüm eklenti: kanallar, biçimler, filtreler ve komutlar"
+  quick-prefixes: "Hızlı önekler bir kanala tek mesaj gönderir"
+  paid-channels: "Mesaj başına fiyatı olan kanallar"
+  channel-choice: "Oyuncular kanalları gizler ve isteğe bağlı olanlara katılır"
+  nobody-heard: "Kimse duymadıysa yazana bildir"
+  family-links: "Grup, şehir, hizip ve bölge sohbetleri ile /vtrade"
+  client-tabs: "Vystorm istemci modu için sohbet sekmeleri"
+  name-formats: "Vault öneki ve sonekiyle isim biçimleri"
+  placeholderapi: "Kanal biçimlerinde PlaceholderAPI yer tutucuları"
+  hover-cards: "Oyuncu isimlerinde üzerine gelince kart"
+  timestamps: "Üzerine gelince zaman damgaları"
+  showcase: "Eşya, envanter ve konum belirteçleri"
+  emojis: "Emoji kodları sembole dönüşür"
+  links: "Bağlantı filtresi ve tıklanabilir bağlantılar"
+  mentions: "Vurgu ve sesle anmalar"
+  plain-names: "Düz isimler anma sayılır"
+  mention-action-bar: "Anılan oyuncular için eylem çubuğu notu"
+  player-formatting: "Oyuncular izne göre kendi mesajlarını biçimlendirir"
+  keywords: "Kişisel anahtar kelime uyarıları"
+  private-messages: "/vchat msg ve /r ile özel mesajlar"
+  ignore: "Yok sayma listeleri"
+  social-spy: "Yetkililer için sosyal casus"
+  spam: "Spam koruması"
+  filter: "Kelime filtresi"
+  notify-staff: "Engellenen mesajları yetkililere bildir"
+  mutes: "Susturmalar"
+  clear-chat: "/clearchat ile sohbeti temizle"
+  slow-mode: "/slowmode ile yavaş mod"
+  reports: "Oyuncu bildirimleri ve yetkili dosyaları"
+  log: "Günlük sohbet günlüğü dosyaları"
+  console-log: "Sohbeti konsola yazdır"
+  announcements: "Zamanlı duyurular"
+  bubbles: "Yazanın üstünde konuşma balonları"
+  chat-menu: "Sohbet menüsü, moderasyon menüsü ve ayarlar sayfası"
+  relay: "Listelenen kanallar diğer eklentiler için sunucu sohbetinde kalır"
+  rankings: "Panolar ve yer tutucular için chat:messages sıralaması: herkese açık kanal mesajlarını sayar (Vystorm Core 0.67.0 gerekir)"
+  tutorial: "Ana menüde öğretici"
+  compatibility-check: "Başka bir eklenti de sohbeti biçimlendirirse ya da yeniden gönderirse konsol uyarısı (satırlar iki kez veya yanlış biçimde)"
+  chat-hud: "Sohbet HUD'u: Core'un HUD köşesinde en yeni satırlar ve okunmamış sayılı kanal sekmeleri (Vystorm Core kaynak paketi gerekir)"
+  chat-history: "Tüm kanallar ve özel mesajlarla sohbet geçmişi ekranı (/vchat ui)"
+  chat-tabs: "Sohbette tıklanabilir kanal sekmeleri (Tümü, kanallar, Discord, özel konuşmalar) nereye yazacağını seçer; okunmamış sekmeler yanıp söner"
+  chat-look: "Sohbet için Vystorm görünümü: sohbet kutusu ve giriş Vystorm paneli olarak, kanal renginde bir çubuk, sekmeler çip olarak (Vystorm Core 0.83.0 ve paketi gerekir)"
+  network-chat: "Kapsamı network olan kanallar Vystorm Core ağındaki her sunucuya ulaşır"
+  tablist: "Oyuncu listesi: üst bilgi, alt bilgi, önek ve sonekli isimler, sıra ve bölümler"
+  tablist-header: "Oyuncu listesinin üst ve alt bilgisi"
+  tablist-names: "Oyuncu listesi isimlerinde önek, sonek ve grup rengi"
+  tablist-network: "Diğer ağ sunucularının oyuncuları oyuncu listesinde (Vystorm Core ve proxy hub gerekir)"
+  tablist-sections: "Oyuncu listesinde sunucu ve dünya başına bölüm satırları"
+placeholder:
+  channel: "Oyuncunun yazdığı kanalın kimliği"
+  channel_name: "O kanalın adı"
+  muted: "true veya false: oyuncu susturulmuş"
+  mute_remaining: "Susturmadan kalan süre, yoksa boş"
+  party_name: "Oyuncunun grubu"
+  city_name: "Oyuncunun şehri"
+  faction_name: "Oyuncunun hizbi"
+  prefix: "Oyuncunun Vault öneki"
+  suffix: "Oyuncunun Vault soneki"
+  group: "Oyuncunun Vault grubu"
+  ignored_count: "Oyuncunun yok saydığı oyuncular"
+  spy: "true veya false: sosyal casus açık"
+  reply_partner: "Son özel mesaj kişisi"
+switch-names:
+  free-fallback: "Ekonomi kullanılamıyorken ücretsiz göndermeye izin ver"
+  pm-log: "Özel mesajları günlüğe kaydet"
+  discord: "Discord köprüsü (webhook'lar)"
+  discord-user-mentions: "Discord kullanıcı etiketleri"
+  discord-join: "Discord: katılma satırı"
+  discord-leave: "Discord: ayrılma satırı"
+  discord-first-join: "Discord: ilk katılma satırı"
+  discord-death: "Discord: ölüm mesajları"
+  discord-advancement: "Discord: gelişmeler"
+  discord-server-start: "Discord: sunucu başlangıcı"
+  discord-server-stop: "Discord: sunucu durması"
+  discord-bot: "Discord botu"
+  discord-player-count: "Discord bot durumu"
+  discord-invite: "Davet bağlantısı (/discord)"
+  discord-reports: "Discord'a bildirimler"
+  chat: "Kanallar"
+  quick-prefixes: "Hızlı önekler"
+  paid-channels: "Ücretli kanallar"
+  channel-choice: "Kanalları gizle ve katıl"
+  nobody-heard: "\"Kimse seni duymadı\" ipucu"
+  family-links: "Vystorm ailesi bağlantıları"
+  client-tabs: "İstemci sohbet sekmeleri"
+  name-formats: "İsim biçimleri"
+  placeholderapi: "Biçimlerde PlaceholderAPI"
+  hover-cards: "Üzerine gelince kartlar"
+  timestamps: "Zaman damgaları"
+  showcase: "Eşya, envanter ve konum belirteçleri"
+  emojis: "Emoji kodları"
+  links: "Bağlantılar"
+  mentions: "Anmalar"
+  plain-names: "@ olmadan anmalar"
+  mention-action-bar: "Eylem çubuğunda anma notu"
+  player-formatting: "Kendi mesaj biçimlendirmesi"
+  keywords: "Anahtar kelime uyarıları"
+  private-messages: "Özel mesajlar"
+  ignore: "Yok sayma listeleri"
+  social-spy: "Sosyal casus"
+  spam: "Spam koruması"
+  filter: "Kelime filtresi"
+  notify-staff: "Engellenen mesajlar için yetkili notları"
+  mutes: "Susturmalar"
+  clear-chat: "Sohbeti temizle"
+  slow-mode: "Yavaş mod"
+  reports: "Bildirimler ve dosyalar"
+  log: "Sohbet günlüğü"
+  console-log: "Konsol günlüğü"
+  announcements: "Duyuru planlayıcı"
+  bubbles: "Konuşma balonları"
+  chat-menu: "Sohbet menüsü ve ayarlar"
+  relay: "Aktarma denetimi"
+  rankings: "Sıralamalar"
+  tutorial: "Öğretici"
+  compatibility-check: "Sohbet eklentisi kontrolü"
+  chat-hud: "Sohbet HUD'u"
+  chat-history: "Sohbet geçmişi ekranı"
+  chat-tabs: "Sohbet sekmeleri"
+  chat-look: "Vystorm sohbet görünümü"
+  network-chat: "Ağ sohbeti"
+  tablist: "Oyuncu listesi"
+  tablist-header: "Oyuncu listesi üst ve alt bilgisi"
+  tablist-names: "Oyuncu listesi isimleri"
+  tablist-network: "Oyuncu listesi: diğer sunucular"
+  tablist-sections: "Oyuncu listesi bölümleri"
+feature-needs: "<red>Bu, bu sunucuda kapalı olan “{name}” ({switch}) özelliğini gerektiriyor."
+config-broken: "<red>{file} yeniden yüklenmedi: {problem} konumunda YAML hatası. Dosya değiştirilmedi; son çalışan ayarlar kullanılmaya devam ediyor."
+
+# ---------------------------------------------------------------- Discord köprüsü (1.18.0)
+discord:
+  word-on: "açık"
+  word-off: "kapalı"
+  status-header: "<gold>Discord köprüsü"
+  status-switches: "<gray>Webhook'lar: <white>{webhooks}</white>, bot: <white>{bot}"
+  status-channels: "<gray>Köprülenen kanallar: <white>{channels}"
+  status-token: "<gray>Bot jetonunun kaynağı: <white>{source}"
+  status-queue: "<gray>Kuyruk: <white>{queued}</white> bekliyor, <white>{sent}</white> gönderildi, <white>{dropped}</white> atıldı"
+  status-error: "<gray>Son hata: <white>{error}"
+  token-environment: "ortam değişkeni"
+  token-file: "discord-token.txt"
+  token-config: "config.yml (discord-token.txt dosyasına taşımak daha iyi)"
+  token-none: "yok"
+  test-line: "Minecraft'tan test mesajı ({channel}, gönderen {player})"
+  test-queued: "<green>{channel} için test satırı Discord'a gidiyor. Hataları /vchat discord status gösterir."
+  test-unmapped: "<red>{channel} köprülenmedi: discord.channels altında ona bir webhook (ya da bot açıkken bir discord-id) ver."
+  test-failed: "<red>Test satırı kuyruğa alınamadı (kuyruk dolu ya da köprü durdu)."
+  invite: "<gray>Bize Discord'da katıl: <aqua>{link}"
+  invite-missing: "<red>Discord davet bağlantısı ayarlanmamış (discord.invite.link)."
+  file: "[dosya]"
+  reply: "({name} kişisine yanıt)"
+  presence: "{max} oyuncudan {online} çevrimiçi"
+  report: "**Bildirim**: {reporter}, **{player}** hakkında: {reason}"
+  events:
+    join: "**{player}** sunucuya katıldı"
+    leave: "**{player}** sunucudan ayrıldı"
+    first-join: "**{player}** ilk kez katıldı. Hoş geldin!"
+    death: "{message}"
+    death-plain: "{player} öldü"
+    advancement: "**{player}** **{advancement}** gelişmesini kazandı"
+    server-start: "Sunucu başladı"
+    server-stop: "Sunucu durdu"
+  config:
+    avatar: "Avatar resmi"
+    avatar-desc: "Discord'da bir oyuncunun mesajlarının yanındaki resim (oyuncunun UUID'sini içeren bir kafa servisi adresi)."
+    webhook-name: "Discord'daki ad"
+    webhook-name-desc: "Discord'da bir oyuncunun mesajlarının üstündeki ad."
+    queue-size: "Kuyruk boyutu"
+    queue-size-desc: "Discord'u bekleyen en fazla mesaj; fazlası atılır ve günlükte sayılır."
+    blocked-users: "Engellenen Discord kullanıcıları"
+    blocked-users-desc: "Mesajları Minecraft'ta asla görünmeyen Discord kullanıcı kimlikleri."
+    format: "Discord mesajları için satır"
+    format-desc: "Discord'dan bir mesajın Minecraft'ta nasıl göründüğü."
+    invite-link: "Davet bağlantısı"
+    invite-link-desc: "/discord komutunun gösterdiği Discord davet bağlantısı."
+rankings:
+  messages:
+    label: "En aktif sohbet edenler"
+    description: "Bir oyuncunun herkese açık kanallarda yazdığı mesajlar (özel mesajlar, grup veya yetkili kanalları hariç)"
+
+ignore-already-on: "{player} oyuncusunu zaten yok sayıyorsun."
+ignore-already-off: "{player} oyuncusunu yok saymıyorsun."
+clear-confirm: "Sohbeti temizlemek için /clearchat confirm yaz."
+send-once: "Bir kez gönder"
+send-once-click: "Bir kez göndermek için Shift + sol tık"
+send-once-title: "{channel} kanalına bir kez gönder"
+reply-locked: "Yanıt kişisi {player} olarak kilitlendi"
+reply-unlocked: "Yanıt kişisini {player} olarak kilitle"
+chat-hub: "Hub"
+chat-close: "Kapat"
+announce-delete-preview: "Bu yayın silinsin mi? {text}"
+
+choose-focus: "<red>Sohbet etmeden önce /channel [name] ile bir kanal seç."
+
+channel-unavailable: "<red>Bu kanal burada kullanılamıyor."
+
+slow-invalid: "<red>off ya da 1s ile 1h arasında bir süre kullan, örneğin 30s veya 5m."
+
+mute-storage-error: "mutes.yml dosyasını onar ve moderasyonu geri getirmek için /vchat reload çalıştır."
+
+mute-time-required: "30m gibi bir süre gir ya da kalıcı susturma için perm yaz."
+
+pm-recorded: "Bu sunucu özel mesajları kaydeder."
+
+pm-staff: "Yetkili personel özel mesajları okuyabilir."
+
+profile-storage-error: "Sohbet profilin okunamadı. Özel mesajlar ve kanal iletimi duraklatıldı. Yetkililerden profilini geri yüklemesini iste ve yeniden bağlan."
+
+discord-outbound: "Buradaki mesajlar adın ve avatarınla Discord'a gider. Yayınlamak için yeniden gönder."
+
+reports-new: "{count} yeni bildirim güncellemesi. Dosya kuyruğunu aç."
+
+filter-summary: "{player} oyuncusunun {count} mesajı engellendi. En sonuncuyu {command} ile incele."
+
+report-expiry: "{time} sonra sona erer"
+
+pm-me: "ben"
+
+link-removed: "[bağlantı kaldırıldı]"
+
+channel-label-global: "Genel"
+
+channel-label-local: "Yerel"
+
+channel-label-world: "Dünya"
+
+channel-label-trade: "Ticaret"
+
+channel-label-staff: "Yetkili"
+
+channel-label-party: "Grup"
+
+channel-label-city: "Şehir"
+
+channel-label-faction: "Hizip"
+
+announce-worlds: "Tüm dünyalar"
+
+report-capacity: "Bildirim deposu dolu. Yeni bildirimlere izin vermek için bir dosyayı çöz."
+
+# ---------------------------------------------------------------- Oyuncu listesi (1.23.0)
+tablist:
+  header: "<gold><bold>VYSTORM</bold></gold>\n<gray>{server} <dark_gray>·</dark_gray> <white>{network_online}</white><gray> çevrimiçi"
+  footer: "<gray>Dünya <white>{world}</white> <dark_gray>·</dark_gray> <gray>TPS {tps} <dark_gray>·</dark_gray> <gray>Ping {ping}<gray> ms"
+  network-line: "<dark_gray>[{server}]</dark_gray> <gray>{count} çevrimiçi: <white>{players}"
+
+# ---------------------------------------------------------------- Sohbet HUD'u ve geçmiş ekranı (1.24.0)
+hud:
+  pm: "ÖM"
+  tab: "Sohbet"
+  open-history: "Geçmişi aç"
+history:
+  title: "Sohbet geçmişi"
+  subtitle: "Okunan: {channel}"
+  channel: "Kanal"
+  from: "Gönderen"
+  time: "Saat"
+  message: "Mesaj"
+  write: "Buraya yaz"
+  private: "Özel"
+  open: "Sohbet geçmişi"
+  unavailable: "<red>Sohbet geçmişi açılamadı."
+tabs:
+  all: "Tümü"
+  discord: "Discord"
+  hover-all: "Tıkla: tüm kanalları göster · {channel} kanalına yazıyorsun"
+  hover-channel: "Tıkla: {tab} sekmesini oku ve yaz"
+  hover-read-only: "Tıkla: {tab} sekmesini oku (oraya yazamazsın)"
+  hover-unread: "<gold>{count} okunmamış</gold>"
+  hover-private: "Tıkla: {player} oyuncusuna özel yaz"
+  hover-close: "Bu konuşmayı kapat"
+  header: "<dark_gray>━━ </dark_gray><white>{tab}</white><dark_gray> ━━</dark_gray>"
+  empty: "<gray>Burada henüz mesaj yok.</gray>"
+  unknown: "<red>Bu sekme artık kullanılamıyor.</red>"
+  private-offline: "<red>{player} çevrimiçi değil.</red>"
+  line-switch: "Tıkla: {tab} sekmesine geç"
+  line-copy: "Tıkla: metni kopyala · İsme tıkla: özel yaz"

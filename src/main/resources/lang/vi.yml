@@ -1,0 +1,868 @@
+# Vystorm Chat - Tiếng Việt. Định dạng MiniMessage, biến giữ chỗ trong {ngoặc nhọn}.
+
+area-flag:
+  speech-bubbles: "Bong bóng thoại"
+  speech-bubbles-desc: "Từ chối cờ này để ẩn bong bóng thoại phía trên người chơi nhắn trong khu vực này."
+
+vmenu-chat: "Trò chuyện"
+vmenu-chat-desc: "Kênh, tin nhắn riêng, danh sách bỏ qua và cài đặt trò chuyện"
+
+# ---------------------------------------------------------------- chung
+no-permission: "<red>Bạn không được làm vậy."
+player-only: "<red>Chỉ người chơi mới làm được."
+player-not-found: "<red>{player} không trực tuyến."
+player-unknown: "<red>{player} chưa từng chơi trên máy chủ này."
+invalid-duration: "<red>'{input}' không phải thời lượng. Ví dụ: 30s, 10m, 2h, 7d, 1h30m."
+permanent: "đến khi được bỏ cấm chat"
+all-channels: "tất cả kênh"
+busy: "<red>Máy chủ đang bận, hãy gửi lại tin nhắn."
+chat-failed: "<red>Không gửi được tin nhắn do lỗi. Chưa ai thấy; hãy thử lại hoặc báo cho quản trị."
+settings-unavailable: "<red>Hiện không mở được cài đặt trò chuyện."
+reloaded: "<green>Đã tải lại Vystorm Chat: {channels} kênh, liên kết: {hooks}."
+emojis-list: "<gold>Biểu tượng cảm xúc <gray>– gõ mã vào chat hoặc tin nhắn riêng: <white>{list}"
+emojis-off: "<gray>Mã biểu tượng cảm xúc đang tắt."
+feature-off: "<red>Tính năng này đang tắt trên máy chủ này."
+
+usage-msg: "<gray>Cách dùng: <yellow>/vchat msg PLAYER MESSAGE</yellow>"
+usage-reply: "<gray>Cách dùng: <yellow>/r MESSAGE</yellow>"
+usage-unmute: "<gray>Cách dùng: <yellow>/unmute PLAYER</yellow>"
+usage-mute: "<gray>Cách dùng: <yellow>/mute PLAYER TIME [REASON]</yellow> <gray>với thời gian như 30m, 2h, 7d hoặc <yellow>perm</yellow>"
+usage-slowmode: "<gray>Cách dùng: <yellow>/slowmode SECONDS [CHANNEL]</yellow> <gray>hoặc</gray> <yellow>/slowmode off [CHANNEL]</yellow>"
+
+# ---------------------------------------------------------------- kênh
+channel-unknown: "<red>Không có kênh '{channel}'. <gray>/channel list"
+channel-focused: "<green>Bây giờ bạn nhắn trong <white>{channel}</white>."
+channel-no-write: "<red>Bạn không thể nhắn trong {channel}."
+channel-no-read: "<red>Bạn không thể đọc {channel}."
+channel-not-leavable: "<red>Không thể ẩn {channel}."
+channel-shown: "<green>Bạn lại thấy {channel}."
+channel-hidden: "<gray>{channel} đã bị ẩn. Hiện lại trong menu chat hoặc bằng /channel join."
+channel-wrong-world: "<red>{channel} không dùng được trong thế giới này."
+channel-no-party: "<red>Bạn không ở trong nhóm nào."
+channel-no-city: "<red>Bạn không phải thành viên của thành phố nào."
+channel-no-faction: "<red>Bạn không thuộc phe nào."
+channel-no-region: "<red>Bạn không ở trong khu vực có chat riêng."
+nobody-heard: "Không có thành viên nào khác của {channel} nhận được tin này."
+channel-list-header: "<gold>Kênh <gray>(bấm để nhắn ở đó)"
+channel-list-entry: "<gray>- <white>{channel}</white> {state} <dark_gray>tiền tố {prefix}"
+channel-list-focus: "<green>(đang nhắn ở đây)"
+channel-list-listening: "<gray>(đang nghe)"
+channel-list-hidden: "<dark_gray>(đã ẩn)"
+channel-list-hover: "<gray>Bấm để nhắn trong {channel}"
+
+# ---------------------------------------------------------------- gửi tin
+too-long: "<red>Tin nhắn quá dài (tối đa {max} ký tự)."
+cooldown: "<red>Hãy đợi {time} trước khi nhắn ở đây lại."
+slow-mode-wait: "<red>Chế độ chậm đang bật: bạn nhắn lại được sau {time}."
+spam-repeat: "Bạn đã gửi tin này ở đây rồi. Thử lại sau {time}."
+spam-flood: "<red>Chậm lại một chút, bạn nhắn quá nhanh."
+spam-caps: "<red>Đừng hét lên (quá nhiều chữ hoa)."
+filter-blocked: "<red>Tin nhắn của bạn chứa từ không được phép ở đây."
+link-blocked: "<red>Bạn không được đăng liên kết ở đây."
+cost-too-poor: "<red>Một tin nhắn trong {channel} tốn {price}, mà bạn không có."
+muted: "<red>Bạn bị cấm chat trong {time}. Lý do: <gray>{reason}"
+muted-permanent: "<red>Bạn bị cấm chat. Lý do: <gray>{reason}"
+mentioned-by: "<yellow>{player} đã nhắc đến bạn trong {channel}"
+spy-prefix: "<dark_gray>[Do thám] "
+timestamp-hover: "<gray>Gửi lúc <white>{time}"
+link-hover: "<gray>Bấm để mở\n<dark_gray>{url}"
+
+hover-card:
+  name: "<gold>{name}"
+  rank: "<gray>Cấp bậc: <white>{rank}"
+  world: "<gray>Thế giới: <white>{world}"
+  playtime: "<gray>Thời gian chơi: <white>{time}"
+  party: "<gray>Nhóm: <light_purple>{party}"
+  city: "<gray>Thành phố: <yellow>{city}"
+  faction: "<gray>Phe: <aqua>{faction}"
+  click: "<yellow>Bấm để nhắn tin cho {player}"
+
+showcase-empty-hand: "<gray>[tay trống]"
+showcase-inventory: "<aqua>[Túi đồ của {player}]"
+showcase-inventory-hover: "Xem túi đồ của {player} đến {time}."
+showcase-inventory-title: "Túi đồ của {player}"
+showcase-expired: "Túi đồ đã hết hạn. Hãy nhờ người chơi chia sẻ lại."
+
+# ---------------------------------------------------------------- tin nhắn riêng
+msg-self: "<red>Bạn không thể nhắn tin cho chính mình."
+msg-you-ignore: "<red>Bạn đang bỏ qua {player}. Hãy bỏ chế độ bỏ qua trước bằng /unignore {player}."
+msg-not-accepted: "<red>{player} không nhận tin nhắn riêng của bạn."
+msg-name-hover: "<gray>Bấm để trả lời {player}"
+reply-nobody: "<red>Chưa có ai nhắn cho bạn."
+reply-offline: "<red>Người chơi bạn nói chuyện gần nhất không còn trực tuyến."
+spy-on: "<green>Do thám xã hội đang bật: bạn thấy tin nhắn riêng và kênh do thám."
+spy-off: "<gray>Do thám xã hội đang tắt."
+
+# ---------------------------------------------------------------- bỏ qua
+ignore-self: "<red>Bạn không thể bỏ qua chính mình."
+ignore-exempt: "<red>Không thể bỏ qua {player}."
+ignore-on: "<gray>Bạn đang bỏ qua {player}: không nhận chat và tin nhắn riêng từ họ."
+ignore-off: "<green>Bạn không còn bỏ qua {player}."
+ignore-list-empty: "<gray>Bạn không bỏ qua ai."
+ignore-list: "<gray>Bạn đang bỏ qua: <white>{players}"
+
+# ---------------------------------------------------------------- kiểm duyệt
+chat-cleared: "<gray>{player} đã xóa chat."
+slow-mode-on: "<gold>Chế độ chậm: một tin mỗi {time} ({channel})."
+slow-mode-off: "<green>Chế độ chậm đã tắt ({channel})."
+slow-mode-status: "<gray>Chế độ chậm cho mọi kênh: <white>{time}"
+slow-mode-status-off: "<gray>Chế độ chậm cho mọi kênh đang tắt."
+mute-done: "<green>{player} bị cấm chat ({time}). Lý do: <gray>{reason}"
+mute-exempt: "<red>Không thể cấm chat {player}."
+staff-muted: "<gray>{by} đã cấm chat {player} ({time}): {reason}"
+not-muted: "<red>{player} không bị cấm chat."
+unmute-done: "<green>{player} lại được nhắn."
+unmuted: "<green>Bạn lại được nhắn trong chat."
+staff-filter-blocked: "<gray>[Bộ lọc] Đã chặn tin của {player}: <white>{message}"
+mute-list-header: "<gold>Người chơi bị cấm chat ({count}):"
+mute-list-entry: "<gray>- <white>{player}</white> {time}, bởi {by}: {reason}"
+
+# ---------------------------------------------------------------- menu
+menu:
+  title: "Trò chuyện"
+  channel: "<white>{channel}"
+  state-focus: "<green>Bạn nhắn ở đây"
+  state-listening: "<gray>Bạn đọc kênh này"
+  state-hidden: "<dark_gray>Đã ẩn"
+  state-not-joined: "<dark_gray>Chưa tham gia"
+  state-write-only: "<gray>Bạn chỉ nhắn được ở đây"
+  scope-global: "<gray>Mọi người trên máy chủ"
+  scope-world: "<gray>Mọi người trong thế giới của bạn"
+  scope-local: "<gray>Người chơi trong {radius} khối"
+  scope-region: "<gray>Người chơi cùng khu vực"
+  scope-party: "<gray>Nhóm của bạn"
+  scope-city: "<gray>Thành phố của bạn"
+  scope-faction: "<gray>Phe của bạn"
+  channel-prefix: "<gray>Nhanh: bắt đầu tin nhắn bằng <yellow>{prefix}</yellow>"
+  channel-command: "<gray>Lệnh: <yellow>{command}</yellow>"
+  channel-cost: "<gray>Tốn <gold>{price}</gold> mỗi tin"
+  channel-slow: "<gold>Chế độ chậm: {time}"
+  click-focus: "<yellow>Bấm trái: nhắn ở đây"
+  cannot-write: "<red>Bạn không thể nhắn ở đây"
+  click-hide: "<yellow>Bấm phải: ẩn"
+  click-show: "<yellow>Bấm phải: hiện lại"
+  message: "<green>Tin nhắn riêng"
+  message-lore: "<gray>Nhắn cho người chơi đang trực tuyến"
+  reply: "<green>Trả lời {player}"
+  reply-lore: "<gray>Cuộc trò chuyện gần nhất"
+  ignored: "<gold>Người chơi bị bỏ qua"
+  ignored-lore: "<gray>Bạn đang bỏ qua {count} người chơi\n<yellow>Bấm để quản lý"
+  settings: "<gold>Cài đặt trò chuyện"
+  settings-lore: "<gray>Âm thanh, dấu thời gian, tin nhắn riêng\n<gray>và các kênh bạn thấy"
+  spy-on: "<green>Do thám xã hội: bật"
+  spy-off: "<gray>Do thám xã hội: tắt"
+  spy-lore: "<gray>Xem tin nhắn riêng và kênh do thám\n<yellow>Bấm để chuyển"
+  moderation: "<red>Kiểm duyệt"
+  moderation-lore: "<gray>Xóa chat, chế độ chậm, cấm chat"
+  back: "<gray>Quay lại"
+  ignored-title: "Người chơi bị bỏ qua"
+  ignored-entry: "<white>{player}"
+  ignored-entry-lore: "<yellow>Bấm để thôi bỏ qua"
+  ignore-add: "<gold>Bỏ qua một người chơi"
+  ignore-add-lore: "<gray>Gõ một cái tên"
+  moderation-title: "Kiểm duyệt trò chuyện"
+  clear: "<red>Xóa chat"
+  clear-lore: "<gray>Làm trống chat của mọi người chơi\n<gray>(quản trị giữ nguyên của mình)"
+  slow-on: "<gold>Chế độ chậm: {time}"
+  slow-off: "<gray>Chế độ chậm: tắt"
+  slow-lore: "<gray>Một tin mỗi người chơi trong khoảng này\n<yellow>Bấm trái: lâu hơn, bấm phải: ngắn hơn"
+  mutes: "<gold>Người chơi bị cấm chat ({count})"
+  mutes-lore: "<gray>Bấm để xem và bỏ cấm"
+  mute-player: "<red>Cấm chat một người chơi"
+  mute-player-lore: "<gray>Tên, thời gian và lý do"
+  mutes-title: "Người chơi bị cấm chat"
+  mute-entry: "<white>{player}"
+  mute-entry-lore: "<gray>Thời gian còn lại: <white>{time}\n<gray>Lý do: <white>{reason}\n<gray>Bởi: <white>{by}\n<yellow>Bấm để bỏ cấm"
+  keywords: "<gold>Báo từ khóa"
+  keywords-lore: "<gray>Cụm từ đã lưu: {count}/{limit}\n<yellow>Bấm để quản lý"
+  keywords-title: "Cảnh báo từ khóa"
+  keyword-entry: "<white>{keyword}"
+  keyword-entry-lore: "<yellow>Bấm để xóa"
+  keyword-add: "<gold>Thêm từ khóa"
+  keyword-add-lore: "<gray>Gõ một từ hoặc cụm từ"
+  keyword-alerts-on: "<green>Cảnh báo: bật"
+  keyword-alerts-off: "<gray>Cảnh báo: dừng"
+  keyword-alerts-lore: "<gray>Cụm từ vẫn được lưu\n<yellow>Bấm để chuyển"
+  keyword-test: "<aqua>Tin nhắn thử"
+  keyword-test-lore: "<gray>Chỉ bạn thấy kết quả"
+
+announce:
+  prefix: "<gold>📢 </gold>"
+  disabled: "<gray>Thông báo đang tắt trên máy chủ này."
+  title: "📢 Thông báo"
+  title-new: "Thông báo mới"
+  title-edit: "Thông báo #{id}"
+  intro: "Phát sóng theo giờ. Bấm vào một mục để sửa, tạm dừng, gửi hoặc xóa."
+  empty: "Chưa có thông báo nào. Hãy tạo cái đầu tiên."
+  row: "#{id} · mỗi {minutes} phút · {text}"
+  row-off: "#{id} · tạm dừng · {text}"
+  new: "＋ Thông báo mới"
+  help: "Văn bản: MiniMessage hoặc mã &. Khoảng cách 1–10080 phút. Thế giới: để trống = mọi người."
+  input-text: "Văn bản"
+  input-minutes: "Mỗi … phút"
+  input-world: "Thế giới (trống = tất cả)"
+  save: "Lưu"
+  pause: "Tạm dừng"
+  resume: "Tiếp tục"
+  send-now: "Gửi ngay"
+  delete: "Xóa"
+  saved: "<green>Đã lưu thông báo #{id}."
+  deleted: "<green>Đã xóa thông báo #{id}."
+  error-text: "<red>Hãy nhập văn bản (tối đa 256 ký tự)."
+  error-minutes: "<red>Khoảng cách phải từ 1 đến 10080 phút."
+  error-world: "<red>Không có thế giới nào tên {world}."
+  error-storage: "<red>Không lưu được thông báo."
+dialog:
+  keyword-add-title: "Thêm từ khóa"
+  keyword-add-question: "Từ hoặc cụm từ, 2 đến 48 ký tự. Không phân biệt chữ hoa thường."
+  keyword-test-title: "Thử từ khóa"
+  keyword-test-question: "Gõ một tin nhắn mẫu. Tin này không được gửi vào chat."
+  cancel: "Hủy"
+  send: "Gửi"
+  message-title: "Tin nhắn riêng"
+  message-player: "Người chơi"
+  message-text: "Tin nhắn"
+  ignore-title: "Bỏ qua một người chơi"
+  ignore-question: "Bạn muốn bỏ qua ai?"
+  clear-title: "Xóa chat"
+  clear-question: "Xóa chat của mọi người chơi?"
+  unmute-title: "Bỏ cấm chat"
+  unmute-question: "Cho phép người chơi này nhắn lại?"
+  mute-title: "Cấm chat một người chơi"
+  mute-help: "Nhập thời lượng như 30m hoặc gõ perm để cấm chat vĩnh viễn."
+  mute-player: "Người chơi"
+  mute-time: "Thời gian"
+  mute-reason: "Lý do"
+  mute: "Cấm chat"
+
+player-menu:
+  message: "<green>Nhắn cho {player}"
+  message-lore: "<gray>Gửi tin nhắn riêng"
+  ignore: "<gray>Bỏ qua {player}"
+  ignore-lore: "<gray>Ẩn chat và tin nhắn riêng của họ"
+  unignore: "<green>Thôi bỏ qua {player}"
+  unignore-lore: "<gray>Hiện bạn đang bỏ qua người chơi này"
+  mute: "<red>Cấm chat {player}"
+  mute-lore: "<gray>Chọn thời gian và lý do"
+  unmute: "<green>Bỏ cấm chat {player}"
+  unmute-lore: "<gray>Người chơi này đang bị cấm chat"
+
+# ---------------------------------------------------------------- /vsettings
+settings:
+  chat-hud: "HUD chat ở góc màn hình"
+  chat-hud-desc: "Hiện các dòng chat mới nhất và kênh có tin chưa đọc ở góc màn hình"
+  mention-bar-desc: "Hiện lượt nhắc trên thanh hành động"
+  mention-bar: "Hiện lượt nhắc trên thanh hành động"
+  keyword-sound-desc: "Phát âm thanh khi có cảnh báo từ khóa"
+  keyword-sound: "Phát âm thanh khi có cảnh báo từ khóa"
+  bubbles: "Bong bóng thoại"
+  bubbles-desc: "Hiện tin nhắn chat phía trên đầu người chơi ở gần"
+  title: "Trò chuyện"
+  desc: "Âm thanh, dấu thời gian, tin nhắn riêng và kênh"
+  mention-sound: "Âm thanh khi được nhắc"
+  mention-sound-desc: "Phát âm thanh khi ai đó viết tên bạn"
+  message-sound: "Âm thanh cho tin nhắn riêng"
+  message-sound-desc: "Phát âm thanh khi bạn nhận tin nhắn riêng"
+  timestamps: "Dấu thời gian"
+  timestamps-desc: "Hiện giờ của tin nhắn khi bạn trỏ vào"
+  allow-messages: "Cho phép tin nhắn riêng"
+  allow-messages-desc: "Tắt: chỉ quản trị mới nhắn được cho bạn"
+  spy: "Do thám xã hội"
+  spy-desc: "Xem tin nhắn riêng và kênh do thám (quản trị)"
+  show-channel-desc: "Tắt: tin nhắn của kênh này bị ẩn với bạn"
+  show:
+    global: "Hiện chat toàn cục"
+    local: "Hiện chat cục bộ"
+    world: "Hiện chat thế giới"
+    trade: "Hiện chat giao dịch"
+    staff: "Hiện chat quản trị"
+    party: "Hiện chat nhóm"
+    city: "Hiện chat thành phố"
+    faction: "Hiện chat phe"
+
+# Lệnh qua Vystorm Core: mô tả, trợ giúp và tự hoàn thành bằng Tab cho từng người chơi. "aliases" ngay dưới một lệnh là
+# các lệnh gốc bổ sung (toàn máy chủ; quản trị viên chọn ngôn ngữ trong config của Core commands.localized-aliases);
+# "name"/"aliases" của lệnh con dùng được ở mọi ngôn ngữ, tiếng Anh luôn dùng được. Tổng quan mọi lệnh: /vhelp
+commands:
+  discord:
+    description: "Liên kết mời vào máy chủ Discord"
+    aliases: []
+  vchat:
+    description: "Menu chat, cấm chat, kiểm duyệt và tải lại"
+    aliases: []
+    sub:
+      discord:
+        name: discord
+        aliases: []
+        description: "Cầu nối Discord: trạng thái và dòng thử"
+        sub:
+          status:
+            name: "status"
+            aliases: []
+            description: "Kết nối, hàng đợi và lỗi gần nhất"
+          test:
+            name: "test"
+            aliases: []
+            description: "Gửi một dòng thử sang phía Discord của kênh"
+            args:
+              channel: "CHANNEL"
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Mở túi đồ được chia sẻ"
+        args:
+          id: "ID"
+      incident:
+        name: incident
+        aliases: []
+        description: "Xem lại tin nhắn bị chặn"
+        args:
+          id: "ID"
+      report:
+        name: report
+        aliases: []
+        description: "Báo cáo một người chơi"
+        args:
+          player: PLAYER
+          reason: REASON
+      reports:
+        name: reports
+        aliases: []
+        description: "Báo cáo người chơi"
+      ui:
+        name: ui
+        aliases: []
+        description: "Mở màn hình lịch sử chat"
+      menu:
+        name: menu
+        aliases: []
+        description: "Mở menu chat"
+      mutes:
+        name: mutes
+        aliases: []
+        description: "Người chơi bị cấm chat (menu, hoặc danh sách trong console)"
+      announcements:
+        name: announcements
+        aliases: []
+        description: "Lên kế hoạch thông báo theo giờ"
+      moderation:
+        name: moderation
+        aliases: []
+        description: "Menu kiểm duyệt: báo cáo, chế độ chậm, nhật ký chat"
+      emojis:
+        name: emojis
+        aliases: [emoji]
+        description: "Mã biểu tượng cảm xúc bạn có thể gõ, như :heart:"
+      keywords:
+        name: keywords
+        aliases: []
+        description: "Cảnh báo từ khóa cá nhân"
+        sub:
+          add:
+            name: add
+            aliases: []
+            description: "Lưu nguyên văn một từ hoặc cụm từ"
+            args:
+              phrase: PHRASE
+          remove:
+            name: remove
+            aliases: []
+            description: "Xóa một cụm từ đã lưu"
+            args:
+              phrase: PHRASE
+          test:
+            name: test
+            aliases: []
+            description: "Xem trước riêng một lần khớp từ khóa"
+            args:
+              message: TEXT
+          pause:
+            name: pause
+            aliases: []
+            description: "Tạm dừng cảnh báo từ khóa"
+          resume:
+            name: resume
+            aliases: []
+            description: "Tiếp tục cảnh báo từ khóa"
+      msg:
+        name: msg
+        description: "Gửi tin nhắn riêng"
+        args:
+          player: PLAYER
+          message: MESSAGE
+      replylock:
+        name: replylock
+        aliases: []
+        description: "Khóa hoặc mở khóa người nhận /r hiện tại đến khi thoát"
+      reload:
+        name: reload
+        aliases: []
+        description: "Tải lại tệp cấu hình và ngôn ngữ"
+  channel:
+    description: "Đổi kênh bạn nhắn, hoặc gửi một tin vào đó"
+    aliases: []
+    args:
+      channel: CHANNEL
+      message: MESSAGE
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Tất cả kênh; bấm một kênh để nhắn ở đó"
+      join:
+        name: join
+        aliases: []
+        description: "Hiện lại một kênh"
+        args:
+          channel: CHANNEL
+      leave:
+        name: leave
+        aliases: []
+        description: "Ẩn một kênh"
+        args:
+          channel: CHANNEL
+  msg:
+    description: "Gửi tin nhắn riêng"
+    aliases: []
+    args:
+      player: PLAYER
+      message: MESSAGE
+  reply:
+    description: "Trả lời tin nhắn riêng gần nhất"
+    aliases: []
+    args:
+      message: MESSAGE
+  ignore:
+    description: "Bỏ qua một người chơi"
+    aliases: []
+    args:
+      player: PLAYER
+    sub:
+      list:
+        name: list
+        aliases: []
+        description: "Người chơi bạn bỏ qua"
+  unignore:
+    description: "Thôi bỏ qua một người chơi"
+    args:
+      player: PLAYER
+  socialspy:
+    description: "Xem tin nhắn riêng và kênh do thám của người chơi khác"
+    aliases: []
+  mute:
+    description: "Cấm chat một người chơi theo thời gian (30m, 2h, 7d) hoặc đến khi bỏ cấm; không có tên thì mở danh sách cấm chat"
+    aliases: []
+    args:
+      player: PLAYER
+      time-reason: "[TIME] [REASON]"
+  unmute:
+    description: "Bỏ cấm chat một người chơi"
+    aliases: []
+    args:
+      player: PLAYER
+  clearchat:
+    description: "Xóa chat cho mọi người (quản trị không bị ảnh hưởng)"
+    aliases: []
+    sub:
+      confirm:
+        name: confirm
+        description: "Xác nhận xóa chat"
+  slowmode:
+    description: "Chế độ chậm cho mọi kênh hoặc một kênh"
+    aliases: []
+    args:
+      seconds: "SECONDS|off"
+      channel: CHANNEL
+
+reply-lock-on: "<green>Người trả lời đã khóa vào {player} đến khi bạn thoát. Dùng /vchat replylock để mở khóa."
+reply-lock-off: "<green>Đã mở khóa người trả lời; /r lại theo cuộc trò chuyện riêng gần nhất."
+
+keyword-hit: "<yellow>{player} trong {channel}: từ khóa {keyword}"
+keywords-list: "<gold>Từ khóa ({count}/{limit}): <white>{list}"
+keywords-disabled: "<gray>Máy chủ đã tắt cảnh báo từ khóa."
+keywords-active: "<green>Cảnh báo từ khóa đang bật. Quản lý bằng /vchat keywords add|remove PHRASE hoặc pause|resume."
+keywords-paused: "<gray>Cảnh báo từ khóa đã tạm dừng. Cụm từ vẫn được lưu; /vchat keywords resume sẽ bật lại."
+keyword-added: "<green>Đã lưu từ khóa. Khớp nguyên văn không phân biệt chữ hoa thường."
+keyword-invalid: "<red>Dùng một cụm từ duy nhất dài 2-48 ký tự, không có ký tự điều khiển. Giới hạn: {limit} cụm từ."
+keyword-removed: "<green>Đã xóa từ khóa."
+keyword-missing: "<red>Cụm từ đó không có trong danh sách từ khóa của bạn."
+
+keyword-test-hit: "<green>Xem trước: khớp với {keyword}. Văn bản này không được gửi vào chat."
+keyword-test-miss: "<gray>Xem trước: không khớp cụm từ đã lưu nào đang bật."
+
+# Bản phát hành tính năng miễn phí: báo cáo
+reports:
+  result-full: "Kho báo cáo đã đầy. Hãy liên hệ người kiểm duyệt."
+  result-personal_limit: "Bạn có mười báo cáo đang mở."
+  result-cooldown: "Hãy gửi lại sau {time}."
+  event-outcome: "Kết quả kiểm duyệt"
+  event-evidence: "Bằng chứng của người báo cáo"
+  previous: "Trang trước"
+  next: "Trang sau"
+  mute-reason: "Báo cáo {id}: {reason}"
+  title: "Báo cáo người chơi"
+  submit: "Báo cáo một người chơi"
+  player-prompt: "Tên người chơi"
+  reason-prompt: "Mô tả chuyện đã xảy ra (tối đa 500 ký tự). Quản trị sẽ xem xét báo cáo của bạn."
+  by: "Báo cáo bởi {player}"
+  open: "Báo cáo đang mở · cáo buộc chưa xác minh"
+  closed: "Đã giải quyết"
+  expired: "Hết hạn sau 30 ngày"
+  case: "Báo cáo: {player}"
+  current-mute: "Hạn chế chat hiện tại"
+  none: "Không có"
+  back: "Quay lại"
+  note: "Thêm ghi chú quản trị"
+  note-prompt: "Ghi chú quản trị hoặc lý do quyết định (tối đa 500 ký tự)"
+  resolve: "Giải quyết báo cáo"
+  reopen: "Mở lại báo cáo"
+  mute: "Áp dụng cấm chat có thời hạn"
+  unmute: "Gỡ cấm chat"
+  duration-prompt: "Thời gian cấm chat: ví dụ 10m, 30m, 1h; tối đa 7d"
+  action-confirm: "Áp dụng biện pháp kiểm duyệt này cho người chơi bị báo cáo? Hãy xác minh cáo buộc trước. Lịch sử ghi lại yêu cầu; hạn chế hiện tại cho thấy kết quả."
+  event-note: "Ghi chú quản trị"
+  event-resolve: "Báo cáo đã giải quyết"
+  event-reopen: "Báo cáo đã mở lại"
+  event-mute-request: "Đã yêu cầu cấm chat có thời hạn"
+  event-unmute-request: "Đã yêu cầu bỏ cấm chat"
+  result-saved: "<green>Đã lưu báo cáo hoặc cập nhật hồ sơ."
+  result-invalid: "<red>Người chơi, văn bản hoặc thời gian không hợp lệ. Báo cáo hết hạn sau 30 ngày."
+  result-limited: "<red>Hãy chờ một phút giữa các báo cáo; đừng gửi trùng báo cáo đang mở. Giới hạn lưu trữ: 10 báo cáo mở mỗi người chơi, 100 mục mỗi hồ sơ, 1000 hồ sơ."
+  result-missing: "<red>Không tìm thấy báo cáo."
+  result-unavailable: "<red>Kho lưu trữ không khả dụng. Thay đổi được yêu cầu chưa được lưu."
+panel:
+  empty: "Không có mục nào."
+  stale: "Mục này đã thay đổi. Hãy mở lại menu."
+  page: "Trang {page} / {pages}"
+  channels: "Kênh"
+  select: "Chọn một mục để xem chi tiết."
+  audience: "Đối tượng"
+  shortcut: "Phím tắt"
+  command: "Lệnh"
+  cost: "Giá"
+  slow: "Chế độ chậm"
+  focus: "Nhắn ở đây"
+  listen: "Hiện kênh này"
+  console: "Console"
+  moderation: "Quản lý chat và xem xét báo cáo người chơi."
+  slow-seconds: "Chế độ chậm (giây; 0 = tắt)"
+  by: "Bởi"
+  case-id: "Mã hồ sơ"
+  reporter: "Báo cáo bởi"
+  created: "Tạo lúc"
+  state: "Trạng thái"
+  open-case: "Mở hồ sơ"
+  history: "Lịch sử hồ sơ"
+  note: "Ghi chú"
+  inventory-slot: "Ô túi đồ {slot}"
+  equipment-slot: "Ô trang bị {slot}"
+  item: "Vật phẩm"
+  amount: "Số lượng"
+  read-only: "Ảnh chụp chỉ đọc. Không thể di chuyển vật phẩm."
+  inventory: "Túi đồ"
+  inventory-view: "Xem túi đồ gốc"
+  keywords: "Từ khóa"
+  keywords-desc: "Nhận gợi ý khi chat nhắc đến một cụm từ của bạn."
+  keyword-count: "Cụm từ"
+  keyword-add: "Thêm từ khóa"
+  keyword-phrase: "Từ hoặc cụm từ"
+  keyword-remove: "Xóa"
+  keyword-alerts: "Cảnh báo bật"
+  keyword-test: "Thử"
+  keyword-sample: "Tin nhắn mẫu"
+  personal: "Cá nhân"
+  emojis: "Biểu tượng cảm xúc"
+  muted: "Bị cấm chat"
+switches:
+  free-fallback: "Cho phép gửi miễn phí khi kinh tế không khả dụng"
+  pm-log: "Ghi tin nhắn riêng vào nhật ký"
+  discord: "Các kênh chat có webhook trong discord.channels đăng tin nhắn lên Discord kèm tên và đầu của người chơi. Mọi công tắc Discord khác đều cần mục này."
+  discord-user-mentions: "Người chơi có thể ping người dùng Discord bằng cách nhắc ID người dùng. @everyone, @here và vai trò không bao giờ được ping."
+  discord-join: "Đăng một dòng lên Discord khi người chơi vào."
+  discord-leave: "Đăng một dòng lên Discord khi người chơi rời đi."
+  discord-first-join: "Người chơi mới nhận dòng chào mừng thay cho dòng vào thông thường."
+  discord-death: "Đăng thông báo tử vong lên Discord."
+  discord-advancement: "Đăng các tiến trình mà máy chủ thông báo trong chat."
+  discord-server-start: "Đăng một dòng khi máy chủ đã khởi động."
+  discord-server-stop: "Đăng một dòng khi máy chủ dừng."
+  discord-bot: "Bot kết nối với Discord và hiện tin nhắn từ các kênh Discord đã ánh xạ trong Minecraft. Cần token bot và Message Content Intent."
+  discord-player-count: "Trạng thái của bot cho biết bao nhiêu người chơi đang trực tuyến."
+  discord-invite: "/discord hiện cho người chơi liên kết mời từ discord.invite.link."
+  discord-reports: "Báo cáo người chơi mới cũng được đăng lên discord.reports.webhook. Cũng cần reports.enabled."
+  chat: "Toàn bộ plugin: kênh, định dạng, bộ lọc và lệnh"
+  quick-prefixes: "Tiền tố nhanh gửi một tin vào một kênh"
+  paid-channels: "Kênh có giá cho mỗi tin nhắn"
+  channel-choice: "Người chơi ẩn kênh và tham gia các kênh tùy chọn"
+  nobody-heard: "Báo cho người viết khi không ai nghe thấy tin nhắn"
+  family-links: "Chat nhóm, thành phố, phe, khu vực và /vtrade"
+  client-tabs: "Tab chat cho mod máy khách Vystorm"
+  name-formats: "Định dạng tên với tiền tố và hậu tố Vault"
+  placeholderapi: "Biến giữ chỗ PlaceholderAPI trong định dạng kênh"
+  hover-cards: "Thẻ khi rê chuột lên tên người chơi"
+  timestamps: "Dấu thời gian khi rê chuột"
+  showcase: "Token vật phẩm, túi đồ và vị trí"
+  emojis: "Mã biểu tượng cảm xúc thành ký hiệu"
+  links: "Bộ lọc liên kết và liên kết bấm được"
+  mentions: "Lượt nhắc có làm nổi bật và âm thanh"
+  plain-names: "Tên thường cũng tính là lượt nhắc"
+  mention-action-bar: "Ghi chú trên thanh hành động cho người được nhắc"
+  player-formatting: "Người chơi tự định dạng tin nhắn của mình theo quyền"
+  keywords: "Cảnh báo từ khóa cá nhân"
+  private-messages: "Tin nhắn riêng với /vchat msg và /r"
+  ignore: "Danh sách bỏ qua"
+  social-spy: "Do thám xã hội cho quản trị"
+  spam: "Chống spam"
+  filter: "Bộ lọc từ"
+  notify-staff: "Báo cho quản trị về tin nhắn bị chặn"
+  mutes: "Cấm chat"
+  clear-chat: "Xóa chat bằng /clearchat"
+  slow-mode: "Chế độ chậm với /slowmode"
+  reports: "Báo cáo người chơi và hồ sơ quản trị"
+  log: "Tệp nhật ký chat theo ngày"
+  console-log: "In chat ra console"
+  announcements: "Thông báo theo giờ"
+  bubbles: "Bong bóng thoại phía trên người viết"
+  chat-menu: "Menu chat, menu kiểm duyệt và trang cài đặt"
+  relay: "Các kênh được liệt kê vẫn nằm trong chat máy chủ cho plugin khác"
+  rankings: "Bảng xếp hạng chat:messages cho bảng và biến giữ chỗ: đếm tin nhắn kênh công khai (cần Vystorm Core 0.67.0)"
+  tutorial: "Hướng dẫn trong menu chính"
+  compatibility-check: "Cảnh báo console khi plugin khác cũng định dạng hoặc gửi lại chat (dòng lặp hai lần hoặc sai định dạng)"
+  chat-hud: "HUD chat: các dòng mới nhất và tab kênh kèm số chưa đọc ở góc HUD của Core (cần gói tài nguyên Vystorm Core)"
+  chat-history: "Màn hình lịch sử chat với mọi kênh và tin nhắn riêng (/vchat ui)"
+  chat-tabs: "Tab kênh bấm được trong chat (Tất cả, kênh, Discord, cuộc trò chuyện riêng) chọn nơi bạn nhắn; tab chưa đọc nhấp nháy"
+  chat-look: "Giao diện Vystorm cho chat: khung chat và ô nhập dạng bảng Vystorm, thanh theo màu kênh, tab dạng chip (cần Vystorm Core 0.83.0 và gói của nó)"
+  network-chat: "Kênh có phạm vi network tới mọi máy chủ trong mạng Vystorm Core"
+  tablist: "Danh sách Tab: đầu trang, chân trang, tên có tiền tố và hậu tố, thứ tự và các phần"
+  tablist-header: "Đầu trang và chân trang của danh sách Tab"
+  tablist-names: "Tiền tố, hậu tố và màu nhóm trong tên ở danh sách Tab"
+  tablist-network: "Người chơi của các máy chủ khác trong mạng hiện trong danh sách Tab (cần Vystorm Core và proxy hub)"
+  tablist-sections: "Hàng phân mục theo máy chủ và thế giới trong danh sách Tab"
+placeholder:
+  channel: "ID của kênh người chơi đang nhắn"
+  channel_name: "Tên của kênh đó"
+  muted: "true hoặc false: người chơi bị cấm chat"
+  mute_remaining: "Thời gian còn lại của lệnh cấm chat, trống nếu không có"
+  party_name: "Nhóm của người chơi"
+  city_name: "Thành phố của người chơi"
+  faction_name: "Phe của người chơi"
+  prefix: "Tiền tố Vault của người chơi"
+  suffix: "Hậu tố Vault của người chơi"
+  group: "Nhóm Vault của người chơi"
+  ignored_count: "Số người chơi mà người chơi này bỏ qua"
+  spy: "true hoặc false: do thám xã hội đang bật"
+  reply_partner: "Người nhắn tin riêng gần nhất"
+switch-names:
+  free-fallback: "Cho phép gửi miễn phí khi kinh tế không khả dụng"
+  pm-log: "Ghi tin nhắn riêng vào nhật ký"
+  discord: "Cầu nối Discord (webhook)"
+  discord-user-mentions: "Ping người dùng Discord"
+  discord-join: "Discord: dòng vào"
+  discord-leave: "Discord: dòng rời"
+  discord-first-join: "Discord: dòng vào lần đầu"
+  discord-death: "Discord: thông báo tử vong"
+  discord-advancement: "Discord: tiến trình"
+  discord-server-start: "Discord: máy chủ khởi động"
+  discord-server-stop: "Discord: máy chủ dừng"
+  discord-bot: "Bot Discord"
+  discord-player-count: "Trạng thái bot Discord"
+  discord-invite: "Liên kết mời (/discord)"
+  discord-reports: "Báo cáo lên Discord"
+  chat: "Kênh"
+  quick-prefixes: "Tiền tố nhanh"
+  paid-channels: "Kênh trả phí"
+  channel-choice: "Ẩn và tham gia kênh"
+  nobody-heard: "Gợi ý \"Không ai nghe thấy bạn\""
+  family-links: "Liên kết gia đình Vystorm"
+  client-tabs: "Tab chat máy khách"
+  name-formats: "Định dạng tên"
+  placeholderapi: "PlaceholderAPI trong định dạng"
+  hover-cards: "Thẻ khi rê chuột"
+  timestamps: "Dấu thời gian"
+  showcase: "Token vật phẩm, túi đồ và vị trí"
+  emojis: "Mã biểu tượng cảm xúc"
+  links: "Liên kết"
+  mentions: "Lượt nhắc"
+  plain-names: "Lượt nhắc không cần @"
+  mention-action-bar: "Ghi chú lượt nhắc trên thanh hành động"
+  player-formatting: "Định dạng tin nhắn riêng của mình"
+  keywords: "Cảnh báo từ khóa"
+  private-messages: "Tin nhắn riêng"
+  ignore: "Danh sách bỏ qua"
+  social-spy: "Do thám xã hội"
+  spam: "Chống spam"
+  filter: "Bộ lọc từ"
+  notify-staff: "Ghi chú quản trị về tin nhắn bị chặn"
+  mutes: "Cấm chat"
+  clear-chat: "Xóa chat"
+  slow-mode: "Chế độ chậm"
+  reports: "Báo cáo và hồ sơ"
+  log: "Nhật ký chat"
+  console-log: "Nhật ký console"
+  announcements: "Trình lên lịch thông báo"
+  bubbles: "Bong bóng thoại"
+  chat-menu: "Menu chat và cài đặt"
+  relay: "Điều khiển chuyển tiếp"
+  rankings: "Bảng xếp hạng"
+  tutorial: "Hướng dẫn"
+  compatibility-check: "Kiểm tra plugin chat"
+  chat-hud: "HUD chat"
+  chat-history: "Màn hình lịch sử chat"
+  chat-tabs: "Tab chat"
+  chat-look: "Giao diện chat Vystorm"
+  network-chat: "Chat mạng"
+  tablist: "Danh sách Tab"
+  tablist-header: "Đầu trang và chân trang danh sách Tab"
+  tablist-names: "Tên trong danh sách Tab"
+  tablist-network: "Danh sách Tab: máy chủ khác"
+  tablist-sections: "Các phần của danh sách Tab"
+feature-needs: "<red>Việc này cần “{name}” ({switch}), đang tắt trên máy chủ này."
+config-broken: "<red>Chưa tải lại {file}: lỗi YAML tại {problem}. Tệp được giữ nguyên; cài đặt hoạt động gần nhất vẫn được dùng."
+
+# ---------------------------------------------------------------- Cầu nối Discord (1.18.0)
+discord:
+  word-on: "bật"
+  word-off: "tắt"
+  status-header: "<gold>Cầu nối Discord"
+  status-switches: "<gray>Webhook: <white>{webhooks}</white>, bot: <white>{bot}"
+  status-channels: "<gray>Kênh được nối: <white>{channels}"
+  status-token: "<gray>Token bot lấy từ: <white>{source}"
+  status-queue: "<gray>Hàng đợi: <white>{queued}</white> đang chờ, <white>{sent}</white> đã gửi, <white>{dropped}</white> đã bỏ"
+  status-error: "<gray>Lỗi gần nhất: <white>{error}"
+  token-environment: "biến môi trường"
+  token-file: "discord-token.txt"
+  token-config: "config.yml (nên chuyển sang discord-token.txt)"
+  token-none: "không có"
+  test-line: "Tin nhắn thử từ Minecraft ({channel}, gửi bởi {player})"
+  test-queued: "<green>Dòng thử cho {channel} đang trên đường tới Discord. /vchat discord status hiện lỗi."
+  test-unmapped: "<red>{channel} chưa được nối: hãy gán webhook (hoặc discord-id khi bot bật) trong discord.channels."
+  test-failed: "<red>Không đưa được dòng thử vào hàng đợi (hàng đợi đầy hoặc cầu nối đã dừng)."
+  invite: "<gray>Tham gia Discord cùng chúng tôi: <aqua>{link}"
+  invite-missing: "<red>Chưa đặt liên kết mời Discord (discord.invite.link)."
+  file: "[tệp]"
+  reply: "(trả lời {name})"
+  presence: "{online}/{max} người chơi trực tuyến"
+  report: "**Báo cáo** từ {reporter} về **{player}**: {reason}"
+  events:
+    join: "**{player}** đã vào máy chủ"
+    leave: "**{player}** đã rời máy chủ"
+    first-join: "**{player}** vào lần đầu tiên. Chào mừng!"
+    death: "{message}"
+    death-plain: "{player} đã chết"
+    advancement: "**{player}** đã đạt được tiến trình **{advancement}**"
+    server-start: "Máy chủ đã khởi động"
+    server-stop: "Máy chủ đã dừng"
+  config:
+    avatar: "Ảnh đại diện"
+    avatar-desc: "Ảnh bên cạnh tin nhắn của người chơi trên Discord (địa chỉ dịch vụ ảnh đầu kèm UUID của người chơi)."
+    webhook-name: "Tên trên Discord"
+    webhook-name-desc: "Tên phía trên tin nhắn của người chơi trên Discord."
+    queue-size: "Kích thước hàng đợi"
+    queue-size-desc: "Số tin nhắn tối đa chờ Discord; phần dư bị bỏ và được đếm trong nhật ký."
+    blocked-users: "Người dùng Discord bị chặn"
+    blocked-users-desc: "ID người dùng Discord có tin nhắn không bao giờ hiện trong Minecraft."
+    format: "Dòng cho tin nhắn Discord"
+    format-desc: "Tin nhắn từ Discord trông thế nào trong Minecraft."
+    invite-link: "Liên kết mời"
+    invite-link-desc: "Liên kết mời Discord mà /discord hiển thị."
+rankings:
+  messages:
+    label: "Người chat nhiều nhất"
+    description: "Số tin nhắn người chơi viết trong kênh công khai (không tính tin nhắn riêng, kênh nhóm hoặc quản trị)"
+
+ignore-already-on: "Bạn đã bỏ qua {player} rồi."
+ignore-already-off: "Bạn không bỏ qua {player}."
+clear-confirm: "Gõ /clearchat confirm để xóa chat."
+send-once: "Gửi một lần"
+send-once-click: "Shift + bấm trái để gửi một lần"
+send-once-title: "Gửi một lần vào {channel}"
+reply-locked: "Người trả lời đã khóa vào {player}"
+reply-unlocked: "Khóa người trả lời vào {player}"
+chat-hub: "Sảnh"
+chat-close: "Đóng"
+announce-delete-preview: "Xóa buổi phát này? {text}"
+
+choose-focus: "<red>Hãy chọn một kênh bằng /channel [name] trước khi chat."
+
+channel-unavailable: "<red>Kênh này không dùng được ở đây."
+
+slow-invalid: "<red>Dùng off hoặc thời lượng từ 1s đến 1h, ví dụ 30s hoặc 5m."
+
+mute-storage-error: "Hãy sửa mutes.yml và chạy /vchat reload để khôi phục kiểm duyệt."
+
+mute-time-required: "Nhập thời lượng như 30m hoặc gõ perm để cấm chat vĩnh viễn."
+
+pm-recorded: "Máy chủ này ghi lại tin nhắn riêng."
+
+pm-staff: "Quản trị có thẩm quyền có thể đọc tin nhắn riêng."
+
+profile-storage-error: "Không đọc được hồ sơ chat của bạn. Tin nhắn riêng và việc chuyển tin kênh đã tạm dừng. Hãy nhờ quản trị khôi phục hồ sơ rồi kết nối lại."
+
+discord-outbound: "Tin nhắn ở đây được gửi lên Discord kèm tên và ảnh đại diện của bạn. Gửi lại để đăng."
+
+reports-new: "Có {count} cập nhật báo cáo mới. Hãy mở hàng đợi hồ sơ."
+
+filter-summary: "{player} có {count} tin nhắn bị chặn. Xem tin mới nhất bằng {command}."
+
+report-expiry: "Hết hạn sau {time}"
+
+pm-me: "tôi"
+
+link-removed: "[đã gỡ liên kết]"
+
+channel-label-global: "Toàn cục"
+
+channel-label-local: "Cục bộ"
+
+channel-label-world: "Thế giới"
+
+channel-label-trade: "Giao dịch"
+
+channel-label-staff: "Quản trị"
+
+channel-label-party: "Nhóm"
+
+channel-label-city: "Thành phố"
+
+channel-label-faction: "Phe"
+
+announce-worlds: "Mọi thế giới"
+
+report-capacity: "Kho báo cáo đã đầy. Hãy giải quyết một hồ sơ để cho phép báo cáo mới."
+
+# ---------------------------------------------------------------- Danh sách Tab (1.23.0)
+tablist:
+  header: "<gold><bold>VYSTORM</bold></gold>\n<gray>{server} <dark_gray>·</dark_gray> <white>{network_online}</white><gray> trực tuyến"
+  footer: "<gray>Thế giới <white>{world}</white> <dark_gray>·</dark_gray> <gray>TPS {tps} <dark_gray>·</dark_gray> <gray>Ping {ping}<gray> ms"
+  network-line: "<dark_gray>[{server}]</dark_gray> <gray>{count} trực tuyến: <white>{players}"
+
+# ---------------------------------------------------------------- HUD chat và màn hình lịch sử (1.24.0)
+hud:
+  pm: "TN"
+  tab: "Chat"
+  open-history: "Mở lịch sử"
+history:
+  title: "Lịch sử chat"
+  subtitle: "Đang đọc: {channel}"
+  channel: "Kênh"
+  from: "Từ"
+  time: "Giờ"
+  message: "Tin nhắn"
+  write: "Nhắn ở đây"
+  private: "Riêng"
+  open: "Lịch sử chat"
+  unavailable: "<red>Không mở được lịch sử chat."
+tabs:
+  all: "Tất cả"
+  discord: "Discord"
+  hover-all: "Bấm: hiện mọi kênh · Bạn nhắn trong {channel}"
+  hover-channel: "Bấm: đọc và nhắn trong {tab}"
+  hover-read-only: "Bấm: đọc {tab} (bạn không nhắn được ở đó)"
+  hover-unread: "<gold>{count} chưa đọc</gold>"
+  hover-private: "Bấm: nhắn riêng cho {player}"
+  hover-close: "Đóng cuộc trò chuyện này"
+  header: "<dark_gray>━━ </dark_gray><white>{tab}</white><dark_gray> ━━</dark_gray>"
+  empty: "<gray>Chưa có tin nhắn nào ở đây.</gray>"
+  unknown: "<red>Tab này không còn khả dụng.</red>"
+  private-offline: "<red>{player} không trực tuyến.</red>"
+  line-switch: "Bấm: chuyển sang {tab}"
+  line-copy: "Bấm: sao chép văn bản · Bấm tên: nhắn riêng"

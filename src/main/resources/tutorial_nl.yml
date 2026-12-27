@@ -1,0 +1,12 @@
+title: 'Chat'
+pages:
+  - title: 'Kanalen'
+    text: |
+      /vchat opent het chatmenu. Wissel met /channel tussen globaal, lokaal, handel en andere kanalen.
+  - title: 'Berichten en showcases'
+    text: |
+      /vchat msg PLAYER MESSAGE stuurt een privébericht en /reply antwoordt. Schrijf [item] om het voorwerp in je hand te tonen en :heart: voor een emoji.
+  - title: 'Rustig en veilig'
+    text: |
+      /ignore PLAYER verbergt iemand, trefwoordmeldingen laten je weten wanneer je naam valt en je kunt spelers melden via het menu.
+      Typ /vchat help om alle commando's te zien.
